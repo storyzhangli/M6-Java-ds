@@ -154,7 +154,11 @@ public final class ToolSurfaceFixture {
                 m.put("occurredAt", "2026-12-15T09:30:00");
                 m.put("symptomSummary", "主轴温度持续高于阈值，冷却回路疑似失效");
             }
-            default -> throw new IllegalArgumentException("夹具未登记的工具名: " + toolName);
+            // 第 8 枚（D64 DEC-09 乙）：只读契约面，入参为在册工具名与运行号
+            case "assess_request_risk" -> {
+                m.put("toolName", "search_fault_manual");
+                m.put("runId", "run-d64-wf-01");
+            }            default -> throw new IllegalArgumentException("夹具未登记的工具名: " + toolName);
         }
         return m;
     }

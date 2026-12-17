@@ -26,10 +26,23 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("V5-G/H 族｜代次卫生与行尾口径")
 class McpGenerationHygieneTest {
 
-    /** main 树内 D61 异代的在册白名单（2026-12-16 现扫：20 处／9 件；未授权改动，仅登记）。 */
+    /**
+     * main 树内 D61 异代的在册白名单。
+     *
+     * <p><b>D64 现扫口径（2026-12-17，DEC-04 甲 重锚）</b>：7 件／独立词 15 处＋键名前缀 1 处＝16 处。
+     * 与 D63 在册的 9 件差在两枚退出，均为<b>本代授权改动</b>的结果而非遗漏：
+     * ① {@code application.yml}——DEC-08 乙 已把 {@code D61_SYNC_}/{@code D61_FAULT_} 四枚 env 键
+     *    与两处 {@code docs/temp_docs/D61/} 账本路径改指当代，改后该件 D61 命中 0（现扫复核，非引用旧数字）；
+     * ② {@code McpErrorBodySanitizingServlet.java}——迁入本仓的骨架件本就 0 命中
+     *    （mvn-01 基线即"在册 9 ≠ 实扫 8"红项的真实成因：白名单沿用了 D61 代的历史清单）。</p>
+     *
+     * <p>余下 7 件的残留是<b>未授权清理</b>的既有文案（历史 notes／证据锚点／静态页脚注），
+     * 本代只登记不改动；件内命中逐件清单见
+     * {@code docs/evidence/D64/verify/hygiene.md}（含路径与两口径计数）。</p>
+     */
     private static final List<String> D61_MAIN_WHITELIST = List.of(
-            "application.yml", "CatalogMcpToolSpecFactory.java", "EquipmentStatusMcpTool.java",
-            "index.html", "knowledge.html", "McpErrorBodySanitizingServlet.java",
+            "CatalogMcpToolSpecFactory.java", "EquipmentStatusMcpTool.java",
+            "index.html", "knowledge.html",
             "permission-side-effect-matrix.json", "templates.html", "tool-catalog.json");
 
     /** 本代已彻底清除的位点：这些件内 D61 命中必须为 0。 */
@@ -237,11 +250,54 @@ class McpGenerationHygieneTest {
         assertEquals(List.of(), bad, "帧留痕件卫生不合规");
     }
 
+    /**
+     * G8 拆两臂（DEC-05 甲）。
+     *
+     * <p><b>为什么要拆</b>：D63 代的 G8 断言"同仓前代目录仍在"，因为 D63 与 D62 同在
+     * {@code M5-Java-ds}。本仓是 {@code M6-Java-ds}，骨架来自 {@code M5-Java-ds\D63} 的迁移，
+     * 仓内<b>按设计不存在</b> D62/D63 模块目录——原断言在这里必然红，
+     * 而红的是"路径不存在"这一环境事实，不是"前代被删"。硬改成 {@code assertTrue(false)}
+     * 或删臂都不可接受，故：</p>
+     * <ol>
+     *   <li><b>正向臂（恒执行）</b>：本仓代际根与仓根<b>不得</b>出现前代代际目录副本——
+     *       这条在本仓成立且有意义（防"整代夹带迁移"，与 19 件差异清单同轴）；</li>
+     *   <li><b>零删除臂（跨仓才成立）</b>：以 {@link org.junit.jupiter.api.Assumptions} 显式
+     *       记 NOT RUN，禁当通过。前代零删除的事实证据改由 git 侧承接：
+     *       {@code docs/evidence/D64/verify/hygiene.md} 登记 M5 仓 D62/D63 目录的现扫件数
+     *       与本窗口 git 只读（零 commit／零删除）两事实。</li>
+     * </ol>
+     */
     @Test
-    @DisplayName("G8 前代模块零删除自证：D62 测试树 8 件仍在（本代只追加，未动前代）")
+    @DisplayName("G8a 本仓无整代目录副本（正向断言，恒执行）")
+    void currentRepoCarriesNoPreviousGenerationCopies() throws Exception {
+        List<String> copies = new ArrayList<>();
+        try (var s = Files.list(Paths.get(".."))) {
+            for (Path p : s.toList()) {
+                String n = p.getFileName().toString();
+                if (java.util.regex.Pattern.matches("D6[0-3]_.*", n)) {
+                    copies.add("../" + n);
+                }
+            }
+        }
+        try (var s = Files.list(Paths.get("..", ".."))) {
+            for (Path p : s.toList()) {
+                String n = p.getFileName().toString();
+                if (java.util.regex.Pattern.matches("D\\d{2}", n) && !n.equals("D64")) {
+                    copies.add("../../" + n);
+                }
+            }
+        }
+        assertEquals(List.of(), copies,
+                "M6-Java-ds 内不得出现前代代际目录或 D6x_* 模块副本（迁移只按 19 件差异清单落件），实=" + copies);
+    }
+
+    @Test
+    @DisplayName("G8b 前代模块零删除自证（跨仓路径；本仓不存在则 NOT RUN，禁当通过）")
     void previousModuleIsUntouched() throws Exception {
         Path d62 = Paths.get("..", "..", "D62", "D62_MCP_NATIVE", "src", "test", "java");
-        assertTrue(Files.isDirectory(d62), "前代测试树目录必须存在（阶段验收代禁删前代资产）");
+        org.junit.jupiter.api.Assumptions.assumeTrue(Files.isDirectory(d62),
+                "M6-Java-ds 内不存在 D62 模块（本仓骨架来自 M5-Java-ds\\D63 迁移）："
+                        + "本臂 NOT RUN，前代零删除证据见 docs/evidence/D64/verify/hygiene.md");
         long count;
         try (var s = Files.walk(d62)) {
             count = s.filter(f -> f.toString().endsWith(".java")).count();

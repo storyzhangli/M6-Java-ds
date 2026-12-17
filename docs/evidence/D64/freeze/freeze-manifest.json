@@ -1,0 +1,44 @@
+{
+  "artifact": "D64 MCP v5 freeze manifest",
+  "generatedAt": "2026-12-17T16:49:36.0481171+08:00",
+  "generator": "D64 执行轮 Java 现算（与 McpV5FreezeGuardTest 同 split 口径，禁手工填值）",
+  "module": "D64/D64_AW_BD",
+  "package": "com.zl.d64.mcp",
+  "fileCount": 15,
+  "files": [
+    {"file": "CatalogMcpToolSpecFactory.java", "bytes": 11417, "lines": 212, "cr": 0, "bom": false, "sha256": "702f47acd89d737c4c422b2a9c49b8c131ab2c5997659773111b0ac3c67d76fe"},
+    {"file": "EquipmentStatusMcpTool.java", "bytes": 8854, "lines": 162, "cr": 0, "bom": false, "sha256": "ba8eb2a13030560b9277f81549485ea3d6ecc1df07b5fda969c74d0af1673390"},
+    {"file": "LocalStatusTool.java", "bytes": 8085, "lines": 159, "cr": 0, "bom": false, "sha256": "0fa09da6f4aa21518b06db63ab5ffb1ef8bfb2bdadd77980ab16cadcb7e28c32"},
+    {"file": "McpAuthContextBridge.java", "bytes": 4606, "lines": 89, "cr": 0, "bom": false, "sha256": "d8d3fd519a8c4b4b79e39346d9af5fd7936d92f242839a6ffb39da5bf1570e1a"},
+    {"file": "McpClientBridgeConfiguration.java", "bytes": 9864, "lines": 173, "cr": 0, "bom": false, "sha256": "c8e30f920f84bde7eb1976bc181cebb8a14f6063a504e9997d86d35b588190f9"},
+    {"file": "McpClientHealthProbe.java", "bytes": 8779, "lines": 184, "cr": 0, "bom": false, "sha256": "efc1f48fad6af2ebc9ef3295413d37b2f4fb7ae70b49034794a1a1a18bd962bc"},
+    {"file": "McpErrorBodySanitizingServlet.java", "bytes": 27482, "lines": 662, "cr": 0, "bom": false, "sha256": "5aeaaaa2f05916eb80e4fe07ed8479eec1c774ff7de7c6b013202e519e2e448a"},
+    {"file": "McpPromptArgumentPolicy.java", "bytes": 3767, "lines": 84, "cr": 0, "bom": false, "sha256": "964bac9818564f54680e805bd353941c8255c61ad16fd2ca6bb203ab144a67f4"},
+    {"file": "McpPromptRegistrationConfiguration.java", "bytes": 7152, "lines": 127, "cr": 0, "bom": false, "sha256": "458e11cf758b102233cf8744b9faa2e607d4d556ff4884164cb3288161656ff3"},
+    {"file": "McpResourceBoundary.java", "bytes": 5942, "lines": 116, "cr": 0, "bom": false, "sha256": "dc90345602319d0c85ea7d4ba5b64b1383edf2ae24a413b444954d6673285767"},
+    {"file": "McpResourceRegistrationConfiguration.java", "bytes": 12608, "lines": 236, "cr": 0, "bom": false, "sha256": "0be63ff7edd5d8bd7d3f2e397e965c94129889f7971923874c21f96416c7f469"},
+    {"file": "McpServerTransportConfiguration.java", "bytes": 8748, "lines": 139, "cr": 0, "bom": false, "sha256": "63167dd69e27c85248a7ff355f1d7a4ea72c3e6a8e3d53656698a2787bb310a7"},
+    {"file": "McpStdioServerMain.java", "bytes": 3417, "lines": 55, "cr": 0, "bom": false, "sha256": "5d6a8b9a4e7ccec9dd71d698f3016d3db96260f29c41e9f308da06428bd67f33"},
+    {"file": "McpToolBundle.java", "bytes": 5006, "lines": 121, "cr": 0, "bom": false, "sha256": "03280f9a4958e5011d2658dfab84ab9cde4972908341e336a76b10e2cb8315fc"},
+    {"file": "McpToolResultMapper.java", "bytes": 5238, "lines": 106, "cr": 0, "bom": false, "sha256": "837f732044dc302873425a6771a09a75596669595999b60a4746f6257ec99aaf"}
+  ],
+  "protocol": {
+    "endpoint": "/api/v1/mcp",
+    "protocolVersion": "2025-06-18",
+    "serverName": "d64-equipment-status-server",
+    "serverVersion": "1.0.0",
+    "transport": "STREAMABLE",
+    "sdkServerProtocolEnum": ["SSE", "STREAMABLE", "STATELESS"],
+    "sdkServerProtocolSource": "org.springframework.ai.mcp.server.common.autoconfigure.properties.McpServerProperties$ServerProtocol（javap 实测）",
+    "mcpJavaSdk": "0.18.3",
+    "springAi": "1.1.8",
+    "springBoot": "3.5.16"
+  },
+  "exposedTools": ["search_fault_manual", "get_device_status", "query_ticket", "get_ticket_detail", "query_spare_part", "get_spare_part_stock", "assess_request_risk"],
+  "capabilityKeys": {"resource": false, "prompt": false, "completion": false, "tool": true},
+  "gates": [
+    "spring.ai.mcp.server.enabled", "app.tool.enabled", "app.access.enabled",
+    "spring.ai.mcp.client.enabled", "app.mcp.exposure.enabled",
+    "app.mcp.exposure.resources", "app.mcp.exposure.prompts"
+  ]
+}

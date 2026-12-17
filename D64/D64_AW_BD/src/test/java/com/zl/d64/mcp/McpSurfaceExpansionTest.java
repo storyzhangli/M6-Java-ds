@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * 代次归属：新增测试类（任务书 §5.1 M 族／R1-a／S03–S07；判据＝§15-2、§15-3）。
  *
- * <p>本族证三件事：① MCP server 面由 1 枚扩为 catalog 只读六枚（D-01 乙），且<b>写面被结构
+ * <p>本族证三件事：① MCP server 面由 1 枚扩为 catalog 只读六枚（D-01 乙；D64 DEC-09 乙 再增第 7 枚），且<b>写面被结构
  * 性拒装</b>（风险档闸）；② 声明体逐字段取契约、schema 走原文（I3）；③ 泛化产出的
  * {@code get_device_status} 与 D61 母版件产物<b>按 record 组件逐字相等</b>——这是"泛化未改变
  * 既有对外契约"的唯一硬证据，也是母版件保留为参照件的意义所在。</p>
@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * （见 {@link ToolSurfaceFixture} 类注释）。容器内 {@code tools/list} 帧取证在
  * {@code McpSurfaceBootTest}（B 族，环境量门控）。</p>
  */
-@DisplayName("D64 M 族｜MCP server 面扩至只读六枚（S03–S07）")
+@DisplayName("D64 M 族｜MCP server 面扩至只读七枚（S03–S07）")
 class McpSurfaceExpansionTest {
 
     private static ToolSurfaceFixture fixture;
@@ -51,12 +51,12 @@ class McpSurfaceExpansionTest {
                 new JacksonMcpJsonMapper(ToolSurfaceFixture.JSON));
     }
 
-    // ==== R1-a：暴露集恰好为只读六枚 ====
+    // ==== R1-a：暴露集恰好为在册只读七枚（D64 DEC-09 乙） ====
 
     @Test
     @DisplayName("S04-a 规格集尺寸＝6（扩面前为 1，见 McpServerTransportConfiguration run8 注释）")
     void sizeIsSix() {
-        assertEquals(6, specs.size(), "MCP server 面枚数必须恰等 D-01 乙判定集");
+        assertEquals(7, specs.size(), "MCP server 面枚数必须恰等在册判定集（D-01 乙 六枚 + D64 DEC-09 乙 第七枚）");
     }
 
     @Test
@@ -289,6 +289,6 @@ class McpSurfaceExpansionTest {
         List<String> first = specs.stream().map(s -> s.tool().name()).toList();
         List<String> second = factory().create().stream().map(s -> s.tool().name()).toList();
         assertEquals(first, second, "两次装配的注册序必须逐位相同");
-        assertEquals(6, second.size());
+        assertEquals(7, second.size(), "两次装配枚数必须同为在册暴露集（D64 DEC-09 乙 后＝7）");
     }
 }

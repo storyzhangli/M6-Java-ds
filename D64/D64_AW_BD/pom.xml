@@ -255,8 +255,8 @@
                 <configuration>
                     <systemPropertyVariables>
                         <spring.profiles.active>${surefire.spring.profile}</spring.profiles.active>
-                        <D61_E2E_RUN>${d64.e2e.run}</D61_E2E_RUN>
-                        <D61_E2E_DRILL>${d64.e2e.drill}</D61_E2E_DRILL>
+                        <D64_E2E_RUN>${d64.e2e.run}</D64_E2E_RUN>
+                        <D64_E2E_DRILL>${d64.e2e.drill}</D64_E2E_DRILL>
                         <mcp.subprocess.run>${d64.mcp.subprocess.run}</mcp.subprocess.run>
                         <app.ai.mode>mock</app.ai.mode>
                         <!--
@@ -264,7 +264,7 @@
                             改指本代已建证据目录（PdfRepositoryManualTest 夹具件 D52/D55 同型写法，
                             非新造机制——仅路径实体化修正，缺目录时 PDFBox 自行 mkdirs）。
                         -->
-                        <pdfbox.fontcache>${maven.multiModuleProjectDirectory}/../docs/temp_docs/D61/pdfbox-cache</pdfbox.fontcache>
+                        <pdfbox.fontcache>${maven.multiModuleProjectDirectory}/../docs/temp_docs/D64/pdfbox-cache</pdfbox.fontcache>
                         <!--
                             测试真实模式装配时使用显式无效值，覆盖宿主环境可能存在的真实键；
                             非 Auth Mock 模式不需要 Key。真实调用只能由独立授权流程发起。

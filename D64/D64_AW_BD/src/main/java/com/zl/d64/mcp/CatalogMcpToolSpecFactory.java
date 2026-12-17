@@ -34,7 +34,7 @@ import java.util.Set;
  * 其 L105-117 handler 三段式与 L120-145 schema 原文对账为本件唯一合法形制来源）。</p>
  *
  * <p><b>本件的存在理由</b>：MCP server 面此前只有 1 枚硬编码工具（
- * {@code McpServerTransportConfiguration:104 List.of(单枚)}），而 catalog v7 有 7 枚受控工具
+ * {@code McpServerTransportConfiguration:104 List.of(单枚)}），而 catalog v8 有 8 枚受控工具
  * ＝「7 vs 1」缺口。若按"每枚工具复制一个类"的方式补齐，即在 MCP 面复制出 6 份门面代码，
  * 正中需求③所禁。本件把「声明体 ＋ handler」升为<b>catalog 驱动的单一产地</b>：
  * 新增一枚工具＝在 {@link #EXPOSED_TOOLS} 加一个名字，零新类、零业务分支。</p>
@@ -63,7 +63,7 @@ public final class CatalogMcpToolSpecFactory {
     private static final String CLASSPATH_PREFIX = "classpath:";
 
     /**
-     * MCP server 面暴露集（D-01 乙推荐案逐字落地：catalog v7 七枚中的<b>只读六枚</b>）。
+     * MCP server 面暴露集（D-01 乙推荐案逐字落地：catalog v8 八枚中的<b>只读七枚</b>（D64 DEC-09 乙 追加 assess_request_risk））。
      * 刻意排除 {@code create_ticket_draft}（R4_WRITE_SCOPED／DB_WRITE）——理由与后果登记于
      * MCP 路径不经 {@code CatalogToolCallbackProvider.beginChain()}，
      * 无 chainId 链轴，写面审计链在该门面断裂。
@@ -74,7 +74,9 @@ public final class CatalogMcpToolSpecFactory {
             "query_ticket",
             "get_ticket_detail",
             "query_spare_part",
-            "get_spare_part_stock");
+            "get_spare_part_stock",
+            // D64 DEC-09 乙：工作流 N5 风险判断节点的只读契约投影（第 7 枚）
+            "assess_request_risk");
 
     /** 风险档准入闸（结构不变量）：只读两档可上 MCP 面；写档一律拒装。 */
     public static boolean supports(ToolRiskLevel level) {

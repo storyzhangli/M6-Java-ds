@@ -1,6 +1,6 @@
 {
-  "matrixVersion": "v7",
-  "catalogVersion": "v7",
+  "matrixVersion": "v8",
+  "catalogVersion": "v8",
   "updatedAt": "2026-12-04",
   "columnOrder": ["toolName", "riskLevel", "sideEffect", "allowedFields", "forbiddenFields", "required", "valueDomains", "identityRequirement", "scopeAxes", "crossTenantHandling", "idempotency", "timeoutDefaultMillis", "timeoutMaxMillis", "retryPolicy", "maxResultItems", "auditFields", "allowedResultCodes", "dataAvailability", "requiresAuthorization", "evidenceAnchor"],
   "rows": [
@@ -188,6 +188,32 @@
       "dataAvailability": "WRITE_DRAFT_ONLY（写面在场即 LOCKED；表缺失=配置错误→UNSUPPORTED/DATA_UNAVAILABLE 或 ERROR，禁伪装 EMPTY——EMPTY 语义是「查了没有」，本工具语义是「写没写成」）",
       "requiresAuthorization": "是（登录身份 + 写面三闸：app.tool.allow-write ∧ Java 白名单 ∧ 非 prod；建表已用户授权 D-01，2026-12-04）",
       "evidenceAnchor": "docs/evidence/D51/db/ddl-apply-stdout.txt＋unique-key-violation-raw.txt（真实 1062 捕获）、D51/concurrency/parallel-evidence.json（N=8）、docs/proj_docs/D51/D51-02_幂等设计ADR与技术实践指南.md、D51/test/surefire-summary.md；键实现 com.zl.d64.tool.draft.TicketDraftIdempotencyPolicy#keyOf；裁决链：docs/evidence/D61/db/ddl-apply-stdout.txt（two_ticket_approval 建表 18 列自证）＋任务书 §4/§5.2（matrix v7 修正本列失真路径，H0-4 申报见 evidence/D61/scan/）"
+    },
+    {
+      "toolName": "assess_request_risk",
+      "riskLevel": "R1_READONLY_STATIC",
+      "sideEffect": "NONE",
+      "allowedFields": ["toolName", "runId"],
+      "forbiddenFields": ["action", "status", "newValue", "command", "userId", "tenantId", "deptId", "role", "sessionId", "deviceId"],
+      "required": "toolName 恒必填；runId 可选且仅用于与节点轨迹对账（不参与判定，声明为字段而非条件，防被读成隐式鉴权轴）",
+      "valueDomains": {
+        "toolName": "^[a-z0-9_]{1,64}$（未在册名不报错，返回 registered=false）",
+        "runId": "^[A-Za-z0-9._:-]{1,64}$"
+      },
+      "identityRequirement": "AccessGuard.require（AUTH_CONTEXT_MISSING→TOOL_DENIED_CONTEXT）",
+      "scopeAxes": "无数据轴裁剪：本行读的是全局在册契约（ToolCatalog 装载结果），租户／部门／设备三轴均不参与判定。此处刻意写「无轴」而非「ALL」——ALL 是行侧哨兵，若声明为 ALL 绕过即与 ToolInvokeService:572 的入参禁哨兵纪律相矛盾",
+      "crossTenantHandling": "不适用（视图零行级数据）；若后续需按身份裁剪可见档位，权威必须是 AccessPolicyService#scopeFor，禁在本行另设条件表达式（在册不变量②同源）",
+      "idempotency": "只读恒等",
+      "timeoutDefaultMillis": 3000,
+      "timeoutMaxMillis": 10000,
+      "retryPolicy": "不重试",
+      "maxResultItems": 1,
+      "auditFields": ["同上 21 列", "targetRef=被查 toolName 的 sha256 摘要（ToolInvokeService#targetRef 键表命不中 toolName，落 NA 亦可；本代不改 21 列与键表，改即触 I5）"],
+      "allowedResultCodes": ["TOOL_OK", "TOOL_ARGS_INVALID", "TOOL_ARGS_UNKNOWN_FIELD", "TOOL_DENIED_CONTEXT"],
+      "forbiddenResultCodes": ["TOOL_DENIED_SCOPE", "TOOL_DENIED_ROLE", "TOOL_SIDE_EFFECT_FORBIDDEN", "TOOL_DATA_UNAVAILABLE", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
+      "dataAvailability": "CATALOG_DERIVED",
+      "requiresAuthorization": "是（仅身份在场闸，无数据轴）",
+      "evidenceAnchor": "D64 DEC-09 乙 第 8 枚；节点契约 com.zl.d64.workflow.contract.WorkflowContracts#RISK_GATE；判定转调 ToolCatalog#isWriteAdmitted:177；视图 RiskAssessView#advisoryOnly 恒 true（构造器锁死）；扩面必改清单见 docs/evidence/D64/verify/adjudication.md §C"
     }
   ],
   "testCases": [
@@ -222,7 +248,8 @@
     { "id": "T-P29", "scenario": "真并发（TicketDraftConcurrencyIT，N=8 虚拟线程+CountDownLatch）", "expect": "8 路同键：draftId 返回集 size==1、库中该键行数恰==1、台账该键行数==8（每调用一行不合并）、SELECT COUNT 复核；duplicateCaughtCount()≥1 为 PASS 必要条件，为 0 即判 PARTIAL（说明实为串行假并发）；计时用 System.nanoTime，禁 Thread.sleep 凑并发" },
     { "id": "T-P30", "scenario": "写面三闸负向（TicketDraftWriteGateNegativeTest）", "expect": "allow-write=false → TOOL_SIDE_EFFECT_FORBIDDEN 且端口/INSERT 调用计数=0；prod profile=true → 同上（同一份 catalog v7 不靠改文件降级）；配置白名单含 create_ticket_update → 启动即抛 TOOL_CONFIG_INVALID（配置不得扩 Java 白名单）；R3_WRITE_FORBIDDEN 条目→装载期拒载且文案逐字不变；未装配 TicketDraftRepository 的构造路径→TOOL_DATA_UNAVAILABLE 禁 NPE" },
     { "id": "T-P31", "scenario": "结构边界与三面一致（TicketDraftStructureTest/TicketDraftCatalogLoadTest）", "expect": "反射断言：TicketDraftStatus.values() 恰 1 值（禁名 DRAFT）、TicketDraftRepository 无 update*/delete*/save* 方法名、mapper 无自定义 SQL 注解；目录装载成功且 tools=7、catalogVersion=v7；catalog/schema/@Tool 三处 description 逐字等值；schema additionalProperties==false；maxArgLength==512（=128 时 512 字正文必被拒，该断言即本代对任务书 §7.3 的更正项）；uk_two_ticket_draft_key 在 SHOW INDEX 中存在" },
-    { "id": "T-P32", "scenario": "只读面回归零变化（ReadOnlyRegressionTest）", "expect": "6 枚既有工具在 catalog v7 + matrix v6 下逐项复跑：status/reasonCode/items 键集/total/tickets 台账列序与 D50 基线一致；git diff 证明 ToolStatus/ToolReasonCode/ToolSideEffect/ToolCallLedgerEntry/ToolDefinitionSpec/6 件既有 schema/SessionDerivedTicketAdapter/DisabledTicketQueryAdapter 全为 0 改动；本次唯一触及只读面的改动=ToolArgumentValidator 的 format 分支（6 件 schema format 命中 0→不可达，须以扫描证据而非断言宣称零影响）" }
+    { "id": "T-P32", "scenario": "只读面回归零变化（ReadOnlyRegressionTest）", "expect": "6 枚既有工具在 catalog v7 + matrix v6 下逐项复跑：status/reasonCode/items 键集/total/tickets 台账列序与 D50 基线一致；git diff 证明 ToolStatus/ToolReasonCode/ToolSideEffect/ToolCallLedgerEntry/ToolDefinitionSpec/6 件既有 schema/SessionDerivedTicketAdapter/DisabledTicketQueryAdapter 全为 0 改动；本次唯一触及只读面的改动=ToolArgumentValidator 的 format 分支（6 件 schema format 命中 0→不可达，须以扫描证据而非断言宣称零影响）" },
+    { "id": "T-P33", "scenario": "MCP 扩面第 8 枚零第二逻辑（D64 工作流风险声明）", "expect": "catalog tools=8、catalogVersion=v8、matrix rows=8 三源同枚数；assess_request_risk 的 catalog/schema/@Tool 三处 description 逐字等值；allowedFields{toolName,runId} 与本行 forbiddenFields 交集为空；适配器方法体零判据分支（转调 WorkflowRiskAdvisory，后者只读 ToolCatalog 字段）；视图 advisoryOnly 恒 true，构造 false 即抛 RISK_VIEW_ADVISORY_MUST_BE_TRUE；MCP 暴露集 7 枚且不含 create_ticket_draft（差集 8−7=1 仍成立）" }
   ],
   "notImplemented": [
     "设备台账主数据（get_device_status 仅会话回显，N1，建表需授权）",

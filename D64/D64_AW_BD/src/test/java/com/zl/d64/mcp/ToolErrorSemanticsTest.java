@@ -58,11 +58,13 @@ class ToolErrorSemanticsTest {
         ToolSurfaceFixture.signOut();
     }
 
-    // ==== S16 六枚工具正向臂跨面等值 ====
+    // ==== S16 七枚工具正向臂跨面等值（D64 DEC-09 乙 追加第 7 名） ====
 
     @ParameterizedTest(name = "{0} 正向臂两面等值")
     @ValueSource(strings = {"search_fault_manual", "get_device_status", "query_ticket",
-            "get_ticket_detail", "query_spare_part", "get_spare_part_stock"})
+            "get_ticket_detail", "query_spare_part", "get_spare_part_stock",
+            // D64 DEC-09 乙：第 7 枚只读面，跨面等值臂必须同样覆盖新工具
+            "assess_request_risk"})
     @DisplayName("S16 相同请求（管理员）→ 两面 status/reasonCode/items/totalCount 逐轴等值且为 OK")
     void positiveParityPerTool(String toolName) {
         AuthContext admin = ToolSurfaceFixture.admin();

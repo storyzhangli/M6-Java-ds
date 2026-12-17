@@ -21,6 +21,9 @@ import com.zl.d64.tool.adapter.KnowledgeManualSearchAdapter;
 import com.zl.d64.tool.adapter.SessionDerivedEquipmentAdapter;
 import com.zl.d64.tool.adapter.SessionDerivedTicketAdapter;
 import com.zl.d64.tool.adapter.TableOrDocSourcedSparePartAdapter;
+import com.zl.d64.tool.adapter.CatalogRiskAdvisoryAdapter;
+import com.zl.d64.tool.port.model.RiskAssessArgs;
+import com.zl.d64.workflow.risk.WorkflowRiskAdvisory;
 import com.zl.d64.tool.audit.ToolCallLedger;
 import com.zl.d64.tool.config.ToolProperties;
 import com.zl.d64.tool.port.DocumentAttributionPort;
@@ -197,6 +200,21 @@ public class ToolAssemblyConfiguration {
         return new CreateTicketDraftToolAdapter(draftRepository, properties);
     }
 
+    /**
+     * 第 8 枚工具端口（D64 DEC-09 乙）：契约风险声明查询 {@code assess_request_risk}。
+     *
+     * <p>返回具体类型 {@link CatalogRiskAdvisoryAdapter} 而非接口——与
+     * {@code ticketQueryPort}/{@code sparePartQueryPort} 同范式：executors 需要
+     * ctx 双参面，接口侧只有单参面。本端口<b>零数据面依赖</b>（只读 {@link ToolCatalog}
+     * 装载结果），故 Bean 只需 catalog 一个入参，也不受 {@code allow-write} 闸影响。</p>
+     *
+     * <p>装配即生效、不判风险档：档位判定仍在 {@code ToolCatalog} 构造期与
+     * {@code ToolInvokeService} 四道闸，本类不做二次裁决（BR-5）。</p>
+     */
+    @Bean
+    public CatalogRiskAdvisoryAdapter requestRiskPort(ToolCatalog catalog) {
+        return new CatalogRiskAdvisoryAdapter(new WorkflowRiskAdvisory(catalog));
+    }
     // FIX-B（整改 §11.2）：旧 @PreDestroy shutdownToolExecutor 为空壳（方法体仅注释，
     // service.shutdown()/shutdownNow 从不执行）。改为 destroyMethod 由容器关闭时
     // 真调用 ToolInvokeService.shutdown()（L370 shutdownNow 实现在位）。
@@ -209,6 +227,7 @@ public class ToolAssemblyConfiguration {
                                                SessionDerivedTicketAdapter ticketPort,
                                                TableOrDocSourcedSparePartAdapter sparePort,
                                                CreateTicketDraftToolAdapter draftPort,
+                                               CatalogRiskAdvisoryAdapter riskPort,
                                                ObjectProvider<AccessGuard> guardProvider,
                                                ObjectProvider<AccessPolicyService> policyProvider) {
         // §7.2 M4b：本 Map.of 是 executors 的<b>唯一</b>字面量源（键非 Spring bean 名，
@@ -227,7 +246,9 @@ public class ToolAssemblyConfiguration {
                 "query_spare_part", spareQueryExecutor(sparePort),
                 "get_spare_part_stock", spareStockExecutor(sparePort),
                 // 第 7 枚（唯一写面）：走 ctx 双参面，身份轴只取服务端（KP1/I2）
-                "create_ticket_draft", ticketDraftExecutor(draftPort));
+                "create_ticket_draft", ticketDraftExecutor(draftPort),
+                // 第 8 枚（D64 DEC-09 乙）：只读契约面，双面同实现（ctx 不参与档位判定）
+                "assess_request_risk", requestRiskExecutor(riskPort));
         return new ToolInvokeService(catalog, validator, ledger, executors, guardProvider,
                 policyProvider.getIfAvailable());
     }
@@ -330,6 +351,29 @@ public class ToolAssemblyConfiguration {
         };
     }
 
+    /**
+     * assess_request_risk 执行器（第 8 枚，D64 DEC-09 乙）。
+     *
+     * <p>双面同实现：本端口读全局契约面，{@code ctx} 仅为对齐既有端口形制而透传，
+     * 适配器内不读其任何判定字段——这是「无数据轴」声明的可核验落点
+     * （对照 matrix 第 8 row 的 scopeAxes 原文）。</p>
+     */
+    public static ToolInvokeService.ToolPortExecutor requestRiskExecutor(
+            CatalogRiskAdvisoryAdapter port) {
+        return new ToolInvokeService.ToolPortExecutor() {
+            @Override
+            public List<?> execute(Map<String, Object> args) {
+                return port.assessRequestRisk(
+                        new RiskAssessArgs(str(args, "toolName"), str(args, "runId")), null);
+            }
+
+            @Override
+            public List<?> execute(Map<String, Object> args, ToolCallContext ctx) {
+                return port.assessRequestRisk(
+                        new RiskAssessArgs(str(args, "toolName"), str(args, "runId")), ctx);
+            }
+        };
+    }
     private static String str(Map<String, Object> args, String key) {
         Object v = args.get(key);
         return v == null ? null : String.valueOf(v);
