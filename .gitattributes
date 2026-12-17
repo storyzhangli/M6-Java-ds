@@ -1,0 +1,24 @@
+# D63 DEC-12 乙：本仓 core.autocrlf=true 且此前无 .gitattributes，导致 LF 交付件
+# （源码／配置／证据帧）在检出时按平台翻成 CRLF，使 sha256 冻结基线与验收复现失真。
+# 纪律：本文件只声明"文本行尾归一"，不做 * text=auto 全量重规范化（本线历史件存在
+# LF/CRLF/混合三态，线级 AGENTS.md §6.5 禁批量转换既有文件换行）。
+
+*.java    text eol=lf
+*.xml     text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.json    text eol=lf
+*.jsonl   text eol=lf
+*.md      text eol=lf
+*.sql     text eol=lf
+*.txt     text eol=lf
+*.properties text eol=lf
+*.html    text eol=lf
+*.css     text eol=lf
+*.js      text eol=lf
+*.cmd     text eol=crlf
+*.jar     binary
+*.png     binary
+*.jpg     binary
+*.pdf     binary
+*.iml     text eol=lf

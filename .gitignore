@@ -1,0 +1,82 @@
+# Eclipse
+.project
+.classpath
+.settings/
+
+# Maven
+target/
+dependency-reduced-pom.xml
+pom.xml.versionsBackup
+.factorypath
+
+# Gradle
+.gradle/
+build/
+
+#IDEA
+# idea ignore
+.idea/
+*.ipr
+*.iml
+*.iws
+
+# temp ignore
+*.log
+*.cache
+*.diff
+*.patch
+*.tmp
+.jython_cache/
+
+# system ignore
+.DS_Store
+Thumbs.db
+
+# D01 Spring AI：本地真实配置与环境变量文件可能包含真实 API Key，禁止入库
+**/application-local.yml
+**/application-local.properties
+.env
+.env.*
+# 自己测试用,不上传仓库管理
+#/D01/D01_SpringAI_init/src/test/java/com/zl/d01/springai/self/
+# 临时文件目录,不上传
+/docs/temp_docs/
+# 评测器 `out` 目录忽略
+/docs/evidence/D37/evaluator/out/
+
+# D46-R02: 模块级 temp_docs（tool 台账 CWD 相对落盘防误提交）
+/D46/D46_RODQT/docs/temp_docs/
+
+# D47-R01(G-7)：D47 模块级 temp_docs 与工具台账防误提交（D46 ledger 入库教训延续）
+/D47/D47_ROFKRT/docs/temp_docs/
+
+# D48(G-5)：D48 模块级 temp_docs 与工具台账防误提交（D46/D47 同教训第 3 次制度化）
+/D48/D48_WOQADT/docs/temp_docs/
+
+# D49-R2(A4)：D49 模块级 temp_docs 与工具台账防误提交（第 4 次复发后补齐；ledger 历史入库件由 git rm --cached 出库）
+/D49/D49_ROQOSPI/docs/temp_docs/
+# D52(D-10-1)：D52 模块级 temp_docs 与工具台账防误提交（第 5 次制度化；历史入库台账件不动，见任务书 §14 D-10）
+/D52/D52_MAAA/docs/temp_docs/
+# D53(A13/D-04乙)：D53 模块级 temp_docs 防误提交——含 21 列权威台账 tool-ledger.jsonl 与
+# D53 新增的执行记录账 tool-exec-record.jsonl（两者默认路径都落在本目录下，见
+# ToolProperties#ledgerPath / #execRecordPath）。第 6 次制度化：D46/D47/D48/D49/D52 均因
+# 缺该行把台账刷进版本库。本轮按裁决五<b>只补本代行</b>，已入库的历史台账件
+# （D50–D53 各 1 件，见 evidence/D53/git/tracked-ledgers.txt）<b>不执行 git rm --cached</b>——
+# 那会改写前代提交内容，属 L1 未授权动作。
+/D53/D53_TTLAFR/docs/temp_docs/
+# D54(A16/D-04乙)：D54 模块级 temp_docs 防误提交（第 7 次制度化）。
+# 本轮实测新增事实：D54 骨架基线提交 cb903bd 本身已把 tool-ledger.jsonl 刷进版本库
+# （git ls-files 命中 D54/D54_ToolCalling_SA/docs/temp_docs/D54/tool-ledger.jsonl，
+#  HEAD 6605 B / 磁盘 6616 B，差 11 B 恰为 11 行的 CRLF 归一化量，core.autocrlf=true，
+#  故本代测试零写入、零内容变更）。gitignore 对已跟踪文件无效——出库须
+#  git rm --cached，属 D-04 丙案（L1 仓库写），本轮未获授权，故只补本代行阻断
+#  后续新增，并把历史 5 件（D50–D54）登记为遗留事项。
+/D54/D54_ToolCalling_SA/docs/temp_docs/
+# D55(A17/D-05乙)：以通配行取代「每代补一行」。
+# 实测该缺陷已复发 7 次（L43 根级 + L48/51/54/57/59/66/74 逐代各一行，覆盖 D46/D47/D48/D49/D52/D53/D54），
+# 每代新增模块目录都要重补一次，漏补即把 tool 台账刷进版本库。
+# 通配 D*/D*/docs/temp_docs/ 一次覆盖本代及后续所有代（git 的 * 不跨 /，故须双层）。
+# 注意：对「已被跟踪」的文件 gitignore 无效——D55 骨架基线已把
+# D55/D55_MCP_PAVB/docs/temp_docs/D55/tool-ledger.jsonl 纳入版本库，
+# 出库须 git rm --cached（L1 仓库写），本轮未获授权，仅登记遗留。
+D*/D*/docs/temp_docs/
