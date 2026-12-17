@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-catalog/schema/search_fault_manual.schema.json",
+  "name": "search_fault_manual",
+  "description": "检索设备故障维护手册知识库，返回按词面相关度排序的手册片段（章节/页码/摘要/引用）。何时用：回答设备故障排查、维护规程、告警含义等需要引用手册原文的问题。何时不该用：查询设备实时状态、工单进度或备件库存时（请用对应工具）。",
+  "x-tool-risk": "R1_READONLY_STATIC",
+  "x-side-effect": "NONE",
+  "x-timeout-millis": 3000,
+  "x-permission-rule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT）；前移：权限/参数谓词经 KnowledgeRetrievalService.search(query,filter) 重载在评分与 maxSources 截断之前生效，不可见候选不入池不占 Top-K 名额；三态：PUBLIC=knowledge_document 登记的无主行（COMPLETED/ACTIVE/归因三列 NULL，登记行即明确数据依据），ATTRIBUTED=有归因→requireDocumentVisible（仅 AUTH_FORBIDDEN 计越权丢弃，部分可见），UNKNOWN=无记录/登记失效→fail-closed 丢弃（修复 empty≠公共 混同）；权限服务异常（非 AUTH_FORBIDDEN）一律上抛 TOOL_UPSTREAM_ERROR 禁伪装越权；检索类型=词面 LEXICAL（零 Embedding 零网络），pgvector/VectorStore 在 M3 链路真实存在但未接入本工具（未完成能力，接入后权限条件须进 SQL metadata filter）",
+  "x-data-availability": "REAL",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["query"],
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "检索问题或关键词，2-200 字符，禁止控制字符。",
+      "minLength": 2,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+    },
+    "documentId": {
+      "type": "string",
+      "description": "可选：限定手册文档编号（如 DOC-CNC-COOLING-001）。",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    },
+    "section": {
+      "type": "string",
+      "description": "可选：限定章节关键字（中英文、数字、空格与 . _ -），最长 64。",
+      "pattern": "^[A-Za-z0-9 ._一-龥-]{1,64}$"
+    },
+    "topK": {
+      "type": "integer",
+      "description": "返回条数 1-5，默认 5；越界拒绝而非截断。",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 5
+    }
+  }
+}
