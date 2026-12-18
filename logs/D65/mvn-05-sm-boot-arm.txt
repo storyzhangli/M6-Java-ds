@@ -1,0 +1,88 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< org.ai.m6ds.qw:D65_AW_SMALT >---------------------
+[INFO] Building D65_AW_SMALT 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-build-baseline) @ D65_AW_SMALT ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] 
+[INFO] --- dependency:3.8.1:properties (resolve-dependency-paths) @ D65_AW_SMALT ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ D65_AW_SMALT ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 33 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ D65_AW_SMALT ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ D65_AW_SMALT ---
+[INFO] Copying 6 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ D65_AW_SMALT ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 27 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 由于在类路径中发现了一个或多个处理程序，因此启用了
+  批注处理。未来发行版的 javac 可能会禁用批注处理，
+  除非至少按名称指定了一个处理程序 (-processor)，
+  或指定了搜索路径 (--processor-path, --processor-module-path)，
+  或显式启用了批注处理 (-proc:only, -proc:full)。
+  可使用 -Xlint:-options 隐藏此消息。
+  可使用 -proc:none 禁用批注处理。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D65/D65_AW_SMALT/src/test/java/com/zl/d65/mcp/McpSurfaceExpansionTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D65/D65_AW_SMALT/src/test/java/com/zl/d65/mcp/McpSurfaceExpansionTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ D65_AW_SMALT ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running SM-B 族｜two_workflow_state 真库：装配、CAS 真并发、重复事件、列宽与清理归零
+15:14:52.756 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zl.d65.D65SpringAiApplication for test class com.zl.d65.workflow.state.WorkflowStateBootTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[SM-B] 容器已启动（profile=tool、app.tool.enabled=false、spring.ai.mcp.server.enabled=false）
+[SM-B] 仓储实现类 = com.zl.d65.workflow.state.MybatisWorkflowStateRepository$$SpringCGLIB$$0
+[SM-B] 前态对账：本代合成行（tenant_id LIKE 'two-fixture-%'）= 0 行
+[SM-B] 前态既有表行数基线 = {two_workflow_run=0, two_ticket_approval=41, two_auth_principal=0, two_ticket_draft=0, two_spare_part_stock=0, two_vector_chunk_index=8, two_vector_index_task=3}
+[SM-B] SM-B-7 PASS error_summary 落库长度=512（上限 512）error_code=TOOL_UPSTREAM_ERROR
+[SM-B] SM-B-4 PASS 两步 CAS 后 version=2 state=FAILED error_code=TOOL_UPSTREAM_ERROR
+[SM-B] SM-B-2 PASS run_id=WFS-935a08d0123456789abcdef012345678 id=11 session_id=two-fixture-session-b2 draft_id=DR-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb state=CREATED step_seq=1 version=0
+[SM-B] SM-B-1 PASS 列数=16（全 NOT NULL）索引=[PRIMARY, idx_two_workflow_state_event, idx_two_workflow_state_session, idx_two_workflow_state_tenant, uk_two_workflow_state_run] collate=utf8mb4_0900_ai_ci
+[SM-B] SM-B-6 PASS 非法建行零落库；错误版本判负且行数不变=4
+[SM-B] SM-B-8 PASS countByTenant(two-fixture-tenant-sm)=5，空租户=0，不存在 run_id=空集
+[SM-B] SM-B-5 PASS 重放零变化 version=1；重复建行 rootCause=java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'WFS-935a0900123456789abcdef012345678' for key 'two_workflow_state.uk_two_workflow_state_run'
+[SM-B] SM-B-3 PASS 胜者=1 落库 version=1 step_seq=2 state=RUNNING
+[SM-B] 清理：DELETE tenant_id LIKE 'two-fixture-%' 影响 7 行；本代残留 0 行
+[SM-B] 既有表零改动核对：two_workflow_run 前=0 后=0 一致
+[SM-B] 既有表零改动核对：two_ticket_approval 前=41 后=41 一致
+[SM-B] 既有表零改动核对：two_auth_principal 前=0 后=0 一致
+[SM-B] 既有表零改动核对：two_ticket_draft 前=0 后=0 一致
+[SM-B] 既有表零改动核对：two_spare_part_stock 前=0 后=0 一致
+[SM-B] 既有表零改动核对：two_vector_chunk_index 前=8 后=8 一致
+[SM-B] 既有表零改动核对：two_vector_index_task 前=3 后=3 一致
+[SM-B] 证据件落盘 E:\AI\project\AI-Learning-two-lp\M6-Java-ds\docs\evidence\D65\db\boot-workflow-state.md
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.98 s -- in SM-B 族｜two_workflow_state 真库：装配、CAS 真并发、重复事件、列宽与清理归零
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  58.262 s
+[INFO] Finished at: 2026-12-18T15:15:17+08:00
+[INFO] ------------------------------------------------------------------------

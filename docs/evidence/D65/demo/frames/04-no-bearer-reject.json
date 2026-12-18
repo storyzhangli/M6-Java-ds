@@ -1,0 +1,1 @@
+{"recordName":"04-no-bearer-reject","raw":"401 {\"error\":{\"code\":-32001,\"message\":\"identity rejected: AUTH_REQUIRED\"},\"id\":null,\"jsonrpc\":\"2.0\"}","dataPayload":null}

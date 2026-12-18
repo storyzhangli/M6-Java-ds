@@ -117,20 +117,20 @@ public final class ToolSurfaceFixture {
         AuthContextHolder.clear();
     }
 
-    /** 普通用户，设备轴恰含 {@code DEV--A}（越权臂用 {@code DEV--B}）。 */
+    /** 普通用户，设备轴恰含 {@code DEV-D65-A}（越权臂用 {@code DEV-D65-B}）。 */
     public static AuthContext user() {
         return new AuthContext("u-d65-normal", "t-d65-a", "d-d65-a",
-                Set.of("DEV--A"), AuthContext.ROLE_USER);
+                Set.of("DEV-D65-A"), AuthContext.ROLE_USER);
     }
 
     public static AuthContext admin() {
         return new AuthContext("u-d65-admin", "t-d65-a", "d-d65-a",
-                Set.of("DEV--A", "DEV--B"), AuthContext.ROLE_ADMIN);
+                Set.of("DEV-D65-A", "DEV-D65-B"), AuthContext.ROLE_ADMIN);
     }
 
     public static AuthContext otherTenantUser() {
         return new AuthContext("u-d65-other", "t-d65-b", "d-d65-b",
-                Set.of("DEV--C"), AuthContext.ROLE_USER);
+                Set.of("DEV-D65-C"), AuthContext.ROLE_USER);
     }
 
     // ==== 入参 ====
@@ -143,13 +143,13 @@ public final class ToolSurfaceFixture {
                 m.put("query", "主轴温度异常如何排查");
                 m.put("topK", 2);
             }
-            case "get_device_status" -> m.put("deviceId", "DEV--A");
-            case "query_ticket" -> m.put("deviceIdentifier", "DEV--A");
+            case "get_device_status" -> m.put("deviceId", "DEV-D65-A");
+            case "query_ticket" -> m.put("deviceIdentifier", "DEV-D65-A");
             case "get_ticket_detail" -> m.put("ticketRef", "CAND-0123456789ab");
             case "query_spare_part" -> m.put("deviceModel", "CNC-5AXIS");
             case "get_spare_part_stock" -> m.put("partRef", "TBL-12#3");
             case "create_ticket_draft" -> {
-                m.put("deviceIdentifier", "DEV--A");
+                m.put("deviceIdentifier", "DEV-D65-A");
                 m.put("faultCode", "E-1024");
                 m.put("occurredAt", "2026-12-15T09:30:00");
                 m.put("symptomSummary", "主轴温度持续高于阈值，冷却回路疑似失效");

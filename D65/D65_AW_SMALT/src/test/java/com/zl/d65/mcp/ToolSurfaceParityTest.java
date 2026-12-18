@@ -169,9 +169,9 @@ class ToolSurfaceParityTest {
     @Test
     @DisplayName("S09-c 同请求越权 → 两面同落 TOOL_DENIED_SCOPE（权限一致，KP1 无双标）")
     void sameRequestScopeDenialParity() {
-        AuthContext user = ToolSurfaceFixture.user(); // 仅含 DEV--A
-        Map<String, Object> args = Map.of("deviceId", "DEV--B");
-        JsonNode n = ToolSurfaceFixture.parse(nativeCallRaw("get_device_status", "{\"deviceId\":\"DEV--B\"}", user));
+        AuthContext user = ToolSurfaceFixture.user(); // 仅含 DEV-D65-A
+        Map<String, Object> args = Map.of("deviceId", "DEV-D65-B");
+        JsonNode n = ToolSurfaceFixture.parse(nativeCallRaw("get_device_status", "{\"deviceId\":\"DEV-D65-B\"}", user));
         JsonNode m = ToolSurfaceFixture.parse(mcpText("get_device_status", user, args));
         assertEqualSharedValues(n, m);
         assertEquals("TOOL_DENIED_SCOPE", n.get("reasonCode").asText(), "原生臂实值：" + n);
@@ -255,8 +255,8 @@ class ToolSurfaceParityTest {
         assertEquals(1, scalar.get("items").size());
         assertEquals("DEVL-01 温度 81 ℃", scalar.get("items").get(0).asText());
         JsonNode mapNode = ToolSurfaceFixture.parse(text(McpToolResultMapper.toCallToolResult(
-                cannedWithItems(List.of(Map.of("deviceId", "DEV--A"))))));
-        assertEquals("DEV--A", mapNode.get("items").get(0).get("deviceId").asText());
+                cannedWithItems(List.of(Map.of("deviceId", "DEV-D65-A"))))));
+        assertEquals("DEV-D65-A", mapNode.get("items").get(0).get("deviceId").asText());
         assertEquals(1, mapNode.get("totalCount").asInt());
         JsonNode mismatch = ToolSurfaceFixture.parse(text(McpToolResultMapper.toCallToolResult(
                 new ToolExecutionResult("query_ticket", ToolStatus.OK, ToolReasonCode.TOOL_OK,

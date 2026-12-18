@@ -29,7 +29,7 @@ import java.util.Set;
  * 八节点四要素契约表（交付物②的唯一机读来源）。
  *
  * <p><b>本表来自实测而非设计意图</b>：每行的权威位点、形参、写侧与否均取自
- * {@code M6-Java-ds\D65\D65_AW_BD\src\main\java} 现读结果。关键锚点（本轮 javap ＋ 现读核到）：
+ * {@code M6-Java-ds\D65\D65_AW_SMALT\src\main\java} 现读结果。关键锚点（本轮 javap ＋ 现读核到）：
  * {@code EquipmentChatService#chatLocked:87}（L88 历史读取 → L90 extract → L91 assess →
  * L93 candidate → L95-96 resolveEnabledRoleTemplate → L98 prepare）、
  * {@code AccessGuard#require:25}／{@code #requireAdmin:34}、

@@ -127,7 +127,7 @@ class ToolErrorSemanticsTest {
         ToolSurfaceFixture.signOut();
         JsonNode m = ToolSurfaceFixture.parse(text(handler(name).call().apply(
                 McpTestHarness.exchangeWith(ToolSurfaceFixture.user()),
-                Map.of("deviceId", "DEV--A", "userId", "self-declared", "role", "ADMIN"))));
+                Map.of("deviceId", "DEV-D65-A", "userId", "self-declared", "role", "ADMIN"))));
         assertEquals("ARGS_INVALID", n.get("status").asText(), "原生臂：" + n);
         assertEquals("ARGS_INVALID", m.get("status").asText(), "MCP 臂：" + m);
         assertEquals("TOOL_ARGS_UNKNOWN_FIELD", n.get("reasonCode").asText());
@@ -229,7 +229,7 @@ class ToolErrorSemanticsTest {
                 "d65-test-ledger-throw.jsonl");
         ToolSurfaceFixture.signIn(ToolSurfaceFixture.admin());
         var r = svc.invoke(new ToolInvocationRequest("get_device_status",
-                fixture.catalog().catalogVersion(), Map.of("deviceId", "DEV--A"), false));
+                fixture.catalog().catalogVersion(), Map.of("deviceId", "DEV-D65-A"), false));
         assertEquals("TOOL_UPSTREAM_ERROR", r.reasonCode().name(),
                 "适配器异常臂实测码（KP8/禁降级）：" + r.reasonCode() + "/" + r.status());
         JsonNode m = ToolSurfaceFixture.parse(text(McpToolResultMapper.toCallToolResult(r)));

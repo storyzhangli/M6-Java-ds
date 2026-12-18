@@ -260,7 +260,8 @@ class McpGenerationHygieneTest {
      * 或删臂都不可接受，故：</p>
      * <ol>
      *   <li><b>正向臂（恒执行）</b>：本仓代际根与仓根<b>不得</b>出现前代代际目录副本——
-     *       这条在本仓成立且有意义（防"整代夹带迁移"，与 19 件差异清单同轴）；</li>
+     *       这条在本仓成立且有意义（防"整代夹带迁移"，与 D65 扫描件的 41 件真实差异清单同轴
+     *       ＝1 件改名／30 件注释／10 件空白与 FQN 简写，零业务语义变更）；</li>
      *   <li><b>零删除臂（跨仓才成立）</b>：以 {@link org.junit.jupiter.api.Assumptions} 显式
      *       记 NOT RUN，禁当通过。前代零删除的事实证据改由 git 侧承接：
      *       {@code verify/hygiene.md} 登记 M5 仓 D62/D63 目录的现扫件数
@@ -271,26 +272,37 @@ class McpGenerationHygieneTest {
     @DisplayName("G8a 本仓无整代目录副本（正向断言，恒执行）")
     void currentRepoCarriesNoPreviousGenerationCopies() throws Exception {
         List<String> copies = new ArrayList<>();
+        List<String> generations = new ArrayList<>();
+        // 臂 1｜代际根（cwd/.. = D65）：凡 Dnn_* 模块目录且非本代 D65_*，即整代夹带副本。
         try (var s = Files.list(Paths.get(".."))) {
             for (Path p : s.toList()) {
                 String n = p.getFileName().toString();
-                if (java.util.regex.Pattern.matches("D6[0-3]_.*", n)) {
+                if (Files.isDirectory(p) && java.util.regex.Pattern.matches("D\\d{2}_.*", n)
+                        && !n.startsWith("D65_")) {
                     copies.add("../" + n);
                 }
             }
         }
+        // 臂 2｜仓根（cwd/../.. = M6-Java-ds）：枚举在册代际目录，判据是「恰为 D64＋D65」。
+        // 在册事实纠偏（DEC-12 甲）：本仓根按设计存在紧邻前代 D64——用户已 commit
+        // 「D64 项目迭代」，原断言把一切非 D65 代际目录判红，红的是「目录在册」这一环境事实，
+        // 不是「整代夹带」。故改为枚举集合式判定：D60~D63 一旦出现即红，D64 是登记在册的前代。
         try (var s = Files.list(Paths.get("..", ".."))) {
             for (Path p : s.toList()) {
                 String n = p.getFileName().toString();
-                if (java.util.regex.Pattern.matches("D\\d{2}", n) && !n.equals("D65")) {
-                    copies.add("../../" + n);
+                if (Files.isDirectory(p) && java.util.regex.Pattern.matches("D\\d{2}", n)) {
+                    generations.add(n);
                 }
             }
         }
+        java.util.Collections.sort(generations);
+        assertEquals(List.of("D64", "D65"), generations,
+                "本仓在册代际目录应恰为 [D64, D65]（D64＝已 commit 的紧邻前代；D60~D63 属跨仓"
+                        + "迁移来源，按设计不得出现在 M6-Java-ds 内），实=" + generations);
         assertEquals(List.of(), copies,
-                "M6-Java-ds 内不得出现前代代际目录或 D6x_* 模块副本（迁移只按 19 件差异清单落件），实=" + copies);
+                "代际根 D65 内不得出现非本代模块目录副本（本代迁移只按 D65 扫描件的 41 件真实差异"
+                        + "清单落件＝1 件改名／30 件注释／10 件空白与 FQN 简写，零业务语义变更），实=" + copies);
     }
-
     @Test
     @DisplayName("G8b 前代模块零删除自证（跨仓路径；本仓不存在则 NOT RUN，禁当通过）")
     void previousModuleIsUntouched() throws Exception {

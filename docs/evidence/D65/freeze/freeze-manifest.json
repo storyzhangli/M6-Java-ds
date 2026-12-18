@@ -1,0 +1,45 @@
+{
+  "artifact": "D65 MCP v5 freeze manifest",
+  "generatedAt": "2026-12-18T15:18:15.3654577+08:00",
+  "generator": "D65 执行轮 Java 现算（与 McpV5FreezeGuardTest 同 split 口径，禁手工填值）",
+  "module": "D65/D65_AW_SMALT",
+  "package": "com.zl.d65.mcp",
+  "fileCount": 15,
+  "files": [
+    {"file": "CatalogMcpToolSpecFactory.java", "bytes": 11409, "lines": 212, "cr": 0, "bom": false, "sha256": "7e5f0524b12d48550ba877a5c13df32a8d444e7732e9f724e7b964947e64a957"},
+    {"file": "EquipmentStatusMcpTool.java", "bytes": 8850, "lines": 162, "cr": 0, "bom": false, "sha256": "377b145d2212fe302002479c2a9f561dfd9cfc088c34a7cb207cdb07c5c01b04"},
+    {"file": "LocalStatusTool.java", "bytes": 8085, "lines": 159, "cr": 0, "bom": false, "sha256": "97a22a5a6a8359097772704670288385292ff02900e4d5b963a51cab9570ca32"},
+    {"file": "McpAuthContextBridge.java", "bytes": 4606, "lines": 89, "cr": 0, "bom": false, "sha256": "2c0e09b8688f46710d37e3bbc33671f9c34211667385d4c68b2bd657de435452"},
+    {"file": "McpClientBridgeConfiguration.java", "bytes": 9864, "lines": 173, "cr": 0, "bom": false, "sha256": "9b7f0467aa54770e482134de798cca3ec8ba24130747a6ba2da8eeb93ee65a2c"},
+    {"file": "McpClientHealthProbe.java", "bytes": 8779, "lines": 184, "cr": 0, "bom": false, "sha256": "c27c35bcbe5ce2be1929bf34fd6b3a4610a76c8a9213c88d75580be03555e864"},
+    {"file": "McpErrorBodySanitizingServlet.java", "bytes": 27482, "lines": 662, "cr": 0, "bom": false, "sha256": "9e8c6029f3cf3589959c5ac3406174179ae175d298f08d2ac610f43d64c773e6"},
+    {"file": "McpPromptArgumentPolicy.java", "bytes": 3767, "lines": 84, "cr": 0, "bom": false, "sha256": "91573c6339087ec9d1d786e940596fad0601c208d76ffd0ebd02b62a76dd8e65"},
+    {"file": "McpPromptRegistrationConfiguration.java", "bytes": 7152, "lines": 127, "cr": 0, "bom": false, "sha256": "59a26b97a4c74f518357d6c4792e9dfdce9152bf3eca55cc240c018d8e164be2"},
+    {"file": "McpResourceBoundary.java", "bytes": 5942, "lines": 116, "cr": 0, "bom": false, "sha256": "04e30194df69d4e8ddc1ccab1dd8e59a243ac0ca613a91e3933a51dca1f1389c"},
+    {"file": "McpResourceRegistrationConfiguration.java", "bytes": 12608, "lines": 236, "cr": 0, "bom": false, "sha256": "6df46645b2f381215fe4ea7729f833822b1a3f57f00d40dac92b8e41630fa956"},
+    {"file": "McpServerTransportConfiguration.java", "bytes": 8748, "lines": 139, "cr": 0, "bom": false, "sha256": "63a19040fe1308970140967eaa8aec51f47415f1ccde95b7fc504e8375b63b99"},
+    {"file": "McpStdioServerMain.java", "bytes": 3417, "lines": 55, "cr": 0, "bom": false, "sha256": "2af9c120bf32205dbca56366d407e0926c9297f28d19a6aa26ea52eb584faa2f"},
+    {"file": "McpToolBundle.java", "bytes": 5006, "lines": 121, "cr": 0, "bom": false, "sha256": "14d1c6bb3296b0515af0fa3f84a4f58fce9af752c90a3ed4511661061d025cda"},
+    {"file": "McpToolResultMapper.java", "bytes": 5238, "lines": 106, "cr": 0, "bom": false, "sha256": "c4509b2c76ddbd564339be3fbc1813792d7e539a601359242b7f12f4b3158b50"}
+  ],
+  "protocol": {
+    "endpoint": "/api/v1/mcp",
+    "protocolVersion": "2025-06-18",
+    "serverName": "d65-equipment-status-server",
+    "serverVersion": "1.0.0",
+    "transport": "STREAMABLE",
+    "sdkServerProtocolEnum": ["SSE", "STREAMABLE", "STATELESS"],
+    "sdkServerProtocolSource": "org.springframework.ai.mcp.server.common.autoconfigure.properties.McpServerProperties$ServerProtocol（javap 实测）",
+    "mcpJavaSdk": "0.18.3",
+    "springAi": "1.1.8",
+    "springBoot": "3.5.16"
+  },
+  "exposedTools": ["search_fault_manual", "get_device_status", "query_ticket", "get_ticket_detail", "query_spare_part", "get_spare_part_stock", "assess_request_risk"],
+  "capabilityKeys": {"resource": false, "prompt": false, "completion": false, "tool": true},
+  "gates": [
+    "spring.ai.mcp.server.enabled", "app.tool.enabled", "app.access.enabled",
+    "spring.ai.mcp.client.enabled", "app.mcp.exposure.enabled",
+    "app.mcp.exposure.resources", "app.mcp.exposure.prompts"
+  ],
+  "d65Note": "本清单为 D64 冻结基线在 D65 的现算重锚：包根 com.zl.d64→com.zl.d65、模块名 D64_AW_BD→D65_AW_SMALT、serverName 与 yml L48 同步；暴露集枚数与 EXPOSED_TOOLS 源码现取值同轴（本代不扩 MCP 面，DEC-13 甲）。"
+}

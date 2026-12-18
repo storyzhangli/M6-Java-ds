@@ -1,0 +1,168 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< org.ai.m6ds.qw:D65_AW_SMALT >---------------------
+[INFO] Building D65_AW_SMALT 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-build-baseline) @ D65_AW_SMALT ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] 
+[INFO] --- dependency:3.8.1:properties (resolve-dependency-paths) @ D65_AW_SMALT ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ D65_AW_SMALT ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 33 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ D65_AW_SMALT ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ D65_AW_SMALT ---
+[INFO] Copying 6 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ D65_AW_SMALT ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 26 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 由于在类路径中发现了一个或多个处理程序，因此启用了
+  批注处理。未来发行版的 javac 可能会禁用批注处理，
+  除非至少按名称指定了一个处理程序 (-processor)，
+  或指定了搜索路径 (--processor-path, --processor-module-path)，
+  或显式启用了批注处理 (-proc:only, -proc:full)。
+  可使用 -Xlint:-options 隐藏此消息。
+  可使用 -proc:none 禁用批注处理。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D65/D65_AW_SMALT/src/test/java/com/zl/d65/mcp/McpSurfaceExpansionTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D65/D65_AW_SMALT/src/test/java/com/zl/d65/mcp/McpSurfaceExpansionTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ D65_AW_SMALT ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running WF-3b｜三枚状态枚举的封闭映射与权威同源（S102–S104，3 例）
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.149 s -- in WF-3b｜三枚状态枚举的封闭映射与权威同源（S102–S104，3 例）
+[INFO] Running SM-4 族｜WS- 事件键形态、轴校验与内存版重复事件语义
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.134 s -- in SM-4 族｜WS- 事件键形态、轴校验与内存版重复事件语义
+[INFO] Running SM-6 族｜列名白名单、摘要敏感闸与本代件形制
+[ERROR] Tests run: 8, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.099 s <<< FAILURE! -- in SM-6 族｜列名白名单、摘要敏感闸与本代件形制
+[ERROR] com.zl.d65.workflow.state.WorkflowStateHygieneTest.summaryRejectsBareDigest -- Time elapsed: 0.013 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at com.zl.d65.workflow.state.WorkflowStateHygieneTest.summaryRejectsBareDigest(WorkflowStateHygieneTest.java:111)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d65.workflow.state.WorkflowStateHygieneTest.reflectionAndSourceShape -- Time elapsed: 0.012 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 实现类出现原生 SQL／删除面痕迹：JdbcTemplate ==> expected: <0> but was: <1>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.zl.d65.workflow.state.WorkflowStateHygieneTest.reflectionAndSourceShape(WorkflowStateHygieneTest.java:192)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d65.workflow.state.WorkflowStateHygieneTest.ddlDoesNotTouchLegacyTables -- Time elapsed: 0.006 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: DDL 语句面引用了既有表 two_workflow_run（注释里的「不触碰声明」已先剔除） ==> expected: <0> but was: <2>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.zl.d65.workflow.state.WorkflowStateHygieneTest.ddlDoesNotTouchLegacyTables(WorkflowStateHygieneTest.java:80)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running SM-5 族｜同版本竞争、判负不变、重读重试与无丢失更新
+[ERROR] Tests run: 6, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.069 s <<< FAILURE! -- in SM-5 族｜同版本竞争、判负不变、重读重试与无丢失更新
+[ERROR] com.zl.d65.workflow.state.WorkflowStateMachineConcurrencyTest.duplicateEventKeyNeverDoubleApplies -- Time elapsed: 0.011 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 重放不推版本 ==> expected: <1> but was: <2>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:571)
+	at com.zl.d65.workflow.state.WorkflowStateMachineConcurrencyTest.duplicateEventKeyNeverDoubleApplies(WorkflowStateMachineConcurrencyTest.java:196)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d65.workflow.state.WorkflowStateMachineConcurrencyTest.tenRoundsHaveNoLostUpdate -- Time elapsed: 0.026 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 并发臂异常：java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: WF_STATE_REJECT_TERMINAL_OUTGOING: 当前行已处于终态 FAILED，任何事件（含同键重放）一律拒绝（run=WFS-33333333…(len=36)）
+	at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:42)
+	at org.junit.jupiter.api.Assertions.fail(Assertions.java:150)
+	at com.zl.d65.workflow.state.WorkflowStateMachineConcurrencyTest.compete(WorkflowStateMachineConcurrencyTest.java:297)
+	at com.zl.d65.workflow.state.WorkflowStateMachineConcurrencyTest.tenRoundsHaveNoLostUpdate(WorkflowStateMachineConcurrencyTest.java:262)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: WF_STATE_REJECT_TERMINAL_OUTGOING: 当前行已处于终态 FAILED，任何事件（含同键重放）一律拒绝（run=WFS-33333333…(len=36)）
+	at java.base/java.util.concurrent.FutureTask.report(FutureTask.java:122)
+	at java.base/java.util.concurrent.FutureTask.get(FutureTask.java:205)
+	at com.zl.d65.workflow.state.WorkflowStateMachineConcurrencyTest.compete(WorkflowStateMachineConcurrencyTest.java:295)
+	... 4 more
+Caused by: java.lang.IllegalArgumentException: WF_STATE_REJECT_TERMINAL_OUTGOING: 当前行已处于终态 FAILED，任何事件（含同键重放）一律拒绝（run=WFS-33333333…(len=36)）
+	at com.zl.d65.workflow.state.WorkflowStateMachine.apply(WorkflowStateMachine.java:90)
+	at com.zl.d65.workflow.state.WorkflowStateMachineConcurrencyTest.lambda$compete$1(WorkflowStateMachineConcurrencyTest.java:283)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329)
+
+[ERROR] com.zl.d65.workflow.state.WorkflowStateMachineConcurrencyTest.retryAfterLossSucceedsAfterReread -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 生效一次即 version=1 ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.zl.d65.workflow.state.WorkflowStateMachineConcurrencyTest.retryAfterLossSucceedsAfterReread(WorkflowStateMachineConcurrencyTest.java:166)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running SM-3 族｜非法迁移、终态再推进、步序回退与节点非相邻的拒绝语义
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.066 s -- in SM-3 族｜非法迁移、终态再推进、步序回退与节点非相邻的拒绝语义
+[INFO] Running SM-2 族｜20 条合法边的正向推进与双列互检
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in SM-2 族｜20 条合法边的正向推进与双列互检
+[INFO] Running SM-7 族｜WorkflowStatePO 16 字段 ↔ two_workflow_state 16 列逐列对账
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in SM-7 族｜WorkflowStatePO 16 字段 ↔ two_workflow_state 16 列逐列对账
+[INFO] Running SM-1 族｜8×8 迁移矩阵、20 条合法边与图↔表双轨互检
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in SM-1 族｜8×8 迁移矩阵、20 条合法边与图↔表双轨互检
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   WorkflowStateHygieneTest.ddlDoesNotTouchLegacyTables:80 DDL 语句面引用了既有表 two_workflow_run（注释里的「不触碰声明」已先剔除） ==> expected: <0> but was: <2>
+[ERROR]   WorkflowStateHygieneTest.reflectionAndSourceShape:192 实现类出现原生 SQL／删除面痕迹：JdbcTemplate ==> expected: <0> but was: <1>
+[ERROR]   WorkflowStateHygieneTest.summaryRejectsBareDigest:111 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   WorkflowStateMachineConcurrencyTest.duplicateEventKeyNeverDoubleApplies:196 重放不推版本 ==> expected: <1> but was: <2>
+[ERROR]   WorkflowStateMachineConcurrencyTest.retryAfterLossSucceedsAfterReread:166 生效一次即 version=1 ==> expected: <true> but was: <false>
+[ERROR]   WorkflowStateMachineConcurrencyTest.tenRoundsHaveNoLostUpdate:262->compete:297 并发臂异常：java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: WF_STATE_REJECT_TERMINAL_OUTGOING: 当前行已处于终态 FAILED，任何事件（含同键重放）一律拒绝（run=WFS-33333333…(len=36)）
+[INFO] 
+[ERROR] Tests run: 66, Failures: 6, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  32.915 s
+[INFO] Finished at: 2026-12-18T15:04:38+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project D65_AW_SMALT: There are test failures.
+[ERROR] 
+[ERROR] See E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D65\D65_AW_SMALT\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

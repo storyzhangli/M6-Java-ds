@@ -206,7 +206,7 @@ class McpSurfaceExpansionTest {
                 .findFirst().orElseThrow();
         int before = fixture.totalExecutorCalls();
         McpSchema.CallToolResult r = target.call().apply(null,
-                Map.of("deviceId", "DEV--A"));
+                Map.of("deviceId", "DEV-D65-A"));
         assertEquals(Boolean.TRUE, r.isError(), "MCP 面拒绝态必须置 isError");
         assertEquals(1, r.content().size());
         McpSchema.TextContent text = (McpSchema.TextContent) r.content().get(0);
@@ -240,7 +240,7 @@ class McpSurfaceExpansionTest {
         int before = fixture.executor("get_device_status").calls();
         McpSchema.CallToolResult r = target.call().apply(
                 McpTestHarness.exchangeWith(ToolSurfaceFixture.admin()),
-                Map.of("deviceId", "DEV--A"));
+                Map.of("deviceId", "DEV-D65-A"));
         assertEquals(Boolean.FALSE, r.isError(), "正向臂不得置 isError；实际帧=" + r.content());
         var node = ToolSurfaceFixture.parse(((McpSchema.TextContent) r.content().get(0)).text());
         assertEquals("OK", node.get("status").asText(),
@@ -257,7 +257,7 @@ class McpSurfaceExpansionTest {
         McpServerFeatures.SyncToolSpecification target = specs.stream()
                 .filter(s -> "get_device_status".equals(s.tool().name())).findFirst().orElseThrow();
         McpSchema.CallToolResult r = target.call().apply(null,
-                Map.of("deviceId", "DEV--A", "userId", "attacker", "role", "ADMIN"));
+                Map.of("deviceId", "DEV-D65-A", "userId", "attacker", "role", "ADMIN"));
         var node = ToolSurfaceFixture.parse(((McpSchema.TextContent) r.content().get(0)).text());
         assertEquals("ARGS_INVALID", node.get("status").asText(),
                 "白名单外字段须由 G1 拒（模型不可自证身份）；实际=" + node);

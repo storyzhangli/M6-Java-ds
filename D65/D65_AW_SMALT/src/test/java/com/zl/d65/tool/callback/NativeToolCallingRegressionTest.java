@@ -170,7 +170,7 @@ class NativeToolCallingRegressionTest {
                 provider.callbackOf("get_device_status").call(ToolSurfaceFixture.jsonFor("get_device_status")));
         assertEquals("OK", node.get("status").asText(), "真链路正向臂：" + node);
         assertEquals(before + 1, fixture.executor("get_device_status").calls());
-        assertEquals("DEV--A", fixture.executor("get_device_status").lastArgs().get("deviceId"));
+        assertEquals("DEV-D65-A", fixture.executor("get_device_status").lastArgs().get("deviceId"));
         assertTrue(node.has("elapsedMillis") && node.has("budgetGate") && node.has("perTurn"),
                 "OK 视图应带治理键（两面差的来源，见 §1.3）");
         assertEquals(12, node.size(), "放行视图＝10 固定键＋traceId/requestId 条件键");
@@ -192,10 +192,10 @@ class NativeToolCallingRegressionTest {
     @Test
     @DisplayName("S01-j 越权设备轴 → DENIED／TOOL_DENIED_SCOPE（G3 scope 臂，与不存在同型 KP4）")
     void outOfScopeDeviceDenied() {
-        ToolSurfaceFixture.signIn(ToolSurfaceFixture.user()); // 仅含 DEV--A
+        ToolSurfaceFixture.signIn(ToolSurfaceFixture.user()); // 仅含 DEV-D65-A
         int before = fixture.executor("get_device_status").calls();
         JsonNode node = ToolSurfaceFixture.parse(provider.callbackOf("get_device_status")
-                .call("{\"deviceId\":\"DEV--B\"}"));
+                .call("{\"deviceId\":\"DEV-D65-B\"}"));
         assertEquals("DENIED", node.get("status").asText());
         assertEquals("TOOL_DENIED_SCOPE", node.get("reasonCode").asText(),
                 "越权臂真实判定值（ToolInvokeService.java:284-290）：" + node);
@@ -246,7 +246,7 @@ class NativeToolCallingRegressionTest {
                 "d65-test-ledger-noexec.jsonl");
         ToolSurfaceFixture.signIn(ToolSurfaceFixture.admin());
         var r = svc.invoke(new ToolInvocationRequest("get_device_status",
-                fixture.catalog().catalogVersion(), Map.of("deviceId", "DEV--A"), false));
+                fixture.catalog().catalogVersion(), Map.of("deviceId", "DEV-D65-A"), false));
         assertEquals("TOOL_DATA_UNAVAILABLE", r.reasonCode().name(),
                 "G3 放行后 G4 判装配缺失（ToolInvokeService.java:309-312）");
         assertEquals("UNSUPPORTED", r.status().name(),
@@ -260,7 +260,7 @@ class NativeToolCallingRegressionTest {
                 "d65-test-ledger-noguard.jsonl");
         ToolSurfaceFixture.signIn(ToolSurfaceFixture.admin());
         var r = svc.invoke(new ToolInvocationRequest("get_device_status",
-                fixture.catalog().catalogVersion(), Map.of("deviceId", "DEV--A"), false));
+                fixture.catalog().catalogVersion(), Map.of("deviceId", "DEV-D65-A"), false));
         assertEquals("TOOL_DENIED_CONTEXT", r.reasonCode().name(),
                 "同一缺失面下，权限判定优先于端口装配判定（②B-4 口径）");
     }
