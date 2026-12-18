@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-catalog/schema/get_device_status.schema.json",
+  "name": "get_device_status",
+  "description": "查询设备当前运行状态。仅回显服务端会话历史用户消息重算出的设备事实（型号/标识/故障码/观测症状），来源为会话重算（SESSION_DERIVED），本阶段无设备台账主数据源。何时用：用户询问某台设备现状且会话内已出现该设备标识。何时不该用：需要历史趋势、跨租户设备、或工单/备件信息时。",
+  "x-tool-risk": "R2_READONLY_SCOPED",
+  "x-side-effect": "NONE",
+  "x-timeout-millis": 3000,
+  "x-permission-rule": "AccessGuard.require + PermissionScope.deviceIds 精确命中或 ALL 哨兵；缺失或不等→TOOL_DENIED_SCOPE；增会话归属轴（requireOwnedSession 不存在/无权同一异常）→TOOL_DENIED_SCOPE",
+  "x-data-availability": "SESSION_DERIVED",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "oneOf": [
+    { "required": ["deviceId"] },
+    { "required": ["deviceModel"] }
+  ],
+  "properties": {
+    "deviceId": {
+      "type": "string",
+      "description": "设备唯一标识（精确单设备）。只允许字母数字与 . _ : - 安全字符集，最长 128。",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    },
+    "deviceModel": {
+      "type": "string",
+      "description": "设备型号（与 deviceId 二选一）。允许字母数字、空格、点、下划线、连字符，最长 64。",
+      "pattern": "^[A-Za-z0-9 ._-]{1,64}$"
+    },
+    "faultCode": {
+      "type": "string",
+      "description": "可选故障码过滤。大写字母数字与 . _ -，最长 32。",
+      "pattern": "^[A-Z0-9._-]{1,32}$"
+    }
+  }
+}
