@@ -1,14 +1,12 @@
 package com.zl.d66.workflow.state;
 
-import com.zl.d66.workflow.state.WorkflowStateTransitions;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * 执行生命周期状态轴（任务书 §2.1；净新增第三轴，封闭 8 值）。
+ * 执行生命周期状态轴（任务书 §2.1；D66 净新增第三轴，封闭 8 值）。
  *
  * <p><b>三轴正交，不合并</b>（DEC-03 甲）：{@code WorkflowVerdict}（路由结论 6 值）与
  * {@code WorkflowStage}（链路阶段 18 值）已由 D64 冻结，二者都<b>不描述</b>「这次执行现在
@@ -30,7 +28,7 @@ import java.util.Locale;
  * <p><b>零凭据面</b>（DEC-08 实质读法）：本枚举只有标识与文案，没有任何 token／口令／
  * 凭据摘要，也不携带 Prompt 文本槽位。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 public enum WorkflowRunState {
 

@@ -3,7 +3,6 @@ package com.zl.d66.workflow.state;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.zl.d66.workflow.state.WorkflowStateEventPolicy;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -36,7 +35,7 @@ import java.time.LocalDateTime;
  * 与 {@code ChatSessionPO.sessionId}、{@code TwoTicketDraftPO.draftId} 真名对齐（DEC-04 甲 的
  * 关联列要求），不使用跨代禁词 {@code actor_user_id}。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 @Data
 @NoArgsConstructor

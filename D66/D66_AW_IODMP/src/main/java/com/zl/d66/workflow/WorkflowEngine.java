@@ -1,6 +1,5 @@
 package com.zl.d66.workflow;
 
-import com.zl.d66.workflow.WorkflowDefinition;
 import com.zl.d66.workflow.contract.WorkflowContracts;
 import com.zl.d66.workflow.contract.WorkflowNodeContract;
 import com.zl.d66.workflow.model.WorkflowFailureCode;

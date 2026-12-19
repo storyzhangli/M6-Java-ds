@@ -49,7 +49,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * {@code two-fixture-} 打头，收尾按该谓词清理归零。前后对账只读 {@code information_schema}
  * 与 {@code COUNT}，零 ALTER、零 DDL、不碰其它 {@code two_} 表。</p>
  *
- * @author 项目迭代（Workflow 与 Agent 的边界设计）
+ * @author D66 项目迭代（Workflow 与 Agent 的边界设计）
  */
 @EnabledIfEnvironmentVariable(named = "D66_BOOT_RUN", matches = "true")
 @SpringBootTest
@@ -220,7 +220,7 @@ class WorkflowRunBootTest {
         WorkflowEngine.RunResult r = WorkflowEngine.run(runId, (node, prev, history) -> legal(node));
         LocalDateTime now = LocalDateTime.now();
         assertEquals(1, repository.append(r, TENANT, USER, runId, now));
-        Exception thrown = Assertions.assertThrows(Exception.class,
+        Exception thrown = org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
                 () -> repository.append(r, TENANT, USER, runId, now),
                 "重复 run_id 必须被 uk_two_workflow_run_id 拒绝");
         String msg = thrown + " || cause=" + rootCause(thrown);

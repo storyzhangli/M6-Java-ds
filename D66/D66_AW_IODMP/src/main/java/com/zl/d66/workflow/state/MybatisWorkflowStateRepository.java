@@ -34,7 +34,7 @@ import java.util.Objects;
  * 防调用方绕过 {@link WorkflowStateRecorder#initial} 手拼 PO 落库。SM-6 反射断言本类
  * 零 {@code JdbcTemplate}/{@code Statement} 引用。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 @Repository
 public class MybatisWorkflowStateRepository implements WorkflowStateRepository {

@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 每臂同时核对 {@code step_seq} 严格 ＋1 与 {@code version} 严格 ＋1（DEC-04 甲 双列互检、
  * DEC-05 甲 版本口径）。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 @DisplayName("SM-2 族｜20 条合法边的正向推进与双列互检")
 class WorkflowStateMachineLegalTest {

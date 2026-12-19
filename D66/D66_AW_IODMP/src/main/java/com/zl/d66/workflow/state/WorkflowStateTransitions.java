@@ -35,7 +35,7 @@ import java.util.Set;
  *   <li>任何终态出边（含 {@code SUCCEEDED → SUCCEEDED}）。</li>
  * </ol>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 public final class WorkflowStateTransitions {
 

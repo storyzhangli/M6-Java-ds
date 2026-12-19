@@ -1,0 +1,329 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< org.ai.m6ds.qw:D66_AW_IODMP >---------------------
+[INFO] Building D66_AW_IODMP 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-build-baseline) @ D66_AW_IODMP ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] 
+[INFO] --- dependency:3.8.1:properties (resolve-dependency-paths) @ D66_AW_IODMP ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ D66_AW_IODMP ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 34 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ D66_AW_IODMP ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ D66_AW_IODMP ---
+[INFO] Copying 6 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ D66_AW_IODMP ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 33 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 由于在类路径中发现了一个或多个处理程序，因此启用了
+  批注处理。未来发行版的 javac 可能会禁用批注处理，
+  除非至少按名称指定了一个处理程序 (-processor)，
+  或指定了搜索路径 (--processor-path, --processor-module-path)，
+  或显式启用了批注处理 (-proc:only, -proc:full)。
+  可使用 -Xlint:-options 隐藏此消息。
+  可使用 -proc:none 禁用批注处理。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/mcp/McpSurfaceExpansionTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/mcp/McpSurfaceExpansionTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/workflow/mainline/WorkflowMainlineDeterminismTest.java: E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D66\D66_AW_IODMP\src\test\java\com\zl\d66\workflow\mainline\WorkflowMainlineDeterminismTest.java使用了未经检查或不安全的操作。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/workflow/mainline/WorkflowMainlineDeterminismTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ D66_AW_IODMP ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ML-2/3/4/5 主链步序与六臂
+19:02:21.540 [main] WARN com.zl.d66.rag.service.GenerationService -- RAG 生成失败，异常类型=IllegalStateException，message=synthetic upstream break
+19:02:21.653 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_AUTH_AUTHORITY_ABSENT: run=WFS-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee 未装配 AccessGuard，以入口 owner 构造最小身份视图（不声称已鉴权）
+19:02:21.659 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:21.815 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:21.853 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:21.897 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:21.946 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:02:21.947 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:02:21.948 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:02:21.948 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:02:21.948 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:02:21.948 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:21.948 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:02:21.952 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:02:21.992 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.045 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.092 s -- in ML-2/3/4/5 主链步序与六臂
+[INFO] Running ML-D 确定性 ＋ ML-S 敏感面
+19:02:22.089 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.094 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.162 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.168 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.190 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.208 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.211 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=1 落账失败（类型=IllegalStateException），业务结论不变
+19:02:22.212 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=2 落账失败（类型=IllegalStateException），业务结论不变
+19:02:22.213 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=3 落账失败（类型=IllegalStateException），业务结论不变
+19:02:22.214 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=4 落账失败（类型=IllegalStateException），业务结论不变
+19:02:22.215 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=5 落账失败（类型=IllegalStateException），业务结论不变
+19:02:22.215 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.215 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=6 落账失败（类型=IllegalStateException），业务结论不变
+19:02:22.217 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=7 落账失败（类型=IllegalStateException），业务结论不变
+19:02:22.235 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.312 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.329 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.347 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.369 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.372 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=AUTHZ CAS 判负（D65 DEC-06 不重试口径）
+19:02:22.373 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=CLASSIFY CAS 判负（D65 DEC-06 不重试口径）
+19:02:22.373 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=CONTEXT_LOAD CAS 判负（D65 DEC-06 不重试口径）
+19:02:22.374 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=RETRIEVE CAS 判负（D65 DEC-06 不重试口径）
+19:02:22.375 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=RISK_GATE CAS 判负（D65 DEC-06 不重试口径）
+19:02:22.375 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.375 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=EMIT CAS 判负（D65 DEC-06 不重试口径）
+19:02:22.380 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-29292929292929292929292929292929 node=AUDIT 联动失败（类型=IllegalArgumentException），业务结论不变
+19:02:22.397 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:02:22.443 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=14，引用编号=[]，拦截未知编号=0
+19:02:22.458 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=14，引用编号=[]，拦截未知编号=0
+[ERROR] Tests run: 12, Failures: 2, Errors: 2, Skipped: 0, Time elapsed: 0.394 s <<< FAILURE! -- in ML-D 确定性 ＋ ML-S 敏感面
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineDeterminismTest.mls_04_denied_arm_keeps_ledger_with_sentinel_identity -- Time elapsed: 0.010 s <<< ERROR!
+java.lang.IllegalArgumentException: ML_DEF_REQUEST_BLANK: tenantId
+	at com.zl.d66.workflow.mainline.MainlineRequest.requireText(MainlineRequest.java:118)
+	at com.zl.d66.workflow.mainline.MainlineRequest.<init>(MainlineRequest.java:55)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineDeterminismTest.mls_04_denied_arm_keeps_ledger_with_sentinel_identity(WorkflowMainlineDeterminismTest.java:278)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineDeterminismTest.mld_03_seq_is_contiguous_and_nodes_unique -- Time elapsed: 0.020 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 步序号必须从 0 起连续（MainlineResult 的索引口径） ==> expected: <0> but was: <1>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:571)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineDeterminismTest.mld_03_seq_is_contiguous_and_nodes_unique(WorkflowMainlineDeterminismTest.java:101)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineDeterminismTest.mld_07_cas_loss_does_not_break_the_chain -- Time elapsed: 0.027 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: CAS 全败时状态轴零推进 ==> expected: <0> but was: <1>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineDeterminismTest.mld_07_cas_loss_does_not_break_the_chain(WorkflowMainlineDeterminismTest.java:177)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineDeterminismTest.mls_05_sentinel_does_not_touch_business_axes -- Time elapsed: 0.004 s <<< ERROR!
+java.lang.IllegalArgumentException: ML_DEF_REQUEST_BLANK: tenantId
+	at com.zl.d66.workflow.mainline.MainlineRequest.requireText(MainlineRequest.java:118)
+	at com.zl.d66.workflow.mainline.MainlineRequest.<init>(MainlineRequest.java:55)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineDeterminismTest.mls_05_sentinel_does_not_touch_business_axes(WorkflowMainlineDeterminismTest.java:300)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running ML-10 生产入口改接保真
+[ERROR] Tests run: 10, Failures: 3, Errors: 5, Skipped: 0, Time elapsed: 0.123 s <<< FAILURE! -- in ML-10 生产入口改接保真
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_04_scene_gate_stays_at_entry -- Time elapsed: 0.016 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.NullPointerException>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:67)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_04_scene_gate_stays_at_entry(WorkflowMainlineEntryTest.java:140)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.NullPointerException: Cannot invoke "Object.equals(Object)" because "o" is null
+	at java.base/java.util.ImmutableCollections$Set12.contains(ImmutableCollections.java:817)
+	at com.zl.d66.equipment.EquipmentChatService.requireEquipmentScene(EquipmentChatService.java:200)
+	at com.zl.d66.equipment.EquipmentChatService.chat(EquipmentChatService.java:89)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.lambda$ml10_04_scene_gate_stays_at_entry$2(WorkflowMainlineEntryTest.java:141)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:53)
+	... 6 more
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_06_clarification_axes_preserved -- Time elapsed: 0.015 s <<< ERROR!
+java.lang.IllegalArgumentException: ML_DEF_REQUEST_BLANK: tenantId
+	at com.zl.d66.workflow.mainline.MainlineRequest.requireText(MainlineRequest.java:118)
+	at com.zl.d66.workflow.mainline.MainlineRequest.<init>(MainlineRequest.java:55)
+	at com.zl.d66.equipment.EquipmentChatService.chatLocked(EquipmentChatService.java:107)
+	at com.zl.d66.equipment.EquipmentChatService.chat(EquipmentChatService.java:93)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_06_clarification_axes_preserved(WorkflowMainlineEntryTest.java:165)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_03_unauthorized_becomes_controlled_4001 -- Time elapsed: 0.012 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <com.zl.d66.knowledge.retrieval.RetrievalException> but was: <java.lang.IllegalArgumentException>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:67)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_03_unauthorized_becomes_controlled_4001(WorkflowMainlineEntryTest.java:120)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.IllegalArgumentException: ML_DEF_REQUEST_BLANK: tenantId
+	at com.zl.d66.workflow.mainline.MainlineRequest.requireText(MainlineRequest.java:118)
+	at com.zl.d66.workflow.mainline.MainlineRequest.<init>(MainlineRequest.java:55)
+	at com.zl.d66.equipment.EquipmentChatService.chatLocked(EquipmentChatService.java:107)
+	at com.zl.d66.equipment.EquipmentChatService.chat(EquipmentChatService.java:93)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.lambda$ml10_03_unauthorized_becomes_controlled_4001$0(WorkflowMainlineEntryTest.java:121)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:53)
+	... 6 more
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_07_direct_track_keeps_production_axes -- Time elapsed: 0.013 s <<< ERROR!
+java.lang.IllegalArgumentException: ML_DEF_REQUEST_BLANK: tenantId
+	at com.zl.d66.workflow.mainline.MainlineRequest.requireText(MainlineRequest.java:118)
+	at com.zl.d66.workflow.mainline.MainlineRequest.<init>(MainlineRequest.java:55)
+	at com.zl.d66.equipment.EquipmentChatService.chatLocked(EquipmentChatService.java:107)
+	at com.zl.d66.equipment.EquipmentChatService.chat(EquipmentChatService.java:93)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_07_direct_track_keeps_production_axes(WorkflowMainlineEntryTest.java:185)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_02_response_axes_come_from_mainline -- Time elapsed: 0.015 s <<< ERROR!
+java.lang.IllegalArgumentException: ML_DEF_REQUEST_BLANK: tenantId
+	at com.zl.d66.workflow.mainline.MainlineRequest.requireText(MainlineRequest.java:118)
+	at com.zl.d66.workflow.mainline.MainlineRequest.<init>(MainlineRequest.java:55)
+	at com.zl.d66.equipment.EquipmentChatService.chatLocked(EquipmentChatService.java:107)
+	at com.zl.d66.equipment.EquipmentChatService.chat(EquipmentChatService.java:93)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_02_response_axes_come_from_mainline(WorkflowMainlineEntryTest.java:85)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_08_entry_never_enters_approval_node -- Time elapsed: 0.013 s <<< ERROR!
+java.lang.IllegalArgumentException: ML_DEF_REQUEST_BLANK: tenantId
+	at com.zl.d66.workflow.mainline.MainlineRequest.requireText(MainlineRequest.java:118)
+	at com.zl.d66.workflow.mainline.MainlineRequest.<init>(MainlineRequest.java:55)
+	at com.zl.d66.equipment.EquipmentChatService.chatLocked(EquipmentChatService.java:107)
+	at com.zl.d66.equipment.EquipmentChatService.chat(EquipmentChatService.java:93)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_08_entry_never_enters_approval_node(WorkflowMainlineEntryTest.java:203)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_05_blank_message_is_input_rejection -- Time elapsed: 0.012 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <com.zl.d66.knowledge.retrieval.RetrievalException> but was: <java.lang.IllegalArgumentException>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:67)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3128)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_05_blank_message_is_input_rejection(WorkflowMainlineEntryTest.java:152)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.IllegalArgumentException: ML_DEF_REQUEST_BLANK: tenantId
+	at com.zl.d66.workflow.mainline.MainlineRequest.requireText(MainlineRequest.java:118)
+	at com.zl.d66.workflow.mainline.MainlineRequest.<init>(MainlineRequest.java:55)
+	at com.zl.d66.equipment.EquipmentChatService.chatLocked(EquipmentChatService.java:107)
+	at com.zl.d66.equipment.EquipmentChatService.chat(EquipmentChatService.java:93)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.lambda$ml10_05_blank_message_is_input_rejection$3(WorkflowMainlineEntryTest.java:153)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:53)
+	... 6 more
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_10_same_session_two_turns -- Time elapsed: 0.011 s <<< ERROR!
+java.lang.IllegalArgumentException: ML_DEF_REQUEST_BLANK: tenantId
+	at com.zl.d66.workflow.mainline.MainlineRequest.requireText(MainlineRequest.java:118)
+	at com.zl.d66.workflow.mainline.MainlineRequest.<init>(MainlineRequest.java:55)
+	at com.zl.d66.equipment.EquipmentChatService.chatLocked(EquipmentChatService.java:107)
+	at com.zl.d66.equipment.EquipmentChatService.chat(EquipmentChatService.java:93)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_10_same_session_two_turns(WorkflowMainlineEntryTest.java:241)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running ML-9 两面账形状与写入闸门
+[ERROR] Tests run: 7, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.060 s <<< FAILURE! -- in ML-9 两面账形状与写入闸门
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineLedgerTest.ml9_01_ddl_and_entity_are_column_for_column -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 统计口径：表列 14（DEC-06 乙 定稿形状） ==> expected: <14> but was: <16>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineLedgerTest.ml9_01_ddl_and_entity_are_column_for_column(WorkflowMainlineLedgerTest.java:108)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineLedgerTest.ml9_03_mapper_has_no_custom_sql_and_po_is_annotated -- Time elapsed: 0.018 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 注解列名必须与 DDL 列名同名同序（这是 MyBatis 实际写库的那一轴） ==> expected: <[run_id,, create, `id`, `run_id`, `tenant_id`, `session_id`, `trace_id`, `step_seq`, `node_code`, `phase_code`, `stage_code`, `verdict_code`, `failure_code`, `input_chars`, `started_at`, `finished_at`]> but was: <[id, run_id, tenant_id, session_id, trace_id, step_seq, node_code, phase_code, stage_code, verdict_code, failure_code, input_chars, started_at, finished_at]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineLedgerTest.ml9_03_mapper_has_no_custom_sql_and_po_is_annotated(WorkflowMainlineLedgerTest.java:189)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineLedgerTest.ml9_02_ddl_is_create_only -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 必须可重放执行（幂等建表），禁裸 CREATE TABLE ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineLedgerTest.ml9_02_ddl_is_create_only(WorkflowMainlineLedgerTest.java:123)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running ML-1 四轴与装配结构
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in ML-1 四轴与装配结构
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   WorkflowMainlineDeterminismTest.mld_03_seq_is_contiguous_and_nodes_unique:101 步序号必须从 0 起连续（MainlineResult 的索引口径） ==> expected: <0> but was: <1>
+[ERROR]   WorkflowMainlineDeterminismTest.mld_07_cas_loss_does_not_break_the_chain:177 CAS 全败时状态轴零推进 ==> expected: <0> but was: <1>
+[ERROR]   WorkflowMainlineEntryTest.ml10_03_unauthorized_becomes_controlled_4001:120 Unexpected exception type thrown, expected: <com.zl.d66.knowledge.retrieval.RetrievalException> but was: <java.lang.IllegalArgumentException>
+[ERROR]   WorkflowMainlineEntryTest.ml10_04_scene_gate_stays_at_entry:140 Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.NullPointerException>
+[ERROR]   WorkflowMainlineEntryTest.ml10_05_blank_message_is_input_rejection:152 Unexpected exception type thrown, expected: <com.zl.d66.knowledge.retrieval.RetrievalException> but was: <java.lang.IllegalArgumentException>
+[ERROR]   WorkflowMainlineLedgerTest.ml9_01_ddl_and_entity_are_column_for_column:108 统计口径：表列 14（DEC-06 乙 定稿形状） ==> expected: <14> but was: <16>
+[ERROR]   WorkflowMainlineLedgerTest.ml9_02_ddl_is_create_only:123 必须可重放执行（幂等建表），禁裸 CREATE TABLE ==> expected: <true> but was: <false>
+[ERROR]   WorkflowMainlineLedgerTest.ml9_03_mapper_has_no_custom_sql_and_po_is_annotated:189 注解列名必须与 DDL 列名同名同序（这是 MyBatis 实际写库的那一轴） ==> expected: <[run_id,, create, `id`, `run_id`, `tenant_id`, `session_id`, `trace_id`, `step_seq`, `node_code`, `phase_code`, `stage_code`, `verdict_code`, `failure_code`, `input_chars`, `started_at`, `finished_at`]> but was: <[id, run_id, tenant_id, session_id, trace_id, step_seq, node_code, phase_code, stage_code, verdict_code, failure_code, input_chars, started_at, finished_at]>
+[ERROR] Errors: 
+[ERROR]   WorkflowMainlineDeterminismTest.mls_04_denied_arm_keeps_ledger_with_sentinel_identity:278 » IllegalArgument ML_DEF_REQUEST_BLANK: tenantId
+[ERROR]   WorkflowMainlineDeterminismTest.mls_05_sentinel_does_not_touch_business_axes:300 » IllegalArgument ML_DEF_REQUEST_BLANK: tenantId
+[ERROR]   WorkflowMainlineEntryTest.ml10_02_response_axes_come_from_mainline:85 » IllegalArgument ML_DEF_REQUEST_BLANK: tenantId
+[ERROR]   WorkflowMainlineEntryTest.ml10_06_clarification_axes_preserved:165 » IllegalArgument ML_DEF_REQUEST_BLANK: tenantId
+[ERROR]   WorkflowMainlineEntryTest.ml10_07_direct_track_keeps_production_axes:185 » IllegalArgument ML_DEF_REQUEST_BLANK: tenantId
+[ERROR]   WorkflowMainlineEntryTest.ml10_08_entry_never_enters_approval_node:203 » IllegalArgument ML_DEF_REQUEST_BLANK: tenantId
+[ERROR]   WorkflowMainlineEntryTest.ml10_10_same_session_two_turns:241 » IllegalArgument ML_DEF_REQUEST_BLANK: tenantId
+[INFO] 
+[ERROR] Tests run: 58, Failures: 8, Errors: 7, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  22.874 s
+[INFO] Finished at: 2026-12-19T19:02:22+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project D66_AW_IODMP: There are test failures.
+[ERROR] 
+[ERROR] See E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D66\D66_AW_IODMP\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

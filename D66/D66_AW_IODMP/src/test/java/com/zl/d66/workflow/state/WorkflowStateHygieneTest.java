@@ -9,11 +9,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.time.LocalDateTime;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 在本族被<b>机读化</b>：判据落在 DDL 列名白名单、摘要闸、以及新增件的字节形制上，
  * 不靠人工审阅。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 @DisplayName("SM-6 族｜列名白名单、摘要敏感闸与本代件形制")
 class WorkflowStateHygieneTest {

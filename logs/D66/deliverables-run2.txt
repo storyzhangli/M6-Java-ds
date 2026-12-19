@@ -1,0 +1,8 @@
+����: δ֪��ö�ٳ��� IdType.AUTO
+  ԭ��: �Ҳ���com.baomidou.mybatisplus.annotation.IdType�����ļ�
+1 ������
+  写 workflow-graph.md  4315B  80行
+  写 node-contracts.md  10763B  56行
+  写 state-table.md  12160B  141行
+  写 sequence-diagram.md  8477B  79行
+OK -> E:\AI\project\AI-Learning-two-lp\M6-Java-ds\docs\evidence\D66

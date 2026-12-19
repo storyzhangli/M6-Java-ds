@@ -13,7 +13,13 @@ import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -26,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * {@code src/main/resources/db/schema-two-workflow-state.sql}，PO 字段现扫自反射——
  * 不引用任务书 §2.3 的表格数字（项目规范 §1.1：文件声明与实测冲突时以实测为准）。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 @DisplayName("SM-7 族｜WorkflowStatePO 16 字段 ↔ two_workflow_state 16 列逐列对账")
 class WorkflowStatePoColumnTest {

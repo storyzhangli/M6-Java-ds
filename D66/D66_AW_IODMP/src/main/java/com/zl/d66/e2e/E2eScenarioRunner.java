@@ -3,7 +3,6 @@ package com.zl.d66.e2e;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zl.d66.e2e.E2eReasonCode;
-import com.zl.d66.e2e.E2eScenario;
 import com.zl.d66.e2e.E2eVerdict;
 import com.zl.d66.e2e.ScenarioRecord;
 import com.zl.d66.e2e.ScenarioRecord.AssertionOutcome;

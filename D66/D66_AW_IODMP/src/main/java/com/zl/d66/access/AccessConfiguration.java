@@ -1,7 +1,6 @@
 package com.zl.d66.access;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zl.d66.access.AccessProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;

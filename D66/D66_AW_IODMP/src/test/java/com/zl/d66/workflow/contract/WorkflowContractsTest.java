@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("WF-2｜节点契约表四要素与权威单点（S84–S92，9 例）")
 class WorkflowContractsTest {
 
-    /** S89 用：在册失败码全集（16 枚，与交付物③同口径）。 */
+    /** S89 用：在册失败码全集（D64 基线 16 枚 ＋ D66 DEC-05 乙 两枚＝18 枚，与交付物③同口径）。 */
     private static final Set<WorkflowFailureCode> ALL_CODES =
             EnumSet.allOf(WorkflowFailureCode.class);
 
@@ -103,7 +103,7 @@ class WorkflowContractsTest {
     @Test
     @DisplayName("S89 失败集全落在 WorkflowFailureCode 封闭集内；AUDIT 必含 APPROVAL_AUDIT_UNAVAILABLE")
     void failureSetsAreClosedAndAuditFailsClosed() {
-        assertEquals(16, ALL_CODES.size(), "统计口径：在册失败码 16 枚（交付物③）");
+        assertEquals(18, ALL_CODES.size(), "统计口径：在册失败码 18 枚（D64 基线 16 ＋ D66 新增 2）");
         for (WorkflowNodeContract c : WorkflowContracts.all()) {
             assertTrue(ALL_CODES.containsAll(c.failureCodes()), c.node() + " 出现集外失败码");
             assertTrue(c.canFail(), c.node() + " 未声明失败集（fail-open 形制，禁）");

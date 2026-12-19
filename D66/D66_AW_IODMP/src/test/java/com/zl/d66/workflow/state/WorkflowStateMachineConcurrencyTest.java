@@ -10,7 +10,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.*;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -26,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * <p>线程取虚拟线程（JDK 21，与本仓基线一致，不引入线程池配置面）。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 @DisplayName("SM-5 族｜同版本竞争、判负不变、重读重试与无丢失更新")
 class WorkflowStateMachineConcurrencyTest {

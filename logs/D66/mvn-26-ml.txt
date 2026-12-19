@@ -1,0 +1,148 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< org.ai.m6ds.qw:D66_AW_IODMP >---------------------
+[INFO] Building D66_AW_IODMP 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-build-baseline) @ D66_AW_IODMP ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] 
+[INFO] --- dependency:3.8.1:properties (resolve-dependency-paths) @ D66_AW_IODMP ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ D66_AW_IODMP ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 34 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ D66_AW_IODMP ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ D66_AW_IODMP ---
+[INFO] Copying 6 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ D66_AW_IODMP ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 33 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 由于在类路径中发现了一个或多个处理程序，因此启用了
+  批注处理。未来发行版的 javac 可能会禁用批注处理，
+  除非至少按名称指定了一个处理程序 (-processor)，
+  或指定了搜索路径 (--processor-path, --processor-module-path)，
+  或显式启用了批注处理 (-proc:only, -proc:full)。
+  可使用 -Xlint:-options 隐藏此消息。
+  可使用 -proc:none 禁用批注处理。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/mcp/McpSurfaceExpansionTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/mcp/McpSurfaceExpansionTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/workflow/mainline/WorkflowMainlineDeterminismTest.java: E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D66\D66_AW_IODMP\src\test\java\com\zl\d66\workflow\mainline\WorkflowMainlineDeterminismTest.java使用了未经检查或不安全的操作。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/workflow/mainline/WorkflowMainlineDeterminismTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ D66_AW_IODMP ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ML-2/3/4/5 主链步序与六臂
+19:14:30.137 [main] WARN com.zl.d66.rag.service.GenerationService -- RAG 生成失败，异常类型=IllegalStateException，message=synthetic upstream break
+19:14:30.259 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_AUTH_AUTHORITY_ABSENT: run=WFS-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee 未装配 AccessGuard，以入口 owner 构造最小身份视图（不声称已鉴权）
+19:14:30.263 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.420 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.458 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.505 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.553 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:14:30.553 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:14:30.554 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:14:30.554 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:14:30.555 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:14:30.555 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.555 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:14:30.558 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+19:14:30.593 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.646 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.077 s -- in ML-2/3/4/5 主链步序与六臂
+[INFO] Running ML-D 确定性 ＋ ML-S 敏感面
+19:14:30.689 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.694 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.742 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.748 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.768 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.792 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.796 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=1 落账失败（类型=IllegalStateException），业务结论不变
+19:14:30.796 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=2 落账失败（类型=IllegalStateException），业务结论不变
+19:14:30.797 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=3 落账失败（类型=IllegalStateException），业务结论不变
+19:14:30.797 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=4 落账失败（类型=IllegalStateException），业务结论不变
+19:14:30.798 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=5 落账失败（类型=IllegalStateException），业务结论不变
+19:14:30.798 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.798 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=6 落账失败（类型=IllegalStateException），业务结论不变
+19:14:30.800 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=7 落账失败（类型=IllegalStateException），业务结论不变
+19:14:30.817 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.899 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.917 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.935 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.954 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.957 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=AUTHZ CAS 判负（D65 DEC-06 不重试口径）
+19:14:30.958 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=CLASSIFY CAS 判负（D65 DEC-06 不重试口径）
+19:14:30.958 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=CONTEXT_LOAD CAS 判负（D65 DEC-06 不重试口径）
+19:14:30.959 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=RETRIEVE CAS 判负（D65 DEC-06 不重试口径）
+19:14:30.959 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=RISK_GATE CAS 判负（D65 DEC-06 不重试口径）
+19:14:30.959 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:30.959 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=EMIT CAS 判负（D65 DEC-06 不重试口径）
+19:14:30.964 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-29292929292929292929292929292929 node=AUDIT 联动失败（类型=IllegalArgumentException），业务结论不变
+19:14:30.979 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:31.032 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=14，引用编号=[]，拦截未知编号=0
+19:14:31.044 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=14，引用编号=[]，拦截未知编号=0
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.379 s -- in ML-D 确定性 ＋ ML-S 敏感面
+[INFO] Running ML-10 生产入口改接保真
+19:14:31.083 [main] INFO com.zl.d66.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-d34aa689cd9943adb07de0866a2f5e19，sessionId=two-fixture-session，scene=equipment_customer_service，链长=5，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=CLARIFICATION_REQUIRED，mode=rules，mocked=true，候选状态=NEEDS_CLARIFICATION，模型调用=0，检索调用=0
+19:14:31.133 [main] INFO com.zl.d66.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-c0a697cdd5b743fdbe887173ad7fde95，sessionId=two-fixture-session，scene=equipment_customer_service，链长=6，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=ANSWERED，mode=mock，mocked=true，候选状态=CANDIDATE，模型调用=1，检索调用=0
+19:14:31.147 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:31.150 [main] INFO com.zl.d66.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-d02057c54c7149fdbe8c57d9e195e889，sessionId=two-fixture-session，scene=equipment_customer_service，链长=7，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=ANSWERED，mode=rag，mocked=false，候选状态=CANDIDATE，模型调用=1，检索调用=1
+19:14:31.182 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:31.187 [main] INFO com.zl.d66.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-2d358a03a89e4f07b9b1d03e052d49c0，sessionId=two-fixture-session，scene=equipment_customer_service，链长=7，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=ANSWERED，mode=rag，mocked=false，候选状态=CANDIDATE，模型调用=1，检索调用=1
+19:14:31.201 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:31.242 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:31.246 [main] INFO com.zl.d66.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-185ac5c953154d848046a08da2667ebb，sessionId=two-fixture-session，scene=equipment_customer_service，链长=7，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=ANSWERED，mode=rag，mocked=false，候选状态=CANDIDATE，模型调用=1，检索调用=1
+19:14:31.248 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+19:14:31.250 [main] INFO com.zl.d66.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-8a0522b611a6413194eb706ea46e39ca，sessionId=two-fixture-session，scene=equipment_customer_service，链长=7，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=ANSWERED，mode=rag，mocked=false，候选状态=CANDIDATE，模型调用=1，检索调用=1
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.200 s <<< FAILURE! -- in ML-10 生产入口改接保真
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_02_response_axes_come_from_mainline -- Time elapsed: 0.027 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 有命中必须有引用；实得 answer=[E-412 表示主轴过热，建议停机后检查冷却系统。[1]] mode=rag citations=[] ==> expected: <false> but was: <true>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:239)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineEntryTest.ml10_02_response_axes_come_from_mainline(WorkflowMainlineEntryTest.java:113)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running ML-9 两面账形状与写入闸门
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s -- in ML-9 两面账形状与写入闸门
+[INFO] Running ML-1 四轴与装配结构
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in ML-1 四轴与装配结构
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   WorkflowMainlineEntryTest.ml10_02_response_axes_come_from_mainline:113 有命中必须有引用；实得 answer=[E-412 表示主轴过热，建议停机后检查冷却系统。[1]] mode=rag citations=[] ==> expected: <false> but was: <true>
+[INFO] 
+[ERROR] Tests run: 58, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  23.765 s
+[INFO] Finished at: 2026-12-19T19:14:31+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project D66_AW_IODMP: There are test failures.
+[ERROR] 
+[ERROR] See E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D66\D66_AW_IODMP\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

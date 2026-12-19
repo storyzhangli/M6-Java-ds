@@ -19,7 +19,7 @@ import org.apache.ibatis.annotations.Mapper;
  * 审批 Mapper 同一在册纪律）。因此本类的 {@code @Mapper} 缺失不会被编译发现，
  * 只在 SM-B 的容器臂里才暴露，故注解与 boot 臂同时交付。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 @Mapper
 public interface TwoWorkflowStateMapper extends BaseMapper<WorkflowStatePO> {

@@ -260,7 +260,7 @@ class McpGenerationHygieneTest {
      * 或删臂都不可接受，故：</p>
      * <ol>
      *   <li><b>正向臂（恒执行）</b>：本仓代际根与仓根<b>不得</b>出现前代代际目录副本——
-     *       这条在本仓成立且有意义（防"整代夹带迁移"，与 扫描件的 41 件真实差异清单同轴
+     *       这条在本仓成立且有意义（防"整代夹带迁移"，与 D66 扫描件的 41 件真实差异清单同轴
      *       ＝1 件改名／30 件注释／10 件空白与 FQN 简写，零业务语义变更）；</li>
      *   <li><b>零删除臂（跨仓才成立）</b>：以 {@link org.junit.jupiter.api.Assumptions} 显式
      *       记 NOT RUN，禁当通过。前代零删除的事实证据改由 git 侧承接：
@@ -273,6 +273,7 @@ class McpGenerationHygieneTest {
     void currentRepoCarriesNoPreviousGenerationCopies() throws Exception {
         List<String> copies = new ArrayList<>();
         List<String> generations = new ArrayList<>();
+        // 臂 1｜代际根（cwd/.. = D66）：凡 Dnn_* 模块目录且非本代 D66_*，即整代夹带副本。
         try (var s = Files.list(Paths.get(".."))) {
             for (Path p : s.toList()) {
                 String n = p.getFileName().toString();
@@ -282,6 +283,11 @@ class McpGenerationHygieneTest {
                 }
             }
         }
+        // 臂 2｜仓根（cwd/../.. = M6-Java-ds）：枚举在册代际目录，判据是「恰为 D64＋D65＋D66」。
+        // 在册事实纠偏（DEC-12 甲，D66 迭代更新）：本仓根按设计存在两枚已 commit 的前代目录
+        // ——D64「D64 项目迭代」与 D65「D65 项目迭代 R1」，D66 为本代。原断言只登记 D64，
+        // 于是 D65 落仓即判红（mvn-01 基线三枚红项之一）：红的是"判据未随在册代际更新"，
+        // 不是"整代夹带"。判定仍是封闭集合——D60~D63 一旦出现即红，禁止改成"包含即绿"。
         try (var s = Files.list(Paths.get("..", ".."))) {
             for (Path p : s.toList()) {
                 String n = p.getFileName().toString();
@@ -291,9 +297,9 @@ class McpGenerationHygieneTest {
             }
         }
         java.util.Collections.sort(generations);
-        assertEquals(List.of("D64", "D66"), generations,
-                "本仓在册代际目录应恰为 [D64, D66]（D64＝已 commit 的紧邻前代；D60~D63 属跨仓"
-                        + "迁移来源，按设计不得出现在 M6-Java-ds 内），实=" + generations);
+        assertEquals(List.of("D64", "D65", "D66"), generations,
+                "本仓在册代际目录应恰为 [D64, D65, D66]（D64／D65＝已 commit 的前代，D66＝本代；"
+                        + "D60~D63 属跨仓迁移来源，按设计不得出现在 M6-Java-ds 内），实=" + generations);
         assertEquals(List.of(), copies,
                 "代际根 D66 内不得出现非本代模块目录副本（本代迁移只按 D66 扫描件的 41 件真实差异"
                         + "清单落件＝1 件改名／30 件注释／10 件空白与 FQN 简写，零业务语义变更），实=" + copies);

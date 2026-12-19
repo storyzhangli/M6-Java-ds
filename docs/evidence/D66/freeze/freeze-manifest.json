@@ -1,0 +1,46 @@
+{
+  "artifact": "D66 MCP v5 freeze manifest",
+  "generatedAt": "2026-12-19T20:01:46.4732438+08:00",
+  "generator": "D66 执行轮 Java 现算（与 McpV5FreezeGuardTest 同 split 口径，禁手工填值）",
+  "module": "D66/D66_AW_IODMP",
+  "package": "com.zl.d66.mcp",
+  "fileCount": 15,
+  "files": [
+    {"file": "CatalogMcpToolSpecFactory.java", "bytes": 11620, "lines": 215, "cr": 0, "bom": false, "sha256": "9d2963cdf016f54530b198d19942e9cd1c4f700b9961876315ff37e3218ee7ac"},
+    {"file": "EquipmentStatusMcpTool.java", "bytes": 8850, "lines": 162, "cr": 0, "bom": false, "sha256": "aa286b7b2d9c91165bbfd5feeab6b07b01276062527cf705c7e93df9dc48720f"},
+    {"file": "LocalStatusTool.java", "bytes": 8085, "lines": 159, "cr": 0, "bom": false, "sha256": "5dda554bd40ee47b7f4b7aee8a6ff3390c6b66304aa46cc42b476f593ed74986"},
+    {"file": "McpAuthContextBridge.java", "bytes": 4606, "lines": 89, "cr": 0, "bom": false, "sha256": "7dbb15fd6296659e68a20a877e202c1809d90cac9b58f2886e6f7d3c07f2f419"},
+    {"file": "McpClientBridgeConfiguration.java", "bytes": 9864, "lines": 173, "cr": 0, "bom": false, "sha256": "4caa0ec83e92fc3bbe0d789afb3f14a4380d19b5485a105e2009f579cf4deecf"},
+    {"file": "McpClientHealthProbe.java", "bytes": 8779, "lines": 184, "cr": 0, "bom": false, "sha256": "ee817a9460c3183750af47dcffe81fe75c4332f62069e74e29ea5dbef82f5fdf"},
+    {"file": "McpErrorBodySanitizingServlet.java", "bytes": 27482, "lines": 662, "cr": 0, "bom": false, "sha256": "30ef143dd92fe73d56d39ec1774a1b5e4c9677bad84882c3c5a74e1705b66fc9"},
+    {"file": "McpPromptArgumentPolicy.java", "bytes": 3767, "lines": 84, "cr": 0, "bom": false, "sha256": "2df93b3d73bb672b01dda5b31a79a4db1b78e6ab0ea76cd2bc7dcc232b40d696"},
+    {"file": "McpPromptRegistrationConfiguration.java", "bytes": 7152, "lines": 127, "cr": 0, "bom": false, "sha256": "af453b01d08ee82fa89f0837c189e457ccf3e49d1e2f1099bad854b78e9a5947"},
+    {"file": "McpResourceBoundary.java", "bytes": 5942, "lines": 116, "cr": 0, "bom": false, "sha256": "fe9335710f666b1e9357fcca56be17e223091bdb58a22af675fcf4b05ff693d4"},
+    {"file": "McpResourceRegistrationConfiguration.java", "bytes": 12608, "lines": 236, "cr": 0, "bom": false, "sha256": "280cd79fc521c44aca11129ab30610f36abac3b44682348b392c5f00c8b91ebe"},
+    {"file": "McpServerTransportConfiguration.java", "bytes": 8748, "lines": 139, "cr": 0, "bom": false, "sha256": "7c903aaa13fa7270499fc47eb40bd0bf5b157dc6903675b55f40fae621236b9f"},
+    {"file": "McpStdioServerMain.java", "bytes": 3417, "lines": 55, "cr": 0, "bom": false, "sha256": "366571c24acb462e467d37e9f2c9fa10346b9471cf715a4d5464d3cbf5aacf6e"},
+    {"file": "McpToolBundle.java", "bytes": 5006, "lines": 121, "cr": 0, "bom": false, "sha256": "92f1bc009e24b9e809255b82633105192549d512dda4194da169bcfd09ac9555"},
+    {"file": "McpToolResultMapper.java", "bytes": 5238, "lines": 106, "cr": 0, "bom": false, "sha256": "3a00b7d20cc714bc3a8c9957f8ea04e0f12cce2ff3481035d52ebfac5ff822f2"}
+  ],
+  "protocol": {
+    "endpoint": "/api/v1/mcp",
+    "protocolVersion": "2025-06-18",
+    "serverName": "d66-equipment-status-server",
+    "serverVersion": "1.0.0",
+    "transport": "STREAMABLE",
+    "transportSource": "application.yml L47（protocol: STREAMABLE）；ServerProtocol 枚举实测 {SSE, STREAMABLE, STATELESS}（D65 javap 在册）",
+    "mcpJavaSdk": "0.18.3",
+    "springAi": "1.1.8",
+    "springBoot": "3.5.16",
+    "dependencyChangeThisGeneration": "无——本代 pom.xml 相对 D65 仅模块名与包根变化，依赖坐标零变更（temp_docs/D66/migrate-report2.txt 实测）"
+  },
+  "exposedTools": ["search_fault_manual", "get_device_status", "query_ticket", "get_ticket_detail", "query_spare_part", "get_spare_part_stock", "assess_request_risk", "query_workflow_mainline"],
+  "catalogTools": 9,
+  "capabilityKeys": {"resource": false, "prompt": false, "completion": false, "tool": true},
+  "gates": [
+    "spring.ai.mcp.server.enabled", "app.tool.enabled", "app.access.enabled",
+    "spring.ai.mcp.client.enabled", "app.mcp.exposure.enabled",
+    "app.mcp.exposure.resources", "app.mcp.exposure.prompts"
+  ],
+  "d66Note": "本清单为 D65 冻结基线在 D66 的现算重锚：包根 com.zl.d65→com.zl.d66、模块名 D65_AW_SMALT→D66_AW_IODMP、serverName 同步为 d66-equipment-status-server。本代 MCP 暴露面由 7 枚增至 8 枚（DEC-13 乙 净新增只读工具 query_workflow_mainline），枚数与 EXPOSED_TOOLS 源码现取值同轴，目录面枚数见 catalogTools。"
+}

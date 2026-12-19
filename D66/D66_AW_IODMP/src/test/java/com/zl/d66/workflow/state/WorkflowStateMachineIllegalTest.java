@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>每例都断言<b>机读前缀</b>，不只断言「抛了异常」——空 {@code assertThrows} 会让
  * 「因为别的原因抛」也变绿（D64 已记教训）。负向臂与正向臂同等重要（项目规范 §4.4）。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 @DisplayName("SM-3 族｜非法迁移、终态再推进、步序回退与节点非相邻的拒绝语义")
 class WorkflowStateMachineIllegalTest {

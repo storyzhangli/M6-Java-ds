@@ -1,5 +1,6 @@
 package com.zl.d66.workflow.state;
 
+import com.zl.d66.workflow.model.WorkflowFailureCode;
 import com.zl.d66.workflow.model.WorkflowNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>DEC-06 甲 的核心判据：「重复事件」与「并发冲突」必须是<b>两个不同信号</b>——
  * 前者返回 {@code reused}（无副作用），后者判负（SM-5）。本族证前者，SM-5 证后者。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 @DisplayName("SM-4 族｜WS- 事件键形态、轴校验与内存版重复事件语义")
 class WorkflowStateEventPolicyTest {

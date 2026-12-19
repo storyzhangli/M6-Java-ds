@@ -1,7 +1,7 @@
 {
-  "matrixVersion": "v8",
-  "catalogVersion": "v8",
-  "updatedAt": "2026-12-04",
+  "matrixVersion": "v9",
+  "catalogVersion": "v9",
+  "updatedAt": "2026-12-19",
   "columnOrder": ["toolName", "riskLevel", "sideEffect", "allowedFields", "forbiddenFields", "required", "valueDomains", "identityRequirement", "scopeAxes", "crossTenantHandling", "idempotency", "timeoutDefaultMillis", "timeoutMaxMillis", "retryPolicy", "maxResultItems", "auditFields", "allowedResultCodes", "dataAvailability", "requiresAuthorization", "evidenceAnchor"],
   "rows": [
     {
@@ -214,6 +214,33 @@
       "dataAvailability": "CATALOG_DERIVED",
       "requiresAuthorization": "是（仅身份在场闸，无数据轴）",
       "evidenceAnchor": "D66 DEC-09 乙 第 8 枚；节点契约 com.zl.d66.workflow.contract.WorkflowContracts#RISK_GATE；判定转调 ToolCatalog#isWriteAdmitted:177；视图 RiskAssessView#advisoryOnly 恒 true（构造器锁死）；扩面必改清单见 docs/evidence/D66/verify/adjudication.md §C"
+    },
+    {
+      "toolName": "query_workflow_mainline",
+      "riskLevel": "R1_READONLY_STATIC",
+      "sideEffect": "NONE",
+      "allowedFields": ["runId", "sessionId", "limit"],
+      "forbiddenFields": ["action", "status", "newValue", "command", "userId", "tenantId", "deptId", "role", "deviceId", "prompt", "question", "answer", "content"],
+      "required": "runId 恒必填；sessionId 可选且仅用于与账上 session_id 对账（不一致返回空视图）；limit 可选且越界取在册上限——后二者一律不参与鉴权",
+      "valueDomains": {
+        "runId": "^[A-Za-z0-9._:-]{1,64}$（在册形态 WFS-＋32 位十六进制，见 MainlineRequest.newRunId）",
+        "sessionId": "^[A-Za-z0-9._:-]{1,64}$",
+        "limit": "整数 1–8（在册上限＝主链最大步数）"
+      },
+      "identityRequirement": "AccessGuard.require（AUTH_CONTEXT_MISSING→TOOL_DENIED_CONTEXT）＋ tenant 硬边界（AUTH_FORBIDDEN→TOOL_DENIED_SCOPE）",
+      "scopeAxes": "单轴裁剪＝tenant_id（账上列与服务端 ctx.tenantId 逐行相等）；user/session/trace 列只回显不判定。本枚确有行侧数据，故此处声明单轴而非全轴绕过（ALL 是行侧哨兵，与入参禁哨兵纪律相矛盾）",
+      "crossTenantHandling": "与「不存在」不同型：租户不一致抛 AUTH_FORBIDDEN（在册映射 TOOL_DENIED_SCOPE）并留台账；未登记 run 返回 stepCount=0 的空视图。理由：本枚是对账/运维读面，静默成空账会让人误判「链没跑」；ctx 缺失（app.access.enabled=false）时唯一边界为 run_id 的 128-bit 随机性，禁在生产形态复用",
+      "idempotency": "只读恒等（零写入、零状态推进、零台账追加，可任意次重放）",
+      "timeoutDefaultMillis": 3000,
+      "timeoutMaxMillis": 10000,
+      "retryPolicy": "不重试",
+      "maxResultItems": 1,
+      "auditFields": ["同上 21 列", "targetRef=被查 runId（键表 toolName 分支之外落原值即可，禁为凑键表改 21 列——触 I5）"],
+      "allowedResultCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_ARGS_INVALID", "TOOL_DENIED_CONTEXT", "TOOL_DENIED_SCOPE", "TOOL_DATA_UNAVAILABLE"],
+      "forbiddenResultCodes": ["TOOL_DENIED_ROLE", "TOOL_SIDE_EFFECT_FORBIDDEN", "TOOL_TIMEOUT", "TOOL_UPSTREAM_ERROR"],
+      "dataAvailability": "TABLE_READ",
+      "requiresAuthorization": "是（身份在场闸 + 租户轴核验）",
+      "evidenceAnchor": "D66 DEC-13 乙 第 9 枚；表结构 evidence/D66/db/ddl-mainline-step.md（14 列逐列实测）；实现 com.zl.d66.tool.adapter.CatalogMainlineQueryAdapter（同型先例 SessionDerivedTicketAdapter:138）；视图 com.zl.d66.tool.port.model.MainlineQueryView 构造器三恒等式（stepCount/returnedCount/truncated 互不遮蔽）；扩面对账见 docs/evidence/D66/verify/change-surface.md"
     }
   ],
   "testCases": [

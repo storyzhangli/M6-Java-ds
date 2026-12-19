@@ -25,7 +25,7 @@ import java.time.LocalDateTime;
  *       （对齐 {@code APPROVAL_IDEMPOTENCY_CONFLICT} 的同键不同载荷语义，码值登记于 §16）。</li>
  * </ul>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 public final class WorkflowStateMachine {
 
@@ -72,8 +72,8 @@ public final class WorkflowStateMachine {
 
     /** 便捷面：由当前行派生事件键与时钟后推进（{@code now} 由调用方注入，本件不取系统时钟）。 */
     public static Outcome apply(WorkflowStatePO current, WorkflowRunState to, WorkflowNode node,
-                                String eventKey, WorkflowFailureCode failureCode, String errorSummary,
-                                int expectedVersion, LocalDateTime now) {
+                               String eventKey, WorkflowFailureCode failureCode, String errorSummary,
+                               int expectedVersion, LocalDateTime now) {
         if (current == null) {
             throw new IllegalArgumentException("WF_STATE_REJECT_NULL: 当前状态行不可为 null");
         }

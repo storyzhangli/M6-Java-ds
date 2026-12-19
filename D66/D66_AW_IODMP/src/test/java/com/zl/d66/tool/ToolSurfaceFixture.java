@@ -158,7 +158,14 @@ public final class ToolSurfaceFixture {
             case "assess_request_risk" -> {
                 m.put("toolName", "search_fault_manual");
                 m.put("runId", "run-d66-wf-01");
-            }            default -> throw new IllegalArgumentException("夹具未登记的工具名: " + toolName);
+            }
+            // 第 9 枚（DEC-13 乙）：主链台账只读面。runId 取在册 WFS- 形态（32 位十六进制），
+            // 未登记的链返回 stepCount=0 的空视图——仍是 OK（非空列表），故正向臂可用。
+            case "query_workflow_mainline" -> {
+                m.put("runId", "WFS-d66fixture00000000000000000000ff");
+                m.put("limit", 8);
+            }
+            default -> throw new IllegalArgumentException("夹具未登记的工具名: " + toolName);
         }
         return m;
     }

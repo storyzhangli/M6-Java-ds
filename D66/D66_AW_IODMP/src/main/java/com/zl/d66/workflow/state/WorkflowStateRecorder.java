@@ -3,8 +3,6 @@ package com.zl.d66.workflow.state;
 import com.zl.d66.workflow.WorkflowDefinition;
 import com.zl.d66.workflow.model.WorkflowFailureCode;
 import com.zl.d66.workflow.model.WorkflowNode;
-import com.zl.d66.workflow.state.WorkflowStateEventPolicy;
-import com.zl.d66.workflow.state.WorkflowStateTransitions;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -46,7 +44,7 @@ import java.util.Set;
  *       （DEC-09 甲：自环合法，但「同节点原地自增步序」不是推进，是伪造进度）。</li>
  * </ol>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 public final class WorkflowStateRecorder {
 

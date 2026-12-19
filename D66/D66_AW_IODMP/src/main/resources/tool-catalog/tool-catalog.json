@@ -1,5 +1,5 @@
 {
-  "catalogVersion": "v8",
+  "catalogVersion": "v9",
   "catalogId": "d66-tool-catalog",
   "module": "D61/D61_MCP_RPTB",
   "updatedAt": "2026-12-04",
@@ -17,7 +17,7 @@
     "writeToolsRegistered": 1,
     "writeAllowedTools": ["create_ticket_draft"],
     "ticketDraftWindowMillis": 3600000,
-    "notes": "R3/DB_WRITE 在 ToolCatalog 构造期即拒绝装载；模型请求写语义名→TOOL_SIDE_EFFECT_FORBIDDEN，未注册名→TOOL_UNKNOWN。整改FIX-A：台账写失败→ERROR日志（traceId+tool+status），尽力写入+失败可见，只读主链不阻断；整改FIX-B：toolInvokeService bean destroyMethod=shutdown，容器关闭 shutdownNow 真接线（旧@PreDestroy空壳已删）。v5：query_ticket 升 SESSION_DERIVED（ticketRef=CAND-派生非业务工单号，candidateOnly 恒 true 外显）；get_ticket_detail 净新增第 5 枚（归属轴 ownerTag 同型拒绝，不加 admin 门）；ToolCatalog 构造新增三条结构守卫（possibleReasonCodes 去重等长 / matrix forbiddenFields∩allowedFields=∅ / oneOfGroups≡schema.oneOf 等价熔断），D-03/D-10 堵死『声明未生效』复发面；chainBudgetMillis 仍为声明未接线（F15/N3，禁当已实现）。v6（备件轮）：query_spare_part 由恒 UNAVAILABLE 升三档探测（档①two_spare_part_stock 真值/档②文档证据/档③不可达，D-01，存在性闸 P0-2——表缺失禁伪装空集）；净新增第 6 枚 get_spare_part_stock（partRef=TBL-n#m 或 SPARE-UNKNOWN 显式未知，禁造备件号）；三要素（数量 NULL≠0/单位原值禁换算/data_as_of 观测时点禁 updated_at 冒充）走视图字段不外显为码（D-05/H3 禁新 reasonCode）；权限落点=文档归因三键复用 requireDocumentVisible，service 鉴权分支零改动（D-04/D-14；targetRef 键表+partRef 属审计面 D-19）；query_spare_part required 改 oneOf XOR 并增 documentId。v7（工单草稿与幂等键）：净新增第 7 枚 create_ticket_draft（riskLevel=R4_WRITE_SCOPED、sideEffect=DB_WRITE、dataAvailability=WRITE_DRAFT_ONLY），写面由「结构性禁止」改为「三闸合取受限放行」＝app.tool.allow-write ∧ Java 权威白名单 ToolCatalog.WRITE_ALLOWED_TOOLS ∧ 非 prod profile，缺任一闸条目仍装载但运行期落 TOOL_SIDE_EFFECT_FORBIDDEN（禁「配置读不到就默认放行」）；R3_WRITE_FORBIDDEN 拒载文案逐字未动；同键不产生第二行的正确性落点是库层 uk_two_ticket_draft_key，不是应用层先查后插；writeToolsRegistered 由计数 0 改为计数 1（该键实为计数而非布尔，任务书表述已按件内类型校正）；module 事实性更正 （骨架残留错值，此前 5 代未纠，T6 已升级为断言防复发）。v8（MCP 扩面第 8 枚，D66 DEC-09 乙）：净新增 assess_request_risk（R1_READONLY_STATIC／NONE／CATALOG_DERIVED），把 D66 工作流 N5 风险判断节点的契约声明以只读投影暴露到原生工具面与 MCP 面；判定原语全部转调在册唯一权威（ToolCatalog#isWriteAdmitted:177＋ToolDefinitionSpec 字段），视图 advisoryOnly 由 record 构造器锁死为 true，禁被读作放行凭据；写面枚数与闸口零变化（writeToolsRegistered 仍 1、writeAllowedTools 仍单枚 create_ticket_draft）；MCP 暴露集由 6 枚升为 7 枚，差集口径改为 8−7＝1（V5-G2／McpSurfaceExpansionTest 同步）；possibleReasonCodes 只登 4 枚真可达码（不声明 TOOL_EMPTY／TOOL_UNKNOWN／TOOL_SIDE_EFFECT_FORBIDDEN——本枚单条返回、被调名固定为自身，那些码结构上不可达，登记即虚账）。"
+    "notes": "R3/DB_WRITE 在 ToolCatalog 构造期即拒绝装载；模型请求写语义名→TOOL_SIDE_EFFECT_FORBIDDEN，未注册名→TOOL_UNKNOWN。整改FIX-A：台账写失败→ERROR日志（traceId+tool+status），尽力写入+失败可见，只读主链不阻断；整改FIX-B：toolInvokeService bean destroyMethod=shutdown，容器关闭 shutdownNow 真接线（旧@PreDestroy空壳已删）。v5：query_ticket 升 SESSION_DERIVED（ticketRef=CAND-派生非业务工单号，candidateOnly 恒 true 外显）；get_ticket_detail 净新增第 5 枚（归属轴 ownerTag 同型拒绝，不加 admin 门）；ToolCatalog 构造新增三条结构守卫（possibleReasonCodes 去重等长 / matrix forbiddenFields∩allowedFields=∅ / oneOfGroups≡schema.oneOf 等价熔断），D-03/D-10 堵死『声明未生效』复发面；chainBudgetMillis 仍为声明未接线（F15/N3，禁当已实现）。v6（备件轮）：query_spare_part 由恒 UNAVAILABLE 升三档探测（档①two_spare_part_stock 真值/档②文档证据/档③不可达，D-01，存在性闸 P0-2——表缺失禁伪装空集）；净新增第 6 枚 get_spare_part_stock（partRef=TBL-n#m 或 SPARE-UNKNOWN 显式未知，禁造备件号）；三要素（数量 NULL≠0/单位原值禁换算/data_as_of 观测时点禁 updated_at 冒充）走视图字段不外显为码（D-05/H3 禁新 reasonCode）；权限落点=文档归因三键复用 requireDocumentVisible，service 鉴权分支零改动（D-04/D-14；targetRef 键表+partRef 属审计面 D-19）；query_spare_part required 改 oneOf XOR 并增 documentId。v7（工单草稿与幂等键）：净新增第 7 枚 create_ticket_draft（riskLevel=R4_WRITE_SCOPED、sideEffect=DB_WRITE、dataAvailability=WRITE_DRAFT_ONLY），写面由「结构性禁止」改为「三闸合取受限放行」＝app.tool.allow-write ∧ Java 权威白名单 ToolCatalog.WRITE_ALLOWED_TOOLS ∧ 非 prod profile，缺任一闸条目仍装载但运行期落 TOOL_SIDE_EFFECT_FORBIDDEN（禁「配置读不到就默认放行」）；R3_WRITE_FORBIDDEN 拒载文案逐字未动；同键不产生第二行的正确性落点是库层 uk_two_ticket_draft_key，不是应用层先查后插；writeToolsRegistered 由计数 0 改为计数 1（该键实为计数而非布尔，任务书表述已按件内类型校正）；module 事实性更正 （骨架残留错值，此前 5 代未纠，T6 已升级为断言防复发）。v8（MCP 扩面第 8 枚，D66 DEC-09 乙）：净新增 assess_request_risk（R1_READONLY_STATIC／NONE／CATALOG_DERIVED），把 D66 工作流 N5 风险判断节点的契约声明以只读投影暴露到原生工具面与 MCP 面；判定原语全部转调在册唯一权威（ToolCatalog#isWriteAdmitted:177＋ToolDefinitionSpec 字段），视图 advisoryOnly 由 record 构造器锁死为 true，禁被读作放行凭据；写面枚数与闸口零变化（writeToolsRegistered 仍 1、writeAllowedTools 仍单枚 create_ticket_draft）；MCP 暴露集由 6 枚升为 7 枚，差集口径改为 8−7＝1（V5-G2／McpSurfaceExpansionTest 同步）；possibleReasonCodes 只登 4 枚真可达码（不声明 TOOL_EMPTY／TOOL_UNKNOWN／TOOL_SIDE_EFFECT_FORBIDDEN——本枚单条返回、被调名固定为自身，那些码结构上不可达，登记即虚账）。v9（MCP 扩面第 9 枚，D66 DEC-13 乙）：净新增 query_workflow_mainline（R1_READONLY_STATIC／NONE／TABLE_READ），把本代确定性主流程的步骤台账 two_mainline_step 以只读投影暴露到原生工具面与 MCP 面；与 assess_request_risk 的实质差别是「本枚读行侧账」，故必须声明数据轴与跨租户处置（scopeAxes=tenant 硬边界，越权→TOOL_DENIED_SCOPE 且不与「不存在」同型——对账读面把越权静默成空账会误导排障）。判定零新增：实现 com.zl.d66.tool.adapter.CatalogMainlineQueryAdapter 只调 MainlineStepRepository#findByRunId（METHOD_SURFACE 在册四法之一，ML-1 反射钉死），列逐列搬到视图，结论轴原样透传，禁「读到账再判一次」；敏感面结构性满足——出参无输入正文、无提示词、无凭据，输入只回显 input_chars（R6）。写面枚数与闸口零变化（writeToolsRegistered 仍 1、writeAllowedTools 仍单枚 create_ticket_draft）；MCP 暴露集由 7 枚升为 8 枚，差集口径改为 9−8＝1；maxResultItems=1 而步数上限走视图内截断（在册 8＝主链最大步数），possibleReasonCodes 只登 5 枚真可达码（不声明 TOOL_UNKNOWN／TOOL_DENIED_ROLE／TOOL_SIDE_EFFECT_FORBIDDEN／TOOL_TIMEOUT——本枚单条返回、无角色门、无写语义、同进程零外呼）。"
   },
   "tools": [
     {
@@ -174,6 +174,25 @@
       "permissionRule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT，判定权威在 ToolInvokeService G3）；本工具读全局契约面不读租户行数据，故 PermissionScope 三轴不参与裁剪——这是「无数据轴」而非「ALL 绕过」，禁被读成越权通道；返回视图恒 advisoryOnly=true，真实放行判定仍由 invoke 的 G1–G4 单点作出（本条目不构成凭据，也不提供按身份裁剪档位的第二判据）",
       "auditAction": "invoke.assess_request_risk",
       "evidenceAnchor": "D66 DEC-09 乙；节点契约 com.zl.d66.workflow.contract.WorkflowContracts#RISK_GATE；判定原语 ToolCatalog#isWriteAdmitted:177（注释 L175 原话「禁复制条件表达式」）＋ToolDefinitionSpec 18 字段；实现 com.zl.d66.workflow.risk.WorkflowRiskAdvisory ＋ com.zl.d66.tool.adapter.CatalogRiskAdvisoryAdapter（方法体单行转调，无判据分支）；视图封死 com.zl.d66.tool.port.model.RiskAssessView#advisoryOnly（构造器抛 RISK_VIEW_ADVISORY_MUST_BE_TRUE）"
+    },
+    {
+      "toolName": "query_workflow_mainline",
+      "title": "主链步骤台账查询",
+      "description": "只读查询确定性主流程（Workflow 主链）的步骤台账：按链标识回显每一步的节点码、阶段码、对外结论码、裁决码、失败码、入参字符数与耗时。何时用：核对一条链是否按在册步序执行、某步为何判为拒答或超时。何时不该用：本工具不触发执行、不推进状态轴、不写台账，也不返回任何提示词原文或输入正文（输入只回显字符数）；未登记的链只回显 stepCount=0。",
+      "riskLevel": "R1_READONLY_STATIC",
+      "sideEffect": "NONE",
+      "timeoutMillis": 3000,
+      "maxResultItems": 1,
+      "maxArgLength": 64,
+      "allowedFields": ["runId", "sessionId", "limit"],
+      "requiredFields": ["runId"],
+      "schemaRef": "classpath:tool-catalog/schema/query_workflow_mainline.schema.json",
+      "port": "MainlineQueryPort",
+      "dataAvailability": "TABLE_READ（行侧账只读投影：单方法 findByRunId 命中 two_mainline_step，零自定义 SQL、零网络、零模型调用；表不存在或读失败由 service 既有映射落 TOOL_DATA_UNAVAILABLE／TOOL_UPSTREAM_ERROR，本条目不提供降级为空的通道）",
+      "possibleReasonCodes": ["TOOL_OK", "TOOL_EMPTY", "TOOL_ARGS_INVALID", "TOOL_DENIED_SCOPE", "TOOL_DATA_UNAVAILABLE"],
+      "permissionRule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT，判定权威在 ToolInvokeService G3）＋ tenant 硬边界：账上 tenant_id 与服务端 ctx.tenantId 不一致整链拒读→TOOL_DENIED_SCOPE（同型先例 get_ticket_detail 归属门）；身份唯一来源是服务端上下文，入参 sessionId 仅为对账位、不参与鉴权（声明为字段而非条件，防被读成隐式鉴权轴）；无 ctx 时（app.access.enabled=false 的本地形态）唯一边界是 run_id 的 128-bit 随机性，该处置逐字登记在矩阵本行 crossTenantHandling，禁被读成无鉴权通道",
+      "auditAction": "invoke.query_workflow_mainline",
+      "evidenceAnchor": "D66 DEC-13 乙；表族 com.zl.d66.workflow.mainline.MainlineStepRepository#METHOD_SURFACE（append/findByRunId/countByRunId/countByTenant）＋ resources/db/schema-two-mainline-step.sql（实测 14 列 5 索引）；实现 com.zl.d66.tool.adapter.CatalogMainlineQueryAdapter（判定分支仅租户门一处）＋视图 com.zl.d66.tool.port.model.{MainlineQueryArgs,MainlineStepView,MainlineQueryView}（构造器三恒等式自证）；节点契约 com.zl.d66.workflow.contract.WorkflowContracts#AUDIT；扩面对账见 docs/evidence/D66/verify/change-surface.md"
     }
   ],
   "reasonCodes": {

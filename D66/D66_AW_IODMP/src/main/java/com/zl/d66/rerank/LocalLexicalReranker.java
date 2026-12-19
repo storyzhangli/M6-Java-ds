@@ -1,9 +1,6 @@
 package com.zl.d66.rerank;
 
 import com.zl.d66.hybrid.keyword.KeywordTokenizer;
-import com.zl.d66.rerank.RerankCandidate;
-import com.zl.d66.rerank.RerankRequest;
-import com.zl.d66.rerank.RerankedHit;
 
 import java.util.ArrayList;
 import java.util.Comparator;

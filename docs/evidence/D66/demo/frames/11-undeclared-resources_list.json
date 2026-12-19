@@ -1,0 +1,1 @@
+{"recordName":"11-undeclared-resources_list","raw":"method=resources/list elapsedMillis=6 status=200 body={\"jsonrpc\":\"2.0\",\"id\":\"29\",\"error\":{\"code\":-32601,\"message\":\"method not found: capability not declared\"}}","dataPayload":null}

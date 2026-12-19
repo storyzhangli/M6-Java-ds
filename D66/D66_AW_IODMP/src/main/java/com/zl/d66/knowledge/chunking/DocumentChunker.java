@@ -1,5 +1,6 @@
 package com.zl.d66.knowledge.chunking;
 
+import com.zl.d66.knowledge.chunking.ChunkStrategy;
 import com.zl.d66.knowledge.chunking.TextCleaner;
 import org.springframework.stereotype.Component;
 

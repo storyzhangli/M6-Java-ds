@@ -3,7 +3,6 @@ package com.zl.d66.workflow.run;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.zl.d66.workflow.run.WorkflowRunRepository;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

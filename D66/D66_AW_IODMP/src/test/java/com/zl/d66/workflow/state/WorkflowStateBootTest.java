@@ -2,7 +2,11 @@ package com.zl.d66.workflow.state;
 
 import com.zl.d66.workflow.model.WorkflowFailureCode;
 import com.zl.d66.workflow.model.WorkflowNode;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,8 +29,16 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.concurrent.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -45,7 +57,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 一律以 {@code two-fixture-} 打头，收尾按该谓词清理归零；前后对账只读
  * {@code information_schema} 与 {@code COUNT}，零 ALTER、零 DDL、不碰任何既有表。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 @EnabledIfEnvironmentVariable(named = "D66_BOOT_RUN", matches = "true")
 @SpringBootTest

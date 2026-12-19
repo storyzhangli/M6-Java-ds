@@ -253,7 +253,7 @@ class WorkflowDefinitionTest {
                 fromGraph.add(t.replace(" ", ""));
             }
         }
-        Map<Integer, WorkflowNode> byPos = new HashMap<>();
+        Map<Integer, WorkflowNode> byPos = new java.util.HashMap<>();
         for (WorkflowNode n : WorkflowDefinition.NODES) {
             byPos.put(n.position(), n);
         }

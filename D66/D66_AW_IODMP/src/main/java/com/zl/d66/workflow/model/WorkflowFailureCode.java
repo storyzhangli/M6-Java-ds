@@ -1,13 +1,21 @@
 package com.zl.d66.workflow.model;
 
 /**
- * 工作流失败码（封闭枚举 16 值；每枚＝既有对外码的受控别名，禁自造码值）。
+ * 工作流失败码（封闭枚举 18 值＝D64 在册 16 值 ＋ D66 DEC-05 乙 授权新增 2 值；每枚＝权威码的受控别名，禁自造码值）。
  *
- * <p><b>为什么不新增失败码</b>：本仓对外失败语义已由三件枚举单点承载——
+ * <p><b>原设计纪律（16 值时代）</b>：本仓对外失败语义已由三件枚举单点承载——
  * {@code ToolReasonCode}（工具面）、{@code RagReasonCode}（RAG 面）、
  * {@code ResultCode}（审批／工单面）。工作流是这些节点的<b>编排</b>，
  * 它的失败原因必然落在这三套里；若另立一套，同一失败就会有两个可互相洗白的码，
  * 台账与响应的对账判据（V5-G5 三方一致）随即失效。</p>
+ *
+ * <p><b>本代的受控破例（DEC-05 乙，用户 2026-12-19 裁决）</b>：需求要求"分类失败"与"模型超时"
+ * 在主链上可被<b>显式命名</b>，而该两名（{@link #INTENT_CLASSIFY_FAILED}／{@link #MODEL_TIMEOUT}）
+ * 在上述三源内无同字常量。为不破"码值逐字相同"这条根纪律，本代<b>不</b>往对外码枚举塞常量
+ * （那会改写 HTTP／工具面契约），而是按 {@link #AUTHORITY_TYPES} 注释预留的入口放行第四枚
+ * <b>最小 authority</b>{@code MainlineReasonCode}（仅 2 值，逐字非重复声明见该类注释）。
+ * 破例的边界由守卫测试钉死：第四源枚数恰 2、总枚数恰 18、seq 连续到 18、且禁第五源
+ * （{@code WorkflowStateEnumTest#S104}）。后续若再需扩枚，必须先回此注释重新论证。</p>
  *
  * <p><b>可核验性</b>：{@code WorkflowStateEnumTest} 对每枚执行
  * {@code Class.forName(authorityType())} ＋ 常量存在性反射；任一孤立码（指向的常量不存在）
@@ -72,13 +80,23 @@ public enum WorkflowFailureCode {
     APPROVAL_TICKET_EXPIRED("com.zl.d66.common.ResultCode", "APPROVAL_TICKET_EXPIRED", 15),
 
     /** 审计写失败 → 整次操作失败（N8；fail-closed，非静默）。 */
-    APPROVAL_AUDIT_UNAVAILABLE("com.zl.d66.common.ResultCode", "APPROVAL_AUDIT_UNAVAILABLE", 16);
+    APPROVAL_AUDIT_UNAVAILABLE("com.zl.d66.common.ResultCode", "APPROVAL_AUDIT_UNAVAILABLE", 16),
 
-    /** 允许被指向的既有对外码枚举类名集合（闭合三源）。 */
+    // ==== 主链面（权威＝{@code com.zl.d66.workflow.model.MainlineReasonCode}，2 枚；D66 DEC-05 乙 净新增第四源） ====
+
+    /** 分类节点无法产出可用意图（N2；主体是节点，非工具入参门，与 {@link #TOOL_ARGS_INVALID} 不互洗）。 */
+    INTENT_CLASSIFY_FAILED("com.zl.d66.workflow.model.MainlineReasonCode", "INTENT_CLASSIFY_FAILED", 17),
+
+    /** 生成阶段模型侧超时／截止（N6；派生 {@code ModelFailureCategory}，与 {@link #TOOL_TIMEOUT} 不互洗）。 */
+    MODEL_TIMEOUT("com.zl.d66.workflow.model.MainlineReasonCode", "MODEL_TIMEOUT", 18);
+
+    /** 允许被指向的既有对外码枚举类名集合（闭合三源 ＋ D66 经授权放行的第四源，禁第五源）。 */
     public static final java.util.Set<String> AUTHORITY_TYPES = java.util.Set.of(
             "com.zl.d66.tool.ToolReasonCode",
             "com.zl.d66.rag.model.RagReasonCode",
-            "com.zl.d66.common.ResultCode");
+            "com.zl.d66.common.ResultCode",
+            // DEC-05 乙：本代只为此二枚立最小 authority，枚数与码值由 S104 逐字钉死，禁继续扩充
+            "com.zl.d66.workflow.model.MainlineReasonCode");
 
     private final String authorityType;
     private final String authorityConstant;
@@ -91,7 +109,7 @@ public enum WorkflowFailureCode {
     }
 
     /**
-     * 机器码即枚举名；且与所指向的权威码<b>逐字相同</b>（本代 16 枚全部同字，
+     * 机器码即枚举名；且与所指向的权威码<b>逐字相同</b>（本代 18 枚全部同字，
      * 故不产生第二套码值——该不变量由 {@code WorkflowStateEnumTest} 断言）。
      */
     public String code() {
@@ -106,7 +124,7 @@ public enum WorkflowFailureCode {
         return authorityConstant;
     }
 
-    /** 台账展示序（16 枚连续无空洞，由测试断言）。 */
+    /** 台账展示序（18 枚连续无空洞，由测试断言）。 */
     public int seq() {
         return seq;
     }

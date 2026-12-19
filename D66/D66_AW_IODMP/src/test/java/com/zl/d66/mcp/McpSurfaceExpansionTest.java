@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * 代次归属：新增测试类（任务书 §5.1 M 族／R1-a／S03–S07；判据＝§15-2、§15-3）。
  *
- * <p>本族证三件事：① MCP server 面由 1 枚扩为 catalog 只读六枚（D-01 乙；DEC-09 乙 再增第 7 枚），且<b>写面被结构
+ * <p>本族证三件事：① MCP server 面由 1 枚扩为 catalog 只读六枚（D-01 乙；DEC-09 乙 再增第 7 枚；DEC-13 乙 再增第 8 枚），且<b>写面被结构
  * 性拒装</b>（风险档闸）；② 声明体逐字段取契约、schema 走原文（I3）；③ 泛化产出的
  * {@code get_device_status} 与 D61 母版件产物<b>按 record 组件逐字相等</b>——这是"泛化未改变
  * 既有对外契约"的唯一硬证据，也是母版件保留为参照件的意义所在。</p>
@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * （见 {@link ToolSurfaceFixture} 类注释）。容器内 {@code tools/list} 帧取证在
  * {@code McpSurfaceBootTest}（B 族，环境量门控）。</p>
  */
-@DisplayName("D66 M 族｜MCP server 面扩至只读七枚（S03–S07）")
+@DisplayName("D66 M 族｜MCP server 面扩至只读八枚（S03–S07）")
 class McpSurfaceExpansionTest {
 
     private static ToolSurfaceFixture fixture;
@@ -51,12 +51,13 @@ class McpSurfaceExpansionTest {
                 new JacksonMcpJsonMapper(ToolSurfaceFixture.JSON));
     }
 
-    // ==== R1-a：暴露集恰好为在册只读七枚（DEC-09 乙） ====
+    // ==== R1-a：暴露集恰好为在册只读八枚（DEC-09 乙 第 7 枚＋DEC-13 乙 第 8 枚） ====
 
     @Test
-    @DisplayName("S04-a 规格集尺寸＝6（扩面前为 1，见 McpServerTransportConfiguration run8 注释）")
+    @DisplayName("S04-a 规格集尺寸＝8（扩面前为 1，见 McpServerTransportConfiguration run8 注释）")
     void sizeIsSix() {
-        assertEquals(7, specs.size(), "MCP server 面枚数必须恰等在册判定集（D-01 乙 六枚 + DEC-09 乙 第七枚）");
+        assertEquals(8, specs.size(), "MCP server 面枚数必须恰等在册判定集（D-01 乙 六枚 + DEC-09 乙 第七枚"
+                + " + DEC-13 乙 第八枚）");
     }
 
     @Test
@@ -70,11 +71,11 @@ class McpSurfaceExpansionTest {
     }
 
     @Test
-    @DisplayName("S04-c 写面 create_ticket_draft 不在 MCP 面（catalog 7 枚 − MCP 6 枚 ＝ 1 枚写面）")
+    @DisplayName("S04-c 写面 create_ticket_draft 不在 MCP 面（catalog 9 枚 − MCP 8 枚 ＝ 1 枚写面）")
     void writeToolNotExposed() {
         assertFalse(CatalogMcpToolSpecFactory.EXPOSED_TOOLS.contains("create_ticket_draft"));
         assertEquals(1, fixture.catalog().names().size() - CatalogMcpToolSpecFactory.EXPOSED_TOOLS.size(),
-                "catalog 与暴露集的差集必须恰为写面一枚（口径：7−6=1）");
+                "catalog 与暴露集的差集必须恰为写面一枚（口径：9−8=1）");
         ToolDefinitionSpec write = fixture.catalog().get("create_ticket_draft");
         assertNotNull(write);
         assertEquals(ToolRiskLevel.R4_WRITE_SCOPED, write.riskLevel());
@@ -289,6 +290,6 @@ class McpSurfaceExpansionTest {
         List<String> first = specs.stream().map(s -> s.tool().name()).toList();
         List<String> second = factory().create().stream().map(s -> s.tool().name()).toList();
         assertEquals(first, second, "两次装配的注册序必须逐位相同");
-        assertEquals(7, second.size(), "两次装配枚数必须同为在册暴露集（DEC-09 乙 后＝7）");
+        assertEquals(8, second.size(), "两次装配枚数必须同为在册暴露集（DEC-09 乙＋DEC-13 乙 后＝8）");
     }
 }

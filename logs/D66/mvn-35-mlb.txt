@@ -1,0 +1,160 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< org.ai.m6ds.qw:D66_AW_IODMP >---------------------
+[INFO] Building D66_AW_IODMP 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-build-baseline) @ D66_AW_IODMP ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] 
+[INFO] --- dependency:3.8.1:properties (resolve-dependency-paths) @ D66_AW_IODMP ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ D66_AW_IODMP ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 34 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ D66_AW_IODMP ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ D66_AW_IODMP ---
+[INFO] Copying 6 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ D66_AW_IODMP ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 34 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 由于在类路径中发现了一个或多个处理程序，因此启用了
+  批注处理。未来发行版的 javac 可能会禁用批注处理，
+  除非至少按名称指定了一个处理程序 (-processor)，
+  或指定了搜索路径 (--processor-path, --processor-module-path)，
+  或显式启用了批注处理 (-proc:only, -proc:full)。
+  可使用 -Xlint:-options 隐藏此消息。
+  可使用 -proc:none 禁用批注处理。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/mcp/McpSurfaceExpansionTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/mcp/McpSurfaceExpansionTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/workflow/mainline/WorkflowMainlineDeterminismTest.java: E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D66\D66_AW_IODMP\src\test\java\com\zl\d66\workflow\mainline\WorkflowMainlineDeterminismTest.java使用了未经检查或不安全的操作。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/workflow/mainline/WorkflowMainlineDeterminismTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ D66_AW_IODMP ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ML-B 族｜two_mainline_step 真库：装配、写读同形、唯一键、列宽、四轨互检与清理归零
+19:28:14.945 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zl.d66.D66SpringAiApplication for test class com.zl.d66.workflow.mainline.WorkflowMainlineBootTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[ML-B] 容器已启动（profile=tool、app.tool.enabled=true、spring.ai.mcp.server.enabled=false、app.ai.mode=mock、app.access.enabled=false）——工具域必须开，否则主链的 ToolCatalog／ToolCallLedger 两位无 bean（mvn-32 实测）
+[ML-B] 步骤账实现类 = com.zl.d66.workflow.mainline.MybatisMainlineStepRepository$$SpringCGLIB$$0
+[ML-B] 状态轴实现类 = com.zl.d66.workflow.state.MybatisWorkflowStateRepository$$SpringCGLIB$$0
+[ML-B] 前态既有表行数基线 = {two_workflow_run=0, two_ticket_approval=41, two_auth_principal=0, two_ticket_draft=0, two_spare_part_stock=0, two_vector_chunk_index=8, two_vector_index_task=3}
+2026-12-19 19:28:30.435 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b7 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.455 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b7 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.467 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b7 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.499 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b7 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.509 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b7 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.522 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b7 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.550 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b7 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+[ML-B] ML-B-7 状态轴计数：写入尝试=0，失败=0，库面回读=0 行
+[ML-B] ML-B-5 最长在册码=APPROVAL_IDEMPOTENCY_CONFLICT(29 字符)，18 枚逐枚落库成功；非在册 60 字符码被应用层在册闸先拒（闸序＝在册校验先于列宽）
+[ML-B] ML-B-2 列=14，索引=[PRIMARY, idx_two_mainline_step_session, idx_two_mainline_step_tenant, idx_two_mainline_step_trace, uk_two_mainline_step_run_seq]，collation=[utf8mb4_0900_ai_ci]，ON UPDATE 列=0
+2026-12-19 19:28:30.882 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b8 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.894 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b8 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.931 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b9 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.941 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b9 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.951 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b9 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.960 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b9 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.970 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b9 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.981 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b9 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:30.991 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b9 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+[ML-B] ML-B-9 真表行内容零原文零凭据（列拼接 2100 字符，逐词面核验通过）
+[ML-B] ML-B-3 写入→回读 14 字段逐值一致，id=73，started_at 微秒=123456000
+[ML-B] ML-B-4 重复步序被拒：DuplicateKeyException；同 run 下一步可写
+[ML-B] ML-B-1 mapper bean = [mainlineStepMapper]，步骤账=MybatisMainlineStepRepository$$SpringCGLIB$$0，状态轴=MybatisWorkflowStateRepository$$SpringCGLIB$$0
+[ML-B] ML-B-6 端口方法面=[findByRunId/1, countByRunId/1, countByTenant/1, append/1]；只追加两行回读升序成立
+2026-12-19 19:28:31.704 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10a 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.714 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10a 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.724 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10a 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.735 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10a 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.743 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10a 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.752 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10a 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.764 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10a 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.773 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10b 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.782 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10b 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.792 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10b 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.801 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10b 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.811 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10b 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.823 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10b 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+2026-12-19 19:28:31.835 WARN  [main] [traceId=] c.z.d.w.mainline.WorkflowMainline - ML_STATE_AXIS_SKIP: run=two-fixture-run-b10b 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+[ML-B] ML-B-10 双 run 各 7 行、步序独立、节点序逐值复现
+[ML-B] 清理：two_mainline_step 删 54 行 → 残留 0；two_workflow_state 删 0 行 → 残留 0
+[ML-B] 既有表零改动核对：two_workflow_run 前=0 后=0 一致
+[ML-B] 既有表零改动核对：two_ticket_approval 前=41 后=41 一致
+[ML-B] 既有表零改动核对：two_auth_principal 前=0 后=0 一致
+[ML-B] 既有表零改动核对：two_ticket_draft 前=0 后=0 一致
+[ML-B] 既有表零改动核对：two_spare_part_stock 前=0 后=0 一致
+[ML-B] 既有表零改动核对：two_vector_chunk_index 前=8 后=8 一致
+[ML-B] 既有表零改动核对：two_vector_index_task 前=3 后=3 一致
+[ML-B] 证据件落盘 E:\AI\project\AI-Learning-two-lp\M6-Java-ds\docs\evidence\D66\db\boot-mainline-step.md
+[ERROR] Tests run: 10, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 17.66 s <<< FAILURE! -- in ML-B 族｜two_mainline_step 真库：装配、写读同形、唯一键、列宽、四轨互检与清理归零
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineBootTest.happyChainWritesFourCoherentTracks -- Time elapsed: 0.291 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 一个 run 必须恰一行状态位（禁第二套状态账）；轴尝试=0 轴失败=0 ==> expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineBootTest.happyChainWritesFourCoherentTracks(WorkflowMainlineBootTest.java:442)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineBootTest.deniedArmWritesSentinelIdentityOnRealTables -- Time elapsed: 0.051 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 身份缺失时步行的租户列必须写哨兵（ML-10 与 §16 登记项），实=two-fixture-t1 ==> expected: <UNATTRIBUTED> but was: <two-fixture-t1>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineBootTest.deniedArmWritesSentinelIdentityOnRealTables(WorkflowMainlineBootTest.java:484)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   WorkflowMainlineBootTest.deniedArmWritesSentinelIdentityOnRealTables:484 身份缺失时步行的租户列必须写哨兵（ML-10 与 §16 登记项），实=two-fixture-t1 ==> expected: <UNATTRIBUTED> but was: <two-fixture-t1>
+[ERROR]   WorkflowMainlineBootTest.happyChainWritesFourCoherentTracks:442 一个 run 必须恰一行状态位（禁第二套状态账）；轴尝试=0 轴失败=0 ==> expected: <1> but was: <0>
+[INFO] 
+[ERROR] Tests run: 10, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  42.173 s
+[INFO] Finished at: 2026-12-19T19:28:34+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project D66_AW_IODMP: There are test failures.
+[ERROR] 
+[ERROR] See E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D66\D66_AW_IODMP\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

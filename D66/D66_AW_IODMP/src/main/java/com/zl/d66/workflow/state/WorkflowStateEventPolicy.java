@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
  * 而证据件里的<b>文件完整性哈希</b>（{@code freeze-manifest.json} 的 sha256）
  * 不在本判据射程内——它不进 {@code error_summary} 列。该读法与 D60 已确认口径同源。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 public final class WorkflowStateEventPolicy {
 

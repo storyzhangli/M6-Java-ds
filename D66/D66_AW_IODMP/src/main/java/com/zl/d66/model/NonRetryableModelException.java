@@ -1,5 +1,6 @@
 package com.zl.d66.model;
 
+import com.zl.d66.model.ModelFailureCategory;
 import org.springframework.ai.retry.NonTransientAiException;
 
 /**

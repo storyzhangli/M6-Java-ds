@@ -22,6 +22,9 @@ import com.zl.d66.tool.adapter.SessionDerivedEquipmentAdapter;
 import com.zl.d66.tool.adapter.SessionDerivedTicketAdapter;
 import com.zl.d66.tool.adapter.TableOrDocSourcedSparePartAdapter;
 import com.zl.d66.tool.adapter.CatalogRiskAdvisoryAdapter;
+import com.zl.d66.tool.adapter.CatalogMainlineQueryAdapter;
+import com.zl.d66.tool.port.model.MainlineQueryArgs;
+import com.zl.d66.workflow.mainline.MainlineStepRepository;
 import com.zl.d66.tool.port.model.RiskAssessArgs;
 import com.zl.d66.workflow.risk.WorkflowRiskAdvisory;
 import com.zl.d66.tool.audit.ToolCallLedger;
@@ -215,6 +218,26 @@ public class ToolAssemblyConfiguration {
     public CatalogRiskAdvisoryAdapter requestRiskPort(ToolCatalog catalog) {
         return new CatalogRiskAdvisoryAdapter(new WorkflowRiskAdvisory(catalog));
     }
+
+    /**
+     * 第 9 枚工具端口（DEC-13 乙）：主链步骤台账只读查询 {@code query_workflow_mainline}。
+     *
+     * <p>返回具体类型 {@link CatalogMainlineQueryAdapter} 而非接口——与 {@code requestRiskPort}
+     * 同范式（executors 需要 ctx 双参面，接口侧只声明双参面，此处保留类型是为了让
+     * {@code @Tool} 平铺面可被 {@code ToolRegistrationGuard} 注解扫命中）。
+     * 仓储位 {@link MainlineStepRepository} 由组件扫描提供（{@code @Mapper} ＋ {@code @Repository}
+     * 实现，本仓零 {@code @MapperScan}），故本 Bean <b>不再</b>声明仓储 Bean——
+     * 双重声明在前代 P5 真进程启动冒烟中实测炸 {@code found 2}（在册教训，不复犯）。</p>
+     *
+     * <p>本端口有行侧数据（{@code two_mainline_step}），与 assess 的"零数据面"不同：
+     * 因此它随本类 {@code app.tool.enabled} 条件生效，但仓储本身无条件注册——
+     * 关工具链时端口缺席，读面不可用；表缺席时（未执行 DDL 的环境）由 service 既有映射
+     * 落 {@code TOOL_DATA_UNAVAILABLE}，禁在适配器内降级为空账（会掩盖建表缺失）。</p>
+     */
+    @Bean
+    public CatalogMainlineQueryAdapter mainlineQueryPort(MainlineStepRepository stepRepository) {
+        return new CatalogMainlineQueryAdapter(stepRepository);
+    }
     // FIX-B（整改 §11.2）：旧 @PreDestroy shutdownToolExecutor 为空壳（方法体仅注释，
     // service.shutdown()/shutdownNow 从不执行）。改为 destroyMethod 由容器关闭时
     // 真调用 ToolInvokeService.shutdown()（L370 shutdownNow 实现在位）。
@@ -228,6 +251,7 @@ public class ToolAssemblyConfiguration {
                                                TableOrDocSourcedSparePartAdapter sparePort,
                                                CreateTicketDraftToolAdapter draftPort,
                                                CatalogRiskAdvisoryAdapter riskPort,
+                                               CatalogMainlineQueryAdapter mainlinePort,
                                                ObjectProvider<AccessGuard> guardProvider,
                                                ObjectProvider<AccessPolicyService> policyProvider) {
         // §7.2 M4b：本 Map.of 是 executors 的<b>唯一</b>字面量源（键非 Spring bean 名，
@@ -248,7 +272,9 @@ public class ToolAssemblyConfiguration {
                 // 第 7 枚（唯一写面）：走 ctx 双参面，身份轴只取服务端（KP1/I2）
                 "create_ticket_draft", ticketDraftExecutor(draftPort),
                 // 第 8 枚（DEC-09 乙）：只读契约面，双面同实现（ctx 不参与档位判定）
-                "assess_request_risk", requestRiskExecutor(riskPort));
+                "assess_request_risk", requestRiskExecutor(riskPort),
+                // 第 9 枚（DEC-13 乙）：主链台账只读面，tenant 硬边界在适配器（同型先例工单详情面）
+                "query_workflow_mainline", mainlineQueryExecutor(mainlinePort));
         return new ToolInvokeService(catalog, validator, ledger, executors, guardProvider,
                 policyProvider.getIfAvailable());
     }
@@ -371,6 +397,30 @@ public class ToolAssemblyConfiguration {
             public List<?> execute(Map<String, Object> args, ToolCallContext ctx) {
                 return port.assessRequestRisk(
                         new RiskAssessArgs(str(args, "toolName"), str(args, "runId")), ctx);
+            }
+        };
+    }
+
+    /**
+     * query_workflow_mainline 执行器（第 9 枚，DEC-13 乙）。
+     *
+     * <p>双面同实现且都透传 {@code ctx}：与 assess 不同，本枚的租户硬边界<b>必须</b>读 ctx，
+     * 故单参面（@Tool 直调退化路径）由适配器自行从 {@code AuthContextHolder} 现取快照——
+     * 两轴都取不到即按"无身份轴"处置（不核验、不改判），判定权威仍在 service G3（H5）。</p>
+     */
+    public static ToolInvokeService.ToolPortExecutor mainlineQueryExecutor(
+            CatalogMainlineQueryAdapter port) {
+        return new ToolInvokeService.ToolPortExecutor() {
+            @Override
+            public List<?> execute(Map<String, Object> args) {
+                return port.queryMainline(new MainlineQueryArgs(str(args, "runId"),
+                        str(args, "sessionId"), intOrNull(args, "limit")), null);
+            }
+
+            @Override
+            public List<?> execute(Map<String, Object> args, ToolCallContext ctx) {
+                return port.queryMainline(new MainlineQueryArgs(str(args, "runId"),
+                        str(args, "sessionId"), intOrNull(args, "limit")), ctx);
             }
         };
     }

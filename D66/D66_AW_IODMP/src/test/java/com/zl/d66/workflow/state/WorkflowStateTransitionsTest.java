@@ -3,7 +3,11 @@ package com.zl.d66.workflow.state;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -16,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 终态 32 格全非法、唯一自环在 RUNNING、图是表的派生物。推进语义的合法/非法臂在
  * SM-2／SM-3，不在本族重复。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 @DisplayName("SM-1 族｜8×8 迁移矩阵、20 条合法边与图↔表双轨互检")
 class WorkflowStateTransitionsTest {

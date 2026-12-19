@@ -29,6 +29,7 @@ import java.util.Set;
  * 八节点四要素契约表（交付物②的唯一机读来源）。
  *
  * <p><b>本表来自实测而非设计意图</b>：每行的权威位点、形参、写侧与否均取自
+ * {@code M6-Java-ds\D66\D66_AW_IODMP\src\main\java} 现读结果。关键锚点（本轮 javap ＋ 现读核到）：
  * {@code EquipmentChatService#chatLocked:87}（L88 历史读取 → L90 extract → L91 assess →
  * L93 candidate → L95-96 resolveEnabledRoleTemplate → L98 prepare）、
  * {@code AccessGuard#require:25}／{@code #requireAdmin:34}、
@@ -60,7 +61,10 @@ public final class WorkflowContracts {
             Set.of(WorkflowStage.TOOL_OK, WorkflowStage.DENIED, WorkflowStage.ARGS_INVALID),
             Set.of(WorkflowFailureCode.TOOL_DENIED_CONTEXT,
                     WorkflowFailureCode.TOOL_DENIED_SCOPE,
-                    WorkflowFailureCode.TOOL_DENIED_ROLE),
+                    WorkflowFailureCode.TOOL_DENIED_ROLE,
+                    // D66 DEC-05 乙续：主链 N1 先过场景白名单/长度门再过身份，
+                    // 入参越门与身份缺失必须分码归因（同码会让运维把参数错误当越权事件）。
+                    WorkflowFailureCode.TOOL_ARGS_INVALID),
             new WorkflowNodeContract.Repeatability(true, List.of(), Set.of(),
                     "纯读：Bearer → SHA-256 点查 two_auth_principal（PrincipalRepository.SELECT_BY_HASH），"
                             + "同凭据重放必得同一身份三轴集，零写侧。MCP 面同一判定走传输上下文键"
@@ -76,7 +80,10 @@ public final class WorkflowContracts {
             EquipmentTicketCandidate.class,
             Set.of(WorkflowStage.TOOL_OK, WorkflowStage.CLARIFY_REQUIRED, WorkflowStage.TOOL_EMPTY,
                     WorkflowStage.ARGS_INVALID),
-            Set.of(WorkflowFailureCode.TOOL_ARGS_INVALID),
+            // D66 DEC-05 乙：净新增 INTENT_CLASSIFY_FAILED——与 TOOL_ARGS_INVALID 分主体不互洗
+            // （前者＝分类节点产不出可用意图，后者＝工具面入参门），语义边界见 MainlineReasonCode 注释。
+            Set.of(WorkflowFailureCode.TOOL_ARGS_INVALID,
+                    WorkflowFailureCode.INTENT_CLASSIFY_FAILED),
             new WorkflowNodeContract.Repeatability(true, List.of(), Set.of(),
                     "确定性规则集，零模型调用：extract(List<String>)→EquipmentFacts（EquipmentInformationExtractor:71），"
                             + "assess(facts)→Assessment（EquipmentClarificationPolicy:26），"
@@ -166,6 +173,8 @@ public final class WorkflowContracts {
                     WorkflowStage.TIMEOUT, WorkflowStage.TOOL_ERROR),
             Set.of(WorkflowFailureCode.GENERATION_VALIDATION_FAILED,
                     WorkflowFailureCode.TOOL_TIMEOUT,
+                    // D66 DEC-05 乙：模型侧超时单列一枚，主体是生成阶段的模型截止（非工具预算闸）
+                    WorkflowFailureCode.MODEL_TIMEOUT,
                     WorkflowFailureCode.TOOL_UPSTREAM_ERROR,
                     WorkflowFailureCode.TOOL_DATA_UNAVAILABLE),
             new WorkflowNodeContract.Repeatability(true, List.of("draftId"),

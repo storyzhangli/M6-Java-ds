@@ -86,11 +86,12 @@ class WorkflowStateEnumTest {
     }
 
     @Test
-    @DisplayName("S104 WorkflowFailureCode：16 枚 seq 连续，code() 与权威码逐字相同，三源全用")
+    @DisplayName("S104 WorkflowFailureCode：18 枚 seq 连续，code() 与权威码逐字相同，四源全用（D66 DEC-05 乙 扩两枚）")
     void failureCodesAreClosedAndLiterallyMatchAuthorities() throws ClassNotFoundException {
         WorkflowFailureCode[] vs = WorkflowFailureCode.values();
-        assertEquals(16, vs.length, "统计口径：WorkflowFailureCode.values().length");
-        assertEquals(3, WorkflowFailureCode.AUTHORITY_TYPES.size());
+        assertEquals(18, vs.length, "统计口径：WorkflowFailureCode.values().length（D64 在册 16 ＋ D66 新增 2）");
+        assertEquals(4, WorkflowFailureCode.AUTHORITY_TYPES.size(),
+                "三源 ＋ DEC-05 乙 授权放行的第四源（MainlineReasonCode），禁第五源");
 
         Set<String> types = new TreeSet<>();
         TreeMap<Integer, String> seqs = new TreeMap<>();
@@ -105,30 +106,35 @@ class WorkflowStateEnumTest {
             assertEquals(c.authorityConstant(), c.code(), "指向的权威码与自述码值不同字");
             seqs.put(c.seq(), c.name());
         }
-        for (int i = 1; i <= 16; i++) {
+        for (int i = 1; i <= 18; i++) {
             assertTrue(seqs.containsKey(i), "seq 空洞：" + i);
         }
-        assertEquals(16, seqs.lastKey().intValue());
-        assertEquals(WorkflowFailureCode.AUTHORITY_TYPES, types, "三源必须全部被使用");
+        assertEquals(18, seqs.lastKey().intValue());
+        assertEquals(WorkflowFailureCode.AUTHORITY_TYPES, types, "四源必须全部被使用（缺源即映射未闭合）");
 
-        // 三源枚数在册基线（ToolReasonCode 12／RagReasonCode 10／ResultCode 23），本枚举只取其子集
+        // 四源枚数在册基线（ToolReasonCode 12／RagReasonCode 10／ResultCode 23／MainlineReasonCode 2），本枚举取其子集
         assertEquals(12, enumCount("com.zl.d66.tool.ToolReasonCode"));
         assertEquals(10, enumCount("com.zl.d66.rag.model.RagReasonCode"));
         assertEquals(23, enumCount("com.zl.d66.common.ResultCode"));
+        assertEquals(2, enumCount("com.zl.d66.workflow.model.MainlineReasonCode"),
+                "DEC-05 乙 最小 authority 恰 2 枚，出现第 3 枚即越出授权范围");
         long fromTool = 0;
         long fromRag = 0;
         long fromResult = 0;
+        long fromMainline = 0;
         for (WorkflowFailureCode c : vs) {
             switch (c.authorityType()) {
                 case "com.zl.d66.tool.ToolReasonCode" -> fromTool++;
                 case "com.zl.d66.rag.model.RagReasonCode" -> fromRag++;
                 case "com.zl.d66.common.ResultCode" -> fromResult++;
+                case "com.zl.d66.workflow.model.MainlineReasonCode" -> fromMainline++;
                 default -> throw new IllegalStateException("未预期的权威：" + c.authorityType());
             }
         }
         assertEquals(8L, fromTool, "工具面 8 枚（拒绝四码＋入参＋副作用＋超时＋上游）");
         assertEquals(4L, fromRag, "证据面 4 枚");
         assertEquals(4L, fromResult, "审批面 4 枚");
+        assertEquals(2L, fromMainline, "主链面 2 枚（D66 DEC-05 乙：INTENT_CLASSIFY_FAILED／MODEL_TIMEOUT）");
     }
 
     /** 权威枚举的每一枚是否都被本枚举覆盖（全射），并核对其在册枚数。 */

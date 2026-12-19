@@ -1,9 +1,6 @@
 package com.zl.d66.mcp;
 
 import com.zl.d66.access.AuthContextHolder;
-import com.zl.d66.mcp.McpAuthContextBridge;
-import com.zl.d66.mcp.McpServerTransportConfiguration;
-import com.zl.d66.mcp.McpToolResultMapper;
 import com.zl.d66.tool.ToolCatalog;
 import com.zl.d66.tool.ToolCatalogLoader;
 import com.zl.d66.tool.ToolDefinitionSpec;
@@ -66,7 +63,8 @@ public final class CatalogMcpToolSpecFactory {
     private static final String CLASSPATH_PREFIX = "classpath:";
 
     /**
-     * MCP server 面暴露集（D-01 乙推荐案逐字落地：catalog v8 八枚中的<b>只读七枚</b>（DEC-09 乙 追加 assess_request_risk））。
+     * MCP server 面暴露集（在册只读八枚：catalog v9 九枚去掉写面 create_ticket_draft；
+     * D66 DEC-09 乙 追加 assess_request_risk，DEC-13 乙 追加 query_workflow_mainline）。
      * 刻意排除 {@code create_ticket_draft}（R4_WRITE_SCOPED／DB_WRITE）——理由与后果登记于
      * MCP 路径不经 {@code CatalogToolCallbackProvider.beginChain()}，
      * 无 chainId 链轴，写面审计链在该门面断裂。
@@ -79,7 +77,9 @@ public final class CatalogMcpToolSpecFactory {
             "query_spare_part",
             "get_spare_part_stock",
             // DEC-09 乙：工作流 N5 风险判断节点的只读契约投影（第 7 枚）
-            "assess_request_risk");
+            "assess_request_risk",
+            // DEC-13 乙：工作流 N8 收口节点的只读台账投影（第 8 枚，本代主链 two_mainline_step）
+            "query_workflow_mainline");
 
     /** 风险档准入闸（结构不变量）：只读两档可上 MCP 面；写档一律拒装。 */
     public static boolean supports(ToolRiskLevel level) {

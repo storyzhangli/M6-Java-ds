@@ -1,8 +1,5 @@
 package com.zl.d66.workflow.state;
 
-import com.zl.d66.workflow.state.WorkflowStateMachine;
-import com.zl.d66.workflow.state.WorkflowStatePO;
-
 import java.util.List;
 
 /**
@@ -18,7 +15,7 @@ import java.util.List;
  * （版本已被他人推进）。调用方<b>不得</b>把它当失败重试到成功为止——按 DEC-06，
  * 正确处置是重新读行、重新算事件键，或直接放弃本次推进并记 {@code FAILED}。</p>
  *
- * @author 项目迭代（工作流状态机与合法转换）
+ * @author D66 项目迭代（工作流状态机与合法转换）
  */
 public interface WorkflowStateRepository {
 

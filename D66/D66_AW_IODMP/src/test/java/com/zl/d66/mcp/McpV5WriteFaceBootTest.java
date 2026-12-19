@@ -55,7 +55,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p><b>关键架构事实（交付物①对比表用）</b>：写工具<b>从不</b>进 MCP 面。
  * {@code CatalogMcpToolSpecFactory.java:67} 与 {@code McpServerTransportConfiguration.java:124}
  * 双点自证：风险档闸在<b>装配期</b>拒装 {@code create_ticket_draft}，故 MCP
- * {@code tools/list} 恒七枚只读，写语义名走 MCP 面得 {@code -32602 Unknown tool}
+ * {@code tools/list} 恒八枚只读，写语义名走 MCP 面得 {@code -32602 Unknown tool}
  * （D62 在册真帧 {@code demo/frames/09-write-tool-attempt.json} 同形）。
  * 写面唯一入口是原生 HTTP 面 {@code POST /api/v1/tools/invoke}。</p>
  *
@@ -235,15 +235,16 @@ class McpV5WriteFaceBootTest {
     // ==================== S51 MCP 面零写暴露 ====================
 
     @Test
-    @DisplayName("S51 MCP 面零写暴露：tools/list 恒七枚只读，写名 tools/call 落 -32602 Unknown tool")
+    @DisplayName("S51 MCP 面零写暴露：tools/list 恒八枚只读，写名 tools/call 落 -32602 Unknown tool")
     void writeToolNeverReachesMcpSurface() throws Exception {
         int before = draftRows();
         JsonNode listed = rpcOk("tools/list", Map.of());
         List<String> names = new ArrayList<>();
         listed.get("tools").forEach(t -> names.add(t.get("name").asText()));
         record("51-mcp-list-under-write-gates", names.toString());
-        assertEquals(7, names.size(),
-                "写闸打开后 MCP 面仍必须恰七枚（风险档闸在装配期拒装，不受 allow-write 影响），实=" + names);
+        assertEquals(8, names.size(),
+                "写闸打开后 MCP 面仍必须恰八枚（风险档闸在装配期拒装，不受 allow-write 影响；"
+                        + "DEC-13 乙 第 8 枚是只读台账面，不改变写面缺席事实），实=" + names);
         assertFalse(names.contains(WRITE_TOOL),
                 "MCP 面绝不得暴露写工具（CatalogMcpToolSpecFactory.java:67 在册排除），实=" + names);
 

@@ -25,14 +25,14 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>本族全部走<b>真链路</b>（真 catalog／真 G1 校验器／真 G2 风险闸／真 G3 权限门／真台账／
  * 唯一受控替身＝端口桩），因此"权限一致"是被执行的结论。断言与 §1.3 三面尺寸对得上：
  * （枚数口径已随 DEC-09 乙 由 7/6 更新为 8/7，登记见 verify/adjudication.md §C）：
- * 原生面挂 {@code catalog.names()}＝8 枚（含写面；DEC-09 乙 增第 8 枚只读契约面），MCP 面挂 7 枚（无写面）——
+ * 原生面挂 {@code catalog.names()}＝9 枚（含写面；DEC-09 乙 增第 8 枚契约面、DEC-13 乙 增第 9 枚台账面），MCP 面挂 8 枚（无写面）——
  * <b>两面的第一处形制差就是枚数差</b>。</p>
  *
  * <p><b>夹具每例重建</b>（mvn-05 实测教训）：端口桩的调用计数是实例态，若用
  * {@code @BeforeAll} 静态共享，后跑的用例会继承前例累计，"端口零调用"断言即失真
  * （本族 {@code foreignIdentityRejectedAtG1} 首跑即因此假失败）。每例新建＝口径干净。</p>
  */
-@DisplayName("N 族｜原生 Tool Calling 基线（S01，8 枚挂载面；含 S34 同名双投）")
+@DisplayName("N 族｜原生 Tool Calling 基线（S01，9 枚挂载面；含 S34 同名双投）")
 class NativeToolCallingRegressionTest {
 
     private ToolSurfaceFixture fixture;
@@ -54,11 +54,12 @@ class NativeToolCallingRegressionTest {
     // ==== 挂载面尺寸与名集（R2-a 头条） ====
 
     @Test
-    @DisplayName("S01-a 挂载枚数＝8（catalog.names() 全集，含 create_ticket_draft 与 assess_request_risk）")
+    @DisplayName("S01-a 挂载枚数＝9（catalog.names() 全集，含写面与两枚 D66 只读面）")
     void mountsAllSeven() {
-        assertEquals(8, callbacks.length, "原生面枚数基线＝8（D61 在册 7 枚 + DEC-09 乙 第 8 枚，本代逐枚实测）");
+        assertEquals(9, callbacks.length, "原生面枚数基线＝9（D61 在册 7 枚 + DEC-09 乙 第 8 枚"
+                + " + DEC-13 乙 第 9 枚，本代逐枚实测）");
         assertEquals(new TreeSet<>(fixture.catalog().names()), new TreeSet<>(names(callbacks)));
-        assertEquals(8, provider.mountedNames().size());
+        assertEquals(9, provider.mountedNames().size());
     }
 
     @Test
@@ -321,9 +322,9 @@ class NativeToolCallingRegressionTest {
         // D62 在册事实（Δ-D62-B／DEF 类）：装配点两次 addAll 不去重 → 合并 8 枚、重名 1 枚 2 体。
         // DEC-10 乙授权在装配处新增 dedupeByName（LinkedHashSet 按工具名去重，首次胜出＝provider 胜出），
         // 故本臂判据由"必须 8 枚 2 体"翻为"必须 7 枚零重名"。这是行为变更臂。
-        assertEquals(8, visible.size(),
-                "去重后模型可见集枚数＝唯一名数（DEC-10 乙），实=" + visible);
-        assertEquals(8, visible.stream().distinct().count(), "模型可见集内不得出现重名");
+        assertEquals(9, visible.size(),
+                "去重后模型可见集枚数＝唯一名数（DEC-10 乙；在册 9 枚），实=" + visible);
+        assertEquals(9, visible.stream().distinct().count(), "模型可见集内不得出现重名");
         assertEquals(1, Collections.frequency(visible, "get_device_status"),
                 "同名双投收敛为一枚，实=" + Collections.frequency(visible, "get_device_status"));
     }
@@ -356,8 +357,8 @@ class NativeToolCallingRegressionTest {
             mounted.add(cb);
         }
 
-        assertEquals(8, names.size(), "重名收敛后枚数＝8，实=" + names);
-        assertEquals(8, names.stream().distinct().count(), "唯一名数必须等于枚数（无重名残留）");
+        assertEquals(9, names.size(), "重名收敛后枚数＝9（在册全集），实=" + names);
+        assertEquals(9, names.stream().distinct().count(), "唯一名数必须等于枚数（无重名残留）");
         assertEquals(new TreeSet<>(provider.mountedNames()), new TreeSet<>(names),
                 "去重后名称集合必须与 provider 在册集相同（集合等值，不比顺序）");
         // 实测口径（mvn-09 本臂首跑暴露）：options.getToolCallbacks() 的<b>呈现序为字典序</b>，
@@ -379,7 +380,7 @@ class NativeToolCallingRegressionTest {
         List<String> onlyProvider = visibleNames(modelOptions(newService(provider, null)));
         List<String> onlyBundleViaEmpty = visibleNames(modelOptions(newService(null,
                 org.mockito.Mockito.mock(com.zl.d66.mcp.McpToolBundle.class))));
-        assertEquals(8, onlyProvider.size(), "仅 provider 侧枚数不受影响");
+        assertEquals(9, onlyProvider.size(), "仅 provider 侧枚数不受影响（在册全集）");
         assertTrue(onlyBundleViaEmpty.isEmpty(), "空 bundle 不产出可见件");
         // 源码级锚（禁凭注释认定）：去重只在双源并存分支内被调用，单源路径不进去重
         String src = ToolSurfaceFixture.readSource(
@@ -406,11 +407,11 @@ class NativeToolCallingRegressionTest {
     }
 
     @Test
-    @DisplayName("S34-c 仅 provider（MCP client 关）→ 7 枚无重名，即在册基线可见集")
+    @DisplayName("S34-c 仅 provider（MCP client 关）→ 9 枚无重名，即在册基线可见集")
     void providerOnlyHasNoDuplicate() throws Exception {
         List<String> visible = visibleNames(modelOptions(newService(provider, null)));
-        assertEquals(8, visible.size());
-        assertEquals(8, visible.stream().distinct().count(), "单侧挂载必无重名");
+        assertEquals(9, visible.size());
+        assertEquals(9, visible.stream().distinct().count(), "单侧挂载必无重名");
     }
 
     @Test

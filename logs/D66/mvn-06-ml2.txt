@@ -1,0 +1,217 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< org.ai.m6ds.qw:D66_AW_IODMP >---------------------
+[INFO] Building D66_AW_IODMP 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-build-baseline) @ D66_AW_IODMP ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] 
+[INFO] --- dependency:3.8.1:properties (resolve-dependency-paths) @ D66_AW_IODMP ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ D66_AW_IODMP ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 34 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ D66_AW_IODMP ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 500 source files with javac [debug parameters release 21] to target\classes
+[INFO] 由于在类路径中发现了一个或多个处理程序，因此启用了
+  批注处理。未来发行版的 javac 可能会禁用批注处理，
+  除非至少按名称指定了一个处理程序 (-processor)，
+  或指定了搜索路径 (--processor-path, --processor-module-path)，
+  或显式启用了批注处理 (-proc:only, -proc:full)。
+  可使用 -Xlint:-options 隐藏此消息。
+  可使用 -proc:none 禁用批注处理。
+[WARNING] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/main/java/com/zl/d66/logging/CachedBodyAccessLogFilter.java:[66,55] org.springframework.web.util.ContentCachingRequestWrapper 中的 ContentCachingRequestWrapper(jakarta.servlet.http.HttpServletRequest) 已过时, 且标记为待删除
+[WARNING] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/main/java/com/zl/d66/model/ClassifiedResponseErrorHandler.java:[32,17] org.springframework.web.client.ResponseErrorHandler 中的 handleError(org.springframework.http.client.ClientHttpResponse) 已过时, 且标记为待删除
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/main/java/com/zl/d66/conversation/ConversationMemory.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/main/java/com/zl/d66/conversation/ConversationMemory.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ D66_AW_IODMP ---
+[INFO] Copying 6 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ D66_AW_IODMP ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 29 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 由于在类路径中发现了一个或多个处理程序，因此启用了
+  批注处理。未来发行版的 javac 可能会禁用批注处理，
+  除非至少按名称指定了一个处理程序 (-processor)，
+  或指定了搜索路径 (--processor-path, --processor-module-path)，
+  或显式启用了批注处理 (-proc:only, -proc:full)。
+  可使用 -Xlint:-options 隐藏此消息。
+  可使用 -proc:none 禁用批注处理。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/mcp/McpSurfaceExpansionTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D66/D66_AW_IODMP/src/test/java/com/zl/d66/mcp/McpSurfaceExpansionTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ D66_AW_IODMP ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ML-2/3/4/5 主链步序与六臂
+18:41:21.606 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-77777777777777777777777777777777 node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:21.664 [main] WARN com.zl.d66.rag.service.GenerationService -- RAG 生成失败，异常类型=IllegalStateException，message=synthetic upstream break
+18:41:21.782 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_AUTH_AUTHORITY_ABSENT: run=WFS-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee 未装配 AccessGuard，以入口 owner 构造最小身份视图（不声称已鉴权）
+18:41:21.782 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:21.788 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+18:41:21.824 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-cccccccccccccccccccccccccccccccc node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:21.832 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-cccccccccccccccccccccccccccccccc node=AUDIT 联动失败（类型=IllegalArgumentException），业务结论不变
+18:41:21.873 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-66666666666666666666666666666666 node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:21.904 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-dddddddddddddddddddddddddddddddd node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:21.926 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-11111111111111111111111111111111 node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:21.951 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-55555555555555555555555555555555 node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:21.973 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-99999999999999999999999999999999 node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:21.975 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+18:41:21.997 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-44444444444444444444444444444444 node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:22.020 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-88888888888888888888888888888888 node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:22.022 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+18:41:22.045 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-22222222222222222222222222222222 node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:22.070 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:22.073 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+18:41:22.090 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:22.114 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+18:41:22.115 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+18:41:22.116 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+18:41:22.116 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+18:41:22.116 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+18:41:22.117 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+18:41:22.117 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+18:41:22.119 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+18:41:22.135 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-0123456789abcdef0123456789abcdef node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:22.136 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-0123456789abcdef0123456789abcdef node=CLASSIFY 联动失败（类型=IllegalArgumentException），业务结论不变
+18:41:22.158 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:22.160 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+18:41:22.179 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-ffffffffffffffffffffffffffffffff node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:22.199 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-33333333333333333333333333333333 node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:22.216 [main] WARN com.zl.d66.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb node=AUTHZ 联动失败（类型=NullPointerException），业务结论不变
+18:41:22.219 [main] INFO com.zl.d66.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=28，引用编号=[]，拦截未知编号=0
+[ERROR] Tests run: 19, Failures: 5, Errors: 3, Skipped: 0, Time elapsed: 1.126 s <<< FAILURE! -- in ML-2/3/4/5 主链步序与六臂
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml3_01_unauthorized_short_circuits_before_any_read -- Time elapsed: 0.045 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <3> but was: <1>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml3_01_unauthorized_short_circuits_before_any_read(WorkflowMainlineChainTest.java:133)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml3_02_scene_outside_whitelist_is_input_rejection -- Time elapsed: 0.024 s <<< ERROR!
+java.lang.IllegalStateException: WF_INVARIANT_CODE_OFF_CONTRACT: AUTHZ 产出 TOOL_ARGS_INVALID 不在该节点失败集内
+	at com.zl.d66.workflow.WorkflowEngine.run(WorkflowEngine.java:178)
+	at com.zl.d66.workflow.mainline.WorkflowMainline.run(WorkflowMainline.java:196)
+	at com.zl.d66.workflow.mainline.MainlineFixture.run(MainlineFixture.java:296)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml3_02_scene_outside_whitelist_is_input_rejection(WorkflowMainlineChainTest.java:145)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml5_01_empty_retrieval_never_reaches_model -- Time elapsed: 0.021 s <<< ERROR!
+java.lang.IllegalStateException: WF_INVARIANT_CODE_OFF_CONTRACT: EMIT 产出 NO_EVIDENCE 不在该节点失败集内
+	at com.zl.d66.workflow.WorkflowEngine.run(WorkflowEngine.java:178)
+	at com.zl.d66.workflow.mainline.WorkflowMainline.run(WorkflowMainline.java:196)
+	at com.zl.d66.workflow.mainline.MainlineFixture.run(MainlineFixture.java:296)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml5_01_empty_retrieval_never_reaches_model(WorkflowMainlineChainTest.java:224)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml7_02_audit_failure_is_fatal_to_the_run -- Time elapsed: 0.023 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <AUDIT_UNAVAILABLE> but was: <ANSWERED>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml7_02_audit_failure_is_fatal_to_the_run(WorkflowMainlineChainTest.java:384)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml7_01_approval_node_is_read_only -- Time elapsed: 0.023 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 链长 8 但 APPROVAL 原地等待不计笔（WAITING_APPROVAL 无自环边） ==> expected: <8> but was: <7>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml7_01_approval_node_is_read_only(WorkflowMainlineChainTest.java:370)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml7_03_turn_close_is_folded_into_audit -- Time elapsed: 0.042 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 受控拒答同样要收口轮次，禁留 PENDING 悬挂 ==> expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml7_03_turn_close_is_folded_into_audit(WorkflowMainlineChainTest.java:402)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml2_01_happy_path_full_sequence -- Time elapsed: 0.022 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 状态轴笔数 = 链长＋1（首步 open＋RUNNING，其后每步一笔） ==> expected: <8> but was: <7>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml2_01_happy_path_full_sequence(WorkflowMainlineChainTest.java:71)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml5_03_retrieval_failure_is_not_no_hit -- Time elapsed: 0.022 s <<< ERROR!
+java.lang.IllegalStateException: WF_INVARIANT_CODE_OFF_CONTRACT: EMIT 产出 NO_EVIDENCE 不在该节点失败集内
+	at com.zl.d66.workflow.WorkflowEngine.run(WorkflowEngine.java:178)
+	at com.zl.d66.workflow.mainline.WorkflowMainline.run(WorkflowMainline.java:196)
+	at com.zl.d66.workflow.mainline.MainlineFixture.run(MainlineFixture.java:296)
+	at com.zl.d66.workflow.mainline.WorkflowMainlineChainTest.ml5_03_retrieval_failure_is_not_no_hit(WorkflowMainlineChainTest.java:266)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   WorkflowMainlineChainTest.ml2_01_happy_path_full_sequence:71 状态轴笔数 = 链长＋1（首步 open＋RUNNING，其后每步一笔） ==> expected: <8> but was: <7>
+[ERROR]   WorkflowMainlineChainTest.ml3_01_unauthorized_short_circuits_before_any_read:133 expected: <3> but was: <1>
+[ERROR]   WorkflowMainlineChainTest.ml7_01_approval_node_is_read_only:370 链长 8 但 APPROVAL 原地等待不计笔（WAITING_APPROVAL 无自环边） ==> expected: <8> but was: <7>
+[ERROR]   WorkflowMainlineChainTest.ml7_02_audit_failure_is_fatal_to_the_run:384 expected: <AUDIT_UNAVAILABLE> but was: <ANSWERED>
+[ERROR]   WorkflowMainlineChainTest.ml7_03_turn_close_is_folded_into_audit:402 受控拒答同样要收口轮次，禁留 PENDING 悬挂 ==> expected: <1> but was: <0>
+[ERROR] Errors: 
+[ERROR]   WorkflowMainlineChainTest.ml3_02_scene_outside_whitelist_is_input_rejection:145 » IllegalState WF_INVARIANT_CODE_OFF_CONTRACT: AUTHZ 产出 TOOL_ARGS_INVALID 不在该节点失败集内
+[ERROR]   WorkflowMainlineChainTest.ml5_01_empty_retrieval_never_reaches_model:224 » IllegalState WF_INVARIANT_CODE_OFF_CONTRACT: EMIT 产出 NO_EVIDENCE 不在该节点失败集内
+[ERROR]   WorkflowMainlineChainTest.ml5_03_retrieval_failure_is_not_no_hit:266 » IllegalState WF_INVARIANT_CODE_OFF_CONTRACT: EMIT 产出 NO_EVIDENCE 不在该节点失败集内
+[INFO] 
+[ERROR] Tests run: 19, Failures: 5, Errors: 3, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  41.962 s
+[INFO] Finished at: 2026-12-19T18:41:22+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project D66_AW_IODMP: There are test failures.
+[ERROR] 
+[ERROR] See E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D66\D66_AW_IODMP\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
