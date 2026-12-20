@@ -165,6 +165,13 @@ public final class ToolSurfaceFixture {
                 m.put("runId", "WFS-d67fixture00000000000000000000ff");
                 m.put("limit", 8);
             }
+            // 第 10 枚（D67 DEC-10 乙）：路由判定台账只读面。traceId 取在册同轴形态，
+            // 未登记的追踪轴返回 found=false 的单枚空视图——仍是 OK（非空列表），故正向臂可用。
+            // sessionId 一并给出，用于跨面等值臂复现「对账位在场但不参与鉴权」的在册语义。
+            case "query_route_decision" -> {
+                m.put("traceId", "trace-d67-route-01");
+                m.put("sessionId", "sess-d67-route-01");
+            }
             default -> throw new IllegalArgumentException("夹具未登记的工具名: " + toolName);
         }
         return m;

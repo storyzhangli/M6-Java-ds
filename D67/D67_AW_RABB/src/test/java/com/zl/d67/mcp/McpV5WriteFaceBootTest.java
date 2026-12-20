@@ -242,9 +242,9 @@ class McpV5WriteFaceBootTest {
         List<String> names = new ArrayList<>();
         listed.get("tools").forEach(t -> names.add(t.get("name").asText()));
         record("51-mcp-list-under-write-gates", names.toString());
-        assertEquals(8, names.size(),
-                "写闸打开后 MCP 面仍必须恰八枚（风险档闸在装配期拒装，不受 allow-write 影响；"
-                        + "DEC-13 乙 第 8 枚是只读台账面，不改变写面缺席事实），实=" + names);
+        assertEquals(9, names.size(),
+                "写闸打开后 MCP 面仍必须恰九枚（风险档闸在装配期拒装，不受 allow-write 影响；"
+                        + "DEC-13 乙 第 8 枚与本代 DEC-10 乙 第 9 枚皆为只读台账面，不改变写面缺席事实），实=" + names);
         assertFalse(names.contains(WRITE_TOOL),
                 "MCP 面绝不得暴露写工具（CatalogMcpToolSpecFactory.java:67 在册排除），实=" + names);
 

@@ -23,6 +23,9 @@ import com.zl.d67.tool.adapter.SessionDerivedTicketAdapter;
 import com.zl.d67.tool.adapter.TableOrDocSourcedSparePartAdapter;
 import com.zl.d67.tool.adapter.CatalogRiskAdvisoryAdapter;
 import com.zl.d67.tool.adapter.CatalogMainlineQueryAdapter;
+import com.zl.d67.tool.adapter.CatalogRouteDecisionAdapter;
+import com.zl.d67.tool.port.model.RouteDecisionQueryArgs;
+import com.zl.d67.workflow.route.RouteDecisionRepository;
 import com.zl.d67.tool.port.model.MainlineQueryArgs;
 import com.zl.d67.workflow.mainline.MainlineStepRepository;
 import com.zl.d67.tool.port.model.RiskAssessArgs;
@@ -238,6 +241,24 @@ public class ToolAssemblyConfiguration {
     public CatalogMainlineQueryAdapter mainlineQueryPort(MainlineStepRepository stepRepository) {
         return new CatalogMainlineQueryAdapter(stepRepository);
     }
+
+    /**
+     * 第 10 枚工具端口（D67 DEC-10 乙）：路由分支判定台账只读查询 {@code query_route_decision}。
+     *
+     * <p>形制与第 9 枚逐条对齐：返回具体类型（让 {@code @Tool} 平铺面可被注解扫命中）、
+     * <b>不</b>声明仓储 Bean（{@link RouteDecisionRepository} 由组件扫描的
+     * {@code @Repository}＋{@code @Mapper} 提供，双重声明在前代真进程启动冒烟中实测炸
+     * {@code found 2}）；表缺席时由 service 既有映射落 {@code TOOL_DATA_UNAVAILABLE}，
+     * 禁在适配器内降级为空账（会掩盖建表缺失）。</p>
+     *
+     * <p>本枚读的是 {@code two_route_decision}——它与 {@code two_mainline_step} 的分工是
+     * 「链前判定」对「链内步序」，靠 {@code trace_id} 同轴对齐。第 9 枚按 runId 查不到
+     * 澄清轨与拒绝轨（它们不产生 run），本枚补的正是这段账面盲区。</p>
+     */
+    @Bean
+    public CatalogRouteDecisionAdapter routeDecisionQueryPort(RouteDecisionRepository routeRepository) {
+        return new CatalogRouteDecisionAdapter(routeRepository);
+    }
     // FIX-B（整改 §11.2）：旧 @PreDestroy shutdownToolExecutor 为空壳（方法体仅注释，
     // service.shutdown()/shutdownNow 从不执行）。改为 destroyMethod 由容器关闭时
     // 真调用 ToolInvokeService.shutdown()（L370 shutdownNow 实现在位）。
@@ -252,6 +273,7 @@ public class ToolAssemblyConfiguration {
                                                CreateTicketDraftToolAdapter draftPort,
                                                CatalogRiskAdvisoryAdapter riskPort,
                                                CatalogMainlineQueryAdapter mainlinePort,
+                                               CatalogRouteDecisionAdapter routePort,
                                                ObjectProvider<AccessGuard> guardProvider,
                                                ObjectProvider<AccessPolicyService> policyProvider) {
         // §7.2 M4b：本 Map.of 是 executors 的<b>唯一</b>字面量源（键非 Spring bean 名，
@@ -274,7 +296,9 @@ public class ToolAssemblyConfiguration {
                 // 第 8 枚（DEC-09 乙）：只读契约面，双面同实现（ctx 不参与档位判定）
                 "assess_request_risk", requestRiskExecutor(riskPort),
                 // 第 9 枚（DEC-13 乙）：主链台账只读面，tenant 硬边界在适配器（同型先例工单详情面）
-                "query_workflow_mainline", mainlineQueryExecutor(mainlinePort));
+                "query_workflow_mainline", mainlineQueryExecutor(mainlinePort),
+                // 第 10 枚（D67 DEC-10 乙）：路由判定台账只读面，tenant 硬边界在适配器（同型先例第 9 枚）
+                "query_route_decision", routeDecisionExecutor(routePort));
         return new ToolInvokeService(catalog, validator, ledger, executors, guardProvider,
                 policyProvider.getIfAvailable());
     }
@@ -424,6 +448,30 @@ public class ToolAssemblyConfiguration {
             }
         };
     }
+    /**
+     * query_route_decision 执行器（第 10 枚，D67 DEC-10 乙）。
+     *
+     * <p>与第 9 枚同形制：双面同实现且都透传 {@code ctx}（租户硬边界必须读 ctx），
+     * 单参面由适配器从 {@code AuthContextHolder} 现取快照；两轴都取不到即按
+     * "无身份轴"处置（不核验、不改判），判定权威仍在 service G3（H5）。</p>
+     */
+    public static ToolInvokeService.ToolPortExecutor routeDecisionExecutor(
+            CatalogRouteDecisionAdapter port) {
+        return new ToolInvokeService.ToolPortExecutor() {
+            @Override
+            public List<?> execute(Map<String, Object> args) {
+                return port.queryRouteDecision(new RouteDecisionQueryArgs(
+                        str(args, "traceId"), str(args, "sessionId")), null);
+            }
+
+            @Override
+            public List<?> execute(Map<String, Object> args, ToolCallContext ctx) {
+                return port.queryRouteDecision(new RouteDecisionQueryArgs(
+                        str(args, "traceId"), str(args, "sessionId")), ctx);
+            }
+        };
+    }
+
     private static String str(Map<String, Object> args, String key) {
         Object v = args.get(key);
         return v == null ? null : String.valueOf(v);

@@ -1,0 +1,363 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< org.ai.m6ds.qw:D67_AW_RABB >---------------------
+[INFO] Building D67_AW_RABB 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.4.1:clean (default-clean) @ D67_AW_RABB ---
+[INFO] Deleting E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D67\D67_AW_RABB\target
+[INFO] 
+[INFO] --- enforcer:3.3.0:enforce (enforce-build-baseline) @ D67_AW_RABB ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] 
+[INFO] --- dependency:3.8.1:properties (resolve-dependency-paths) @ D67_AW_RABB ---
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ D67_AW_RABB ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 35 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ D67_AW_RABB ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 505 source files with javac [debug parameters release 21] to target\classes
+[INFO] 由于在类路径中发现了一个或多个处理程序，因此启用了
+  批注处理。未来发行版的 javac 可能会禁用批注处理，
+  除非至少按名称指定了一个处理程序 (-processor)，
+  或指定了搜索路径 (--processor-path, --processor-module-path)，
+  或显式启用了批注处理 (-proc:only, -proc:full)。
+  可使用 -Xlint:-options 隐藏此消息。
+  可使用 -proc:none 禁用批注处理。
+[WARNING] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D67/D67_AW_RABB/src/main/java/com/zl/d67/logging/CachedBodyAccessLogFilter.java:[66,55] org.springframework.web.util.ContentCachingRequestWrapper 中的 ContentCachingRequestWrapper(jakarta.servlet.http.HttpServletRequest) 已过时, 且标记为待删除
+[WARNING] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D67/D67_AW_RABB/src/main/java/com/zl/d67/model/ClassifiedResponseErrorHandler.java:[32,17] org.springframework.web.client.ResponseErrorHandler 中的 handleError(org.springframework.http.client.ClientHttpResponse) 已过时, 且标记为待删除
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D67/D67_AW_RABB/src/main/java/com/zl/d67/conversation/ConversationMemory.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D67/D67_AW_RABB/src/main/java/com/zl/d67/conversation/ConversationMemory.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ D67_AW_RABB ---
+[INFO] Copying 6 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ D67_AW_RABB ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 38 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 由于在类路径中发现了一个或多个处理程序，因此启用了
+  批注处理。未来发行版的 javac 可能会禁用批注处理，
+  除非至少按名称指定了一个处理程序 (-processor)，
+  或指定了搜索路径 (--processor-path, --processor-module-path)，
+  或显式启用了批注处理 (-proc:only, -proc:full)。
+  可使用 -Xlint:-options 隐藏此消息。
+  可使用 -proc:none 禁用批注处理。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D67/D67_AW_RABB/src/test/java/com/zl/d67/mcp/McpSurfaceExpansionTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D67/D67_AW_RABB/src/test/java/com/zl/d67/mcp/McpSurfaceExpansionTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D67/D67_AW_RABB/src/test/java/com/zl/d67/workflow/mainline/WorkflowMainlineDeterminismTest.java: E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D67\D67_AW_RABB\src\test\java\com\zl\d67\workflow\mainline\WorkflowMainlineDeterminismTest.java使用了未经检查或不安全的操作。
+[INFO] /E:/AI/project/AI-Learning-two-lp/M6-Java-ds/D67/D67_AW_RABB/src/test/java/com/zl/d67/workflow/mainline/WorkflowMainlineDeterminismTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ D67_AW_RABB ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running V5-G/H 族｜代次卫生与行尾口径
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 2, Time elapsed: 0.999 s <<< FAILURE! -- in V5-G/H 族｜代次卫生与行尾口径
+[ERROR] com.zl.d67.mcp.McpGenerationHygieneTest.currentRepoCarriesNoPreviousGenerationCopies -- Time elapsed: 0.015 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 本仓在册代际目录应恰为 [D64, D65, D67]（D64／D65＝已 commit 的前代，D67＝本代；D60~D63 属跨仓迁移来源，按设计不得出现在 M6-Java-ds 内），实=[D64, D65, D66, D67] ==> expected: <[D64, D65, D67]> but was: <[D64, D65, D66, D67]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at com.zl.d67.mcp.McpGenerationHygieneTest.currentRepoCarriesNoPreviousGenerationCopies(McpGenerationHygieneTest.java:300)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running V5-H 族｜身份表名权威与凭据卫生
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.192 s -- in V5-H 族｜身份表名权威与凭据卫生
+[INFO] Running  M 族｜MCP server 面扩至只读八枚（S03–S07）
+12:03:55.053 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+12:03:56.214 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.473 s -- in  M 族｜MCP server 面扩至只读八枚（S03–S07）
+[INFO] Running  Z 族｜MCP 工具面零第二套逻辑（S21–S25，源码静态扫）
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.740 s -- in  Z 族｜MCP 工具面零第二套逻辑（S21–S25，源码静态扫）
+[INFO] Running  B/D 族｜真容器真传输 MCP 调用流程（S26–S33，交付物②）
+[WARNING] Tests run: 24, Failures: 0, Errors: 0, Skipped: 24, Time elapsed: 0.009 s -- in  B/D 族｜真容器真传输 MCP 调用流程（S26–S33，交付物②）
+[INFO] Running V5-B/G 族｜未声明能力面确定性拒绝（DEC-07 甲行为矩阵）
+12:03:57.675 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="resources/list" capResource=false capPrompt=false capCompletion=false
+12:03:57.691 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="prompts/list" capResource=false capPrompt=false capCompletion=false
+12:03:57.698 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="completion/complete" capResource=false capPrompt=false capCompletion=false
+12:03:57.725 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="prompts/list" capResource=true capPrompt=false capCompletion=false
+12:03:57.738 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="resources/list" capResource=false capPrompt=true capCompletion=false
+12:03:57.747 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="prompts/get" capResource=false capPrompt=false capCompletion=true
+12:03:57.767 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="completion/complete" capResource=true capPrompt=true capCompletion=false
+12:03:57.801 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="resources/list" capResource=false capPrompt=false capCompletion=false
+12:03:57.806 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="resources/templates/list" capResource=false capPrompt=false capCompletion=false
+12:03:57.812 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="resources/read" capResource=false capPrompt=false capCompletion=false
+12:03:57.817 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="resources/subscribe" capResource=false capPrompt=false capCompletion=false
+12:03:57.823 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="resources/unsubscribe" capResource=false capPrompt=false capCompletion=false
+12:03:57.828 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="prompts/list" capResource=false capPrompt=false capCompletion=false
+12:03:57.834 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="prompts/get" capResource=false capPrompt=false capCompletion=false
+12:03:57.839 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="completion/complete" capResource=false capPrompt=false capCompletion=false
+12:03:57.909 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="prompts/list" capResource=false capPrompt=false capCompletion=false
+12:03:57.914 [main] INFO com.zl.d67.mcp.McpErrorBodySanitizingServlet -- d67_mcp_undeclared_method_intercepted method="prompts/list" capResource=false capPrompt=false capCompletion=false
+[INFO] Tests run: 42, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.891 s -- in V5-B/G 族｜未声明能力面确定性拒绝（DEC-07 甲行为矩阵）
+[INFO] Running V5-G 族｜MCP v5 冻结基线守卫（清单复算＋常量对账）
+12:03:58.030 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+[ERROR] Tests run: 13, Failures: 1, Errors: 1, Skipped: 0, Time elapsed: 0.108 s <<< FAILURE! -- in V5-G 族｜MCP v5 冻结基线守卫（清单复算＋常量对账）
+[ERROR] com.zl.d67.mcp.McpV5FreezeGuardTest.manifestMatchesSources -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 指纹清单件必须存在（无清单即无冻结基线），查找路径=E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D67\D67_AW_RABB\.\..\..\docs\evidence\D67\freeze\freeze-manifest.json ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.zl.d67.mcp.McpV5FreezeGuardTest.manifestMatchesSources(McpV5FreezeGuardTest.java:73)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] com.zl.d67.mcp.McpV5FreezeGuardTest.exposedToolNamesAreSingleSourced -- Time elapsed: 0.055 s <<< ERROR!
+java.nio.file.NoSuchFileException: .\..\..\docs\evidence\D67\freeze\freeze-manifest.json
+	at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+	at java.base/sun.nio.fs.WindowsFileSystemProvider.newByteChannel(WindowsFileSystemProvider.java:234)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:379)
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:431)
+	at java.base/java.nio.file.Files.readAllBytes(Files.java:3268)
+	at java.base/java.nio.file.Files.readString(Files.java:3346)
+	at com.zl.d67.mcp.McpV5FreezeGuardTest.exposedToolNamesAreSingleSourced(McpV5FreezeGuardTest.java:147)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running C 族｜写面正向与 MCP 面零写暴露（S49–S55，DEC-09 乙）
+[WARNING] Tests run: 7, Failures: 0, Errors: 0, Skipped: 7, Time elapsed: 0.001 s -- in C 族｜写面正向与 MCP 面零写暴露（S49–S55，DEC-09 乙）
+[INFO] Running E 族｜错误语义跨面矩阵（S16–S20）
+12:03:58.090 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.100 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.120 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.157 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.166 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.166 [main] WARN com.zl.d67.tool.callback.CatalogBackedToolCallback -- tool_callback_denied_context tool=search_fault_manual chainId=null
+12:03:58.190 [main] WARN com.zl.d67.tool.callback.CatalogBackedToolCallback -- tool_callback_denied_context tool=get_device_status chainId=null
+12:03:58.209 [main] WARN com.zl.d67.tool.callback.CatalogBackedToolCallback -- tool_callback_denied_context tool=query_ticket chainId=null
+12:03:58.254 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.263 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.297 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.308 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.310 [main] WARN com.zl.d67.tool.callback.CatalogBackedToolCallback -- tool_callback_denied_context tool=search_fault_manual chainId=null
+12:03:58.338 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.349 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.349 [main] WARN com.zl.d67.tool.callback.CatalogBackedToolCallback -- tool_callback_denied_context tool=search_fault_manual chainId=null
+12:03:58.376 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.386 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.416 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.424 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.451 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.460 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.525 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.534 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.563 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.571 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.596 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.601 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.628 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.635 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.662 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.670 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.694 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.703 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.725 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.735 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.756 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.763 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.785 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.793 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.755 s -- in E 族｜错误语义跨面矩阵（S16–S20）
+[INFO] Running X 族｜两面结果形制与逐字段对照（S08–S15）
+12:03:58.819 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.827 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:58.833 [main] WARN com.zl.d67.tool.callback.CatalogBackedToolCallback -- tool_callback_denied_context tool=get_device_status chainId=null
+12:03:58.847 [main] WARN com.zl.d67.tool.callback.CatalogBackedToolCallback -- tool_callback_denied_context tool=get_device_status chainId=null
+12:03:58.871 [main] WARN com.zl.d67.tool.callback.CatalogBackedToolCallback -- tool_callback_denied_context tool=get_device_status chainId=null
+12:03:58.908 [main] WARN com.zl.d67.tool.callback.CatalogBackedToolCallback -- tool_callback_denied_context tool=get_device_status chainId=null
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.111 s -- in X 族｜两面结果形制与逐字段对照（S08–S15）
+[INFO] Running N 族｜原生 Tool Calling 基线（S01，9 枚挂载面；含 S34 同名双投）
+12:03:58.936 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:58.937 [main] WARN com.zl.d67.tool.callback.CatalogBackedToolCallback -- tool_callback_denied_context tool=search_fault_manual chainId=null
+12:03:58.956 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.082 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.091 [main] INFO com.zl.d67.mcp.CatalogMcpToolSpecFactory -- d67_mcp_tool_specs_built endpoint=/api/v1/mcp count=8 names=[assess_request_risk, get_device_status, get_spare_part_stock, get_ticket_detail, query_spare_part, query_ticket, query_workflow_mainline, search_fault_manual] catalogVersion=v9
+12:03:59.114 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.184 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.186 [main] INFO com.zl.d67.service.DeepSeekAiChatService -- d67_model_facing_duplicate_dropped before=10 after=9 dropped=get_device_status
+12:03:59.212 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.227 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.250 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.270 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.289 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.309 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.329 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.353 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.357 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.362 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.381 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.402 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.428 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.429 [main] INFO com.zl.d67.service.DeepSeekAiChatService -- d67_model_facing_duplicate_dropped before=10 after=9 dropped=get_device_status
+12:03:59.448 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.464 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.483 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.502 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.521 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.541 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.562 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.562 [main] WARN com.zl.d67.tool.callback.CatalogBackedToolCallback -- tool_callback_denied_context tool=get_device_status chainId=null
+12:03:59.581 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.603 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+12:03:59.622 [main] INFO com.zl.d67.tool.callback.CatalogToolCallbackProvider -- tool_callback_provider_ready mounted=[get_spare_part_stock, get_ticket_detail, search_fault_manual, assess_request_risk, query_workflow_mainline, query_ticket, get_device_status, create_ticket_draft, query_spare_part] catalogVersion=v9 chainHopCap=512
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.711 s -- in N 族｜原生 Tool Calling 基线（S01，9 枚挂载面；含 S34 同名双投）
+[INFO] Running WF-2｜节点契约表四要素与权威单点（S84–S92，9 例）
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in WF-2｜节点契约表四要素与权威单点（S84–S92，9 例）
+[INFO] Running ML-B 族｜two_mainline_step 真库：装配、写读同形、唯一键、列宽、四轨互检与清理归零
+[WARNING] Tests run: 10, Failures: 0, Errors: 0, Skipped: 10, Time elapsed: 0.001 s -- in ML-B 族｜two_mainline_step 真库：装配、写读同形、唯一键、列宽、四轨互检与清理归零
+[INFO] Running ML-2/3/4/5 主链步序与六臂
+12:03:59.788 [main] WARN com.zl.d67.rag.service.GenerationService -- RAG 生成失败，异常类型=IllegalStateException，message=synthetic upstream break
+12:03:59.817 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_AUTH_AUTHORITY_ABSENT: run=WFS-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee 未装配 AccessGuard，以入口 owner 构造最小身份视图（不声称已鉴权）
+12:03:59.820 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:03:59.928 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:03:59.958 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:03:59.992 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.033 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+12:04:00.033 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+12:04:00.034 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+12:04:00.035 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+12:04:00.035 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+12:04:00.035 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.035 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+12:04:00.037 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_SKIP: run=WFS-not-hex 不符 WFS 形态，状态轴本步跳过（台账轴不受影响）
+12:04:00.064 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.109 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.448 s -- in ML-2/3/4/5 主链步序与六臂
+[INFO] Running ML-D 确定性 ＋ ML-S 敏感面
+12:04:00.130 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.135 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.156 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.160 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.172 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.186 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.189 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=1 落账失败（类型=IllegalStateException），业务结论不变
+12:04:00.189 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=2 落账失败（类型=IllegalStateException），业务结论不变
+12:04:00.190 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=3 落账失败（类型=IllegalStateException），业务结论不变
+12:04:00.190 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=4 落账失败（类型=IllegalStateException），业务结论不变
+12:04:00.190 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=5 落账失败（类型=IllegalStateException），业务结论不变
+12:04:00.190 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.190 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=6 落账失败（类型=IllegalStateException），业务结论不变
+12:04:00.193 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_LEDGER_BEST_EFFORT: run=WFS-e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 seq=7 落账失败（类型=IllegalStateException），业务结论不变
+12:04:00.203 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.261 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.274 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.290 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.305 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.308 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=AUTHZ CAS 判负（D65 DEC-06 不重试口径）
+12:04:00.308 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=CLASSIFY CAS 判负（D65 DEC-06 不重试口径）
+12:04:00.308 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=CONTEXT_LOAD CAS 判负（D65 DEC-06 不重试口径）
+12:04:00.308 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=RETRIEVE CAS 判负（D65 DEC-06 不重试口径）
+12:04:00.309 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=RISK_GATE CAS 判负（D65 DEC-06 不重试口径）
+12:04:00.309 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.309 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_CAS_LOST: run=WFS-29292929292929292929292929292929 node=EMIT CAS 判负（D65 DEC-06 不重试口径）
+12:04:00.311 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- ML_STATE_AXIS_BEST_EFFORT: run=WFS-29292929292929292929292929292929 node=AUDIT 联动失败（类型=IllegalArgumentException），业务结论不变
+12:04:00.325 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.355 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=15，引用编号=[S1]，拦截未知编号=0
+12:04:00.364 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=15，引用编号=[S1]，拦截未知编号=0
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.246 s -- in ML-D 确定性 ＋ ML-S 敏感面
+[INFO] Running ML-10 生产入口改接保真
+12:04:00.392 [main] INFO com.zl.d67.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-2e864deb831e450db3262c1a15b6b296，sessionId=two-fixture-session，scene=equipment_customer_service，链长=5，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=CLARIFICATION_REQUIRED，mode=rules，mocked=true，候选状态=NEEDS_CLARIFICATION，模型调用=0，检索调用=0
+12:04:00.417 [main] INFO com.zl.d67.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-7ed38db869c34f6fbe640c5dc0be0441，sessionId=two-fixture-session，scene=equipment_customer_service，链长=6，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=ANSWERED，mode=mock，mocked=true，候选状态=CANDIDATE，模型调用=1，检索调用=0
+12:04:00.427 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.430 [main] INFO com.zl.d67.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-1b64f3b5c6b547ac931af850c7de8213，sessionId=two-fixture-session，scene=equipment_customer_service，链长=7，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=ANSWERED，mode=rag，mocked=false，候选状态=CANDIDATE，模型调用=1，检索调用=1
+12:04:00.449 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.452 [main] INFO com.zl.d67.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-48f9b3a6857e42d4ad2f2793427ce8e0，sessionId=two-fixture-session，scene=equipment_customer_service，链长=7，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=ANSWERED，mode=rag，mocked=false，候选状态=CANDIDATE，模型调用=1，检索调用=1
+12:04:00.461 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.485 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.487 [main] INFO com.zl.d67.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-bb960932ed784d12920d420b8bdf7d88，sessionId=two-fixture-session，scene=equipment_customer_service，链长=7，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=ANSWERED，mode=rag，mocked=false，候选状态=CANDIDATE，模型调用=1，检索调用=1
+12:04:00.488 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.490 [main] INFO com.zl.d67.equipment.EquipmentChatService -- 设备对话完成，runId=WFS-4cd05a9812a848278a904b1dd7bff2d5，sessionId=two-fixture-session，scene=equipment_customer_service，链长=7，轨道=[INPUT_VALIDATE, INTENT_CLASSIFY, EVIDENCE_RETRIEVAL, ANSWER_GENERATION, GOVERNANCE]，outcome=ANSWERED，mode=rag，mocked=false，候选状态=CANDIDATE，模型调用=1，检索调用=1
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.123 s -- in ML-10 生产入口改接保真
+[INFO] Running ML-7 族｜零第二套拓扑、零反向耦合、码名封闭、形制与敏感面
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.119 s -- in ML-7 族｜零第二套拓扑、零反向耦合、码名封闭、形制与敏感面
+[INFO] Running ML-9 两面账形状与写入闸门
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in ML-9 两面账形状与写入闸门
+[INFO] Running ML-12 族｜工具域缺席时的降级形制：可装配、不谎记、账不丢
+12:04:00.666 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- N5 风险档核验不适用：工具域未启用（app.tool.enabled=false），本次链路不含工具调用
+12:04:00.666 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.667 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- N8 文件台账未装配（app.tool.enabled=false），本轮仅行侧账与状态轴留痕：run=WFS-a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1
+12:04:00.675 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.679 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- N5 风险档核验不适用：工具域未启用（app.tool.enabled=false），本次链路不含工具调用
+12:04:00.679 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.680 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- N8 文件台账未装配（app.tool.enabled=false），本轮仅行侧账与状态轴留痕：run=WFS-c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3
+12:04:00.697 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- N5 风险档核验不适用：工具域未启用（app.tool.enabled=false），本次链路不含工具调用
+12:04:00.697 [main] INFO com.zl.d67.rag.service.GenerationService -- RAG 生成完成，model=qwen-plus，answerChars=29，引用编号=[S1]，拦截未知编号=0
+12:04:00.697 [main] WARN com.zl.d67.workflow.mainline.WorkflowMainline -- N8 文件台账未装配（app.tool.enabled=false），本轮仅行侧账与状态轴留痕：run=WFS-d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in ML-12 族｜工具域缺席时的降级形制：可装配、不谎记、账不丢
+[INFO] Running ML-8 族｜结果轴 9 值可达性、裁决优先律、码集互斥与表外必抛
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in ML-8 族｜结果轴 9 值可达性、裁决优先律、码集互斥与表外必抛
+[INFO] Running ML-1 四轴与装配结构
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in ML-1 四轴与装配结构
+[INFO] Running ML-11 族｜第 9 枚只读工具的五面对账与端口语义
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in ML-11 族｜第 9 枚只读工具的五面对账与端口语义
+[INFO] Running WF-3b｜三枚状态枚举的封闭映射与权威同源（S102–S104，3 例）
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in WF-3b｜三枚状态枚举的封闭映射与权威同源（S102–S104，3 例）
+[INFO] Running WF-B 族｜two_workflow_run 真库：装配、写入、业务轴回读、唯一键与清理归零
+[WARNING] Tests run: 5, Failures: 0, Errors: 0, Skipped: 5, Time elapsed: 0 s -- in WF-B 族｜two_workflow_run 真库：装配、写入、业务轴回读、唯一键与清理归零
+[INFO] Running WF-4｜轨迹映射件、只追加纪律与本代件编码自检（S105–S110，6 例）
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in WF-4｜轨迹映射件、只追加纪律与本代件编码自检（S105–S110，6 例）
+[INFO] Running SM-B 族｜two_workflow_state 真库：装配、CAS 真并发、重复事件、列宽与清理归零
+[WARNING] Tests run: 8, Failures: 0, Errors: 0, Skipped: 8, Time elapsed: 0 s -- in SM-B 族｜two_workflow_state 真库：装配、CAS 真并发、重复事件、列宽与清理归零
+[INFO] Running SM-4 族｜WS- 事件键形态、轴校验与内存版重复事件语义
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in SM-4 族｜WS- 事件键形态、轴校验与内存版重复事件语义
+[INFO] Running SM-6 族｜列名白名单、摘要敏感闸与本代件形制
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in SM-6 族｜列名白名单、摘要敏感闸与本代件形制
+[INFO] Running SM-5 族｜同版本竞争、判负不变、重读重试与无丢失更新
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in SM-5 族｜同版本竞争、判负不变、重读重试与无丢失更新
+[INFO] Running SM-3 族｜非法迁移、终态再推进、步序回退与节点非相邻的拒绝语义
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in SM-3 族｜非法迁移、终态再推进、步序回退与节点非相邻的拒绝语义
+[INFO] Running SM-2 族｜20 条合法边的正向推进与双列互检
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in SM-2 族｜20 条合法边的正向推进与双列互检
+[INFO] Running SM-7 族｜WorkflowStatePO 16 字段 ↔ two_workflow_state 16 列逐列对账
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in SM-7 族｜WorkflowStatePO 16 字段 ↔ two_workflow_state 16 列逐列对账
+[INFO] Running SM-1 族｜8×8 迁移矩阵、20 条合法边与图↔表双轨互检
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in SM-1 族｜8×8 迁移矩阵、20 条合法边与图↔表双轨互检
+[INFO] Running WF-1｜工作流拓扑闭合与图↔转移表双轨（S60–S83，24 例）
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in WF-1｜工作流拓扑闭合与图↔转移表双轨（S60–S83，24 例）
+[INFO] Running WF-3a｜引擎链路不变量 I1–I4（S93–S101，9 例）
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in WF-3a｜引擎链路不变量 I1–I4（S93–S101，9 例）
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   McpGenerationHygieneTest.currentRepoCarriesNoPreviousGenerationCopies:300 本仓在册代际目录应恰为 [D64, D65, D67]（D64／D65＝已 commit 的前代，D67＝本代；D60~D63 属跨仓迁移来源，按设计不得出现在 M6-Java-ds 内），实=[D64, D65, D66, D67] ==> expected: <[D64, D65, D67]> but was: <[D64, D65, D66, D67]>
+[ERROR]   McpV5FreezeGuardTest.manifestMatchesSources:73 指纹清单件必须存在（无清单即无冻结基线），查找路径=E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D67\D67_AW_RABB\.\..\..\docs\evidence\D67\freeze\freeze-manifest.json ==> expected: <true> but was: <false>
+[ERROR] Errors: 
+[ERROR]   McpV5FreezeGuardTest.exposedToolNamesAreSingleSourced:147 » NoSuchFile .\..\..\docs\evidence\D67\freeze\freeze-manifest.json
+[INFO] 
+[ERROR] Tests run: 427, Failures: 2, Errors: 1, Skipped: 56
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  50.947 s
+[INFO] Finished at: 2026-12-20T12:04:01+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project D67_AW_RABB: There are test failures.
+[ERROR] 
+[ERROR] See E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D67\D67_AW_RABB\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

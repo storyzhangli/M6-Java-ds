@@ -43,7 +43,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * ① 容器真的把 {@code MainlineStepMapper} 装配成 bean（本仓零 {@code @MapperScan}，
  * 靠 {@code @Mapper} 自动扫描——这条链断了业务侧就是 500）；
  * ② {@code uk_two_mainline_step_run_seq} 在真库上真的拦重复；
- * ③ {@code failure_code varchar(48)} 真的容得下  扩枚后的最长码（B2 的"扩枚零 DDL"结论
+ * ③ {@code failure_code varchar(48)} 真的容得下 D66 扩枚后的最长码（B2 的"扩枚零 DDL"结论
  * 只有在这里才是实测而非推断）；
  * ④ 主链跑完，真表里真的按 {@code step_seq} 1..N 躺着 7 行，且与内存链、状态行、文件台账
  * 四轨同轴（项目规范 §4.4：涉及 Bean 装配／序列化／数据库时不得只靠单元测试）。</p>
@@ -314,7 +314,7 @@ class WorkflowMainlineBootTest {
             }
         }
         assertTrue(longest.length() <= 48, "在册最长失败码必须落在 varchar(48) 内，实=" + longest);
-        // B2 的"扩枚零 DDL"结论在这里从推断变实测：18 值全列的码宽与两枚  新增码逐枚落库。
+        // B2 的"扩枚零 DDL"结论在这里从推断变实测：18 值全列的码宽与两枚 D66 新增码逐枚落库。
         assertTrue(List.of("INTENT_CLASSIFY_FAILED", "MODEL_TIMEOUT").containsAll(
                 List.of("MODEL_TIMEOUT", "INTENT_CLASSIFY_FAILED")), " 扩枚的两枚码必须在册");
 

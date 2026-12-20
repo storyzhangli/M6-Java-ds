@@ -1,0 +1,1 @@
+{"recordName":"35b-initialize-passthrough","raw":"status=200 body={\"jsonrpc\":\"2.0\",\"id\":\"s35b\",\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"logging\":{},\"tools\":{\"listChanged\":true}},\"serverInfo\":{\"name\":\"d67-equipment-status-server\",\"version\":\"1.0.0\"}}}","dataPayload":null}

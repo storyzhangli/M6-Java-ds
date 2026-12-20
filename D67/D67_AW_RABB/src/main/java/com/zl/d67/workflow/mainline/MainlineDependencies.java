@@ -65,7 +65,7 @@ import java.util.Objects;
  * {@code AccessGuard} 由 {@code AccessConfiguration} 的
  * {@code @ConditionalOnProperty(app.access.enabled)} 控制，主配置默认 {@code false}
  * （实测 {@code application.yml:419}），因此<b>强制非空会让整条主链在默认配置下无法装配</b>——
- * 那等于把  的交付绑死在一个开关上。缺席时 N1 走"开发态身份视图"（见
+ * 那等于把 D66 的交付绑死在一个开关上。缺席时 N1 走"开发态身份视图"（见
  * {@code WorkflowMainline#authorize} 的注释），且该事实以 {@code devIdentity} 标志外显，
  * 不伪装成已鉴权。其余 16 位缺失一律构造期即抛，不留到第一次 run 才炸
  * （fail-fast 在装配期，而不是在业务路径上）。</p>

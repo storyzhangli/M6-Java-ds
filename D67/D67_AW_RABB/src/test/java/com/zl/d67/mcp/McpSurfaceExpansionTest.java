@@ -54,10 +54,10 @@ class McpSurfaceExpansionTest {
     // ==== R1-a：暴露集恰好为在册只读八枚（DEC-09 乙 第 7 枚＋DEC-13 乙 第 8 枚） ====
 
     @Test
-    @DisplayName("S04-a 规格集尺寸＝8（扩面前为 1，见 McpServerTransportConfiguration run8 注释）")
+    @DisplayName("S04-a 规格集尺寸＝9（扩面前为 1，见 McpServerTransportConfiguration run8 注释）")
     void sizeIsSix() {
-        assertEquals(8, specs.size(), "MCP server 面枚数必须恰等在册判定集（D-01 乙 六枚 + DEC-09 乙 第七枚"
-                + " + DEC-13 乙 第八枚）");
+        assertEquals(9, specs.size(), "MCP server 面枚数必须恰等在册判定集（D-01 乙 六枚 + DEC-09 乙 第七枚"
+                + " + DEC-13 乙 第八枚 + 本代 DEC-10 乙 第九枚）");
     }
 
     @Test
@@ -290,6 +290,6 @@ class McpSurfaceExpansionTest {
         List<String> first = specs.stream().map(s -> s.tool().name()).toList();
         List<String> second = factory().create().stream().map(s -> s.tool().name()).toList();
         assertEquals(first, second, "两次装配的注册序必须逐位相同");
-        assertEquals(8, second.size(), "两次装配枚数必须同为在册暴露集（DEC-09 乙＋DEC-13 乙 后＝8）");
+        assertEquals(9, second.size(), "两次装配枚数必须同为在册暴露集（DEC-13 乙 后＝8，本代 DEC-10 乙 连带＝9）");
     }
 }

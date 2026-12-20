@@ -22,9 +22,9 @@ import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * 设备客服/技术工程师入口（ 起：只负责入口约束与响应组装，链路推进交主链）。
+ * 设备客服/技术工程师入口（D66 起：只负责入口约束与响应组装，链路推进交主链）。
  *
- * <p><b>本类在  之前的形状</b>（{@code chatLocked:87-129} 实测）：它自己按
+ * <p><b>本类在 D66 之前的形状</b>（{@code chatLocked:87-129} 实测）：它自己按
  * 历史读取 → 事实抽取 → 澄清判定 → 候选生成 → 模板解析 → {@code prepare} →
  * 澄清/编排分流 → 落轮 的顺序手写了一条固定链。那条链的<b>顺序与分岔没有任何守卫</b>：
  * 少调一次 {@code assess}、把 {@code completeTurn} 挪到 {@code prepare} 之前、
@@ -48,7 +48,9 @@ import java.util.concurrent.locks.ReentrantLock;
  *       本类不再自行决定任何一轴取值——这正是"零第二套产出路径"的可核对形态。</li>
  * </ol>
  *
- * <p><b>行为差异（对外可见，已在 §16 与 {@code D67-技术文档} 的行为对照表登记）</b>：
+ * <p><b>行为差异（对外可见，已在 D66 任务书 §16 与
+ * {@code D66-迭代全量-确定性主流程实现} 的行为对照表登记；本代迁移把该代次 token
+ * 一并替换成了 D67，属错误指代，D67 迭代已回改——本类行为自 D66 起未再变化）</b>：
  * ① 场景越白名单仍然抛 {@link IllegalArgumentException}（由本类前置，与主链 N1 同源集合）；
  * ② 新增：开启权限体系（{@code app.access.enabled=true}）但请求无可信身份时，
  * 主链 N1 fail-closed，本类把它转成 {@link RetrievalException} 走既有 4001 通道——

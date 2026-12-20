@@ -252,7 +252,7 @@ public final class WorkflowMainline {
      * （{@code userId=owner}、{@code tenantId=owner}、{@code role=USER}、无设备范围），
      * 并把 {@code devIdentity} 标志置真：台账与状态行的身份位仍有值可核对，
      * 但这条链<b>不声称做过权限判定</b>（既不会因此放行越权设备范围，也不产生 ADMIN 身份）。
-     * 之所以不选"缺席即拒"：那会让  交付在默认配置下整条主链不可跑，
+     * 之所以不选"缺席即拒"：那会让 D66 交付在默认配置下整条主链不可跑，
      * 而"默认配置可跑"是本仓 boot 证据链的前提（{@code application-tool.yml} 才置 true）。</p>
      */
     private Decision authorize(MainlineRequest request, MainlineState state) {

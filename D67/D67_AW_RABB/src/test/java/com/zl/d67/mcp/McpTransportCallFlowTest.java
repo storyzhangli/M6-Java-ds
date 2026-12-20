@@ -192,9 +192,10 @@ class McpTransportCallFlowTest {
         tools.forEach(t -> names.add(t.get("name").asText()));
         java.util.Collections.sort(names);
         assertEquals(List.of("assess_request_risk", "get_device_status", "get_spare_part_stock",
-                "get_ticket_detail", "query_spare_part", "query_ticket", "query_workflow_mainline",
+                "get_ticket_detail", "query_route_decision", "query_spare_part", "query_ticket",
+                "query_workflow_mainline",
                 "search_fault_manual"), names,
-                "运行期 tools/list 名集必须等于工厂暴露集（DEC-13 乙 第 8 枚在册后＝8）");
+                "运行期 tools/list 名集必须等于工厂暴露集（DEC-10 乙 第 10 枚在册后＝9）");
         // 升枚说明：本臂是名集等值（不是"包含即绿"），漏加会当场红，多加也会红。
         assertFalse(names.contains("create_ticket_draft"), "写面绝不可出现在 MCP 面");
         for (JsonNode t : tools) {
@@ -670,7 +671,7 @@ class McpTransportCallFlowTest {
     // ==== V5-C 族｜在册只读工具的真传输正向调用（S42；第 9 枚在册后本臂 7 枚） ====
 
     @Test
-    @DisplayName("S42 只读工具真传输正向调用（七枚）：帧键集恒六、structuredContent/meta 恒空")
+    @DisplayName("S42 只读工具真传输正向调用（八枚）：帧键集恒六、structuredContent/meta 恒空")
     void sixReadToolsPositiveOverRealTransport() throws Exception {
         // 口径修正（mvn-17 boot FAIL）：get_ticket_detail 不在此列——它的入参 ticketRef 携带
         // **归属轴**（ownerTag＝actorUserId 的 sha256 前 4 位，见
@@ -684,7 +685,12 @@ class McpTransportCallFlowTest {
                 // two_mainline_step 已建表（证据 docs/evidence/D67/db/ddl-mainline-step.md），
                 // 未登记 run 落 stepCount=0 的单枚空视图＝TOOL_OK，因此它是"MCP 面能读到本代台账结构"
                 // 的最短证据链（表缺席环境会落 TOOL_DATA_UNAVAILABLE，本臂会当场红而非静默）。
-                "query_workflow_mainline");
+                "query_workflow_mainline",
+                // D67 DEC-10 乙：第 10 枚在册工具（路由判定台账只读面）同步进入正向臂。
+                // two_route_decision 已建表（证据 docs/evidence/D67/db/ddl-route-decision.md），
+                // 未登记 trace 落 found=false 的单枚空视图＝TOOL_OK——本枚同时补上第 9 枚的账面盲区：
+                // 澄清轨与拒绝轨不产生 run，按 runId 查不到，只有本枚能读到它们。
+                "query_route_decision");
         for (int i = 0; i < six.size(); i++) {
             String name = six.get(i);
             JsonNode result = rpcOk("tools/call", Map.of(
@@ -807,8 +813,8 @@ class McpTransportCallFlowTest {
             assertEquals("d67-equipment-status-server", initResult.serverInfo().name());
             assertTrue(c.isInitialized(), "握手后本地位必须为已初始化");
             var listed = c.listTools();
-            assertEquals(8, listed.tools().size(),
-                    "SDK typed 出口发现枚数必须＝在册暴露集 8（DEC-13 乙 后），实="
+            assertEquals(9, listed.tools().size(),
+                    "SDK typed 出口发现枚数必须＝在册暴露集 9（DEC-13 乙 后 8＋本代 DEC-10 乙 连带 9），实="
                             + listed.tools().stream()
                             .map(io.modelcontextprotocol.spec.McpSchema.Tool::name).toList());
             record("44-sdk-list", listed.tools().stream()
@@ -854,7 +860,7 @@ class McpTransportCallFlowTest {
         try {
             var r = second.initialize();
             assertNotNull(r.serverInfo(), "重连后必须再次拿到 serverInfo");
-            assertEquals(8, second.listTools().tools().size(), "重连后发现集必须不变（在册 8 枚）");
+            assertEquals(9, second.listTools().tools().size(), "重连后发现集必须不变（在册 9 枚）");
             record("46-reconnect", "protocolVersion=" + r.protocolVersion()
                     + " tools=" + second.listTools().tools().size());
         } finally {

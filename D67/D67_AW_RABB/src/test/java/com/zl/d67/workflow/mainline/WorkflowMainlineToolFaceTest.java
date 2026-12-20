@@ -51,10 +51,10 @@ class WorkflowMainlineToolFaceTest {
     // ==== 契约面 ====
 
     @Test
-    @DisplayName("ML-11-1 catalog 装载现读＝9 枚且本枚在册，档位与副作用为只读零副作用")
+    @DisplayName("ML-11-1 catalog 装载现读＝10 枚且本枚在册，档位与副作用为只读零副作用")
     void toolIsRegisteredInLoadedCatalog() {
-        assertEquals(9, CATALOG.names().size(),
-                "统计口径：catalog.names() 现扫枚数（DEC-13 乙 后在册 9），实=" + CATALOG.names());
+        assertEquals(10, CATALOG.names().size(),
+                "统计口径：catalog.names() 现扫枚数（DEC-13 乙 后 9，本代 DEC-10 乙 连带 10），实=" + CATALOG.names());
         ToolDefinitionSpec spec = CATALOG.get(TOOL);
         assertNotNull(spec, "本枚必须真被装载（只加 JSON 不改装配会在启动期炸，这里先静态钉）");
         assertEquals("MainlineQueryPort", spec.backingPort(), "端口名与适配器实现接口必须逐字一致");
@@ -192,20 +192,21 @@ class WorkflowMainlineToolFaceTest {
     // ==== MCP 暴露面 ====
 
     @Test
-    @DisplayName("ML-11-6 MCP 暴露集封闭：8 枚含本枚、零写面、且每枚都在 catalog 在册")
+    @DisplayName("ML-11-6 MCP 暴露集封闭：9 枚含本枚、零写面、且每枚都在 catalog 在册")
     void mcpExposureSurfaceIsClosed() {
         Set<String> exposed = CatalogMcpToolSpecFactory.EXPOSED_TOOLS;
-        assertEquals(8, exposed.size(),
-                "统计口径：EXPOSED_TOOLS 现读枚数（DEC-09 乙 第 7 枚＋DEC-13 乙 第 8 枚），实=" + exposed);
+        assertEquals(9, exposed.size(),
+                "统计口径：EXPOSED_TOOLS 现读枚数（DEC-13 乙 第 8 枚＋本代 DEC-10 乙 第 9 枚），实=" + exposed);
         assertTrue(exposed.contains(TOOL), "本枚必须进 MCP 面，否则 DEC-13 乙 落空");
         assertFalse(exposed.contains("create_ticket_draft"), "写面绝不可出现在 MCP 面");
         for (String name : exposed) {
             assertNotNull(CATALOG.get(name), "MCP 暴露了 catalog 里没有的名字：" + name);
         }
         assertEquals(new TreeSet<>(List.of("assess_request_risk", "get_device_status",
-                        "get_spare_part_stock", "get_ticket_detail", "query_spare_part",
-                        "query_ticket", "query_workflow_mainline", "search_fault_manual")),
-                new TreeSet<>(exposed), "MCP 暴露名集与在册判定集不符");
+                        "get_spare_part_stock", "get_ticket_detail", "query_route_decision",
+                        "query_spare_part", "query_ticket", "query_workflow_mainline",
+                        "search_fault_manual")),
+                new TreeSet<>(exposed), "MCP 暴露名集与在册判定集不符（本代 DEC-10 乙 追加第 9 枚）");
     }
 
     // ==== 端口行为面（内存桩仓储）====
