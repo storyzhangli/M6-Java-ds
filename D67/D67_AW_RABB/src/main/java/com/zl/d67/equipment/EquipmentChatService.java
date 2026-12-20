@@ -14,7 +14,11 @@ import com.zl.d67.workflow.mainline.MainlineResult;
 import com.zl.d67.workflow.mainline.MainlineState;
 import com.zl.d67.workflow.mainline.WorkflowClarificationText;
 import com.zl.d67.workflow.mainline.WorkflowMainline;
+import com.zl.d67.workflow.route.RouteBranch;
+import com.zl.d67.workflow.route.entry.RouteEntryDispatcher;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -76,9 +80,37 @@ public class EquipmentChatService {
 
     private final ChatHistoryService historyService;
 
+    /**
+     * 入口派发器（D67-R2 接管位）。可为 {@code null}＝装配形态里没有入口派发件
+     * （前代两参构造与无 R2 装配的本地形态），此时本轮行为与 D67-R1 逐字一致。
+     */
+    private final RouteEntryDispatcher routeEntryDispatcher;
+
+    /** 跨分支派发后响应的 {@code mode} 轴取值（与主链的 {@code rag}/{@code rules} 并列可辨）。 */
+    private static final String MODE_ROUTED = "routed";
+
     public EquipmentChatService(WorkflowMainline mainline, ChatHistoryService historyService) {
+        this(mainline, historyService, (RouteEntryDispatcher) null);
+    }
+
+    /**
+     * 生产装配形制：入口派发器经 {@link ObjectProvider} 取（缺件即回落前代行为，不炸容器）。
+     *
+     * <p>身份轴不在本类参数里：派发器自行从服务端上下文投影（见
+     * {@code RouteEntryDispatcher#trustedPrincipal()}），本类因此也无法把调用方自报的身份传给路由。</p>
+     */
+    @Autowired
+    public EquipmentChatService(WorkflowMainline mainline, ChatHistoryService historyService,
+                               ObjectProvider<RouteEntryDispatcher> dispatcherProvider) {
+        this(mainline, historyService, dispatcherProvider.getIfAvailable());
+    }
+
+    /** 显式装配形制（测试与手工组装用）。 */
+    public EquipmentChatService(WorkflowMainline mainline, ChatHistoryService historyService,
+                               RouteEntryDispatcher routeEntryDispatcher) {
         this.mainline = mainline;
         this.historyService = historyService;
+        this.routeEntryDispatcher = routeEntryDispatcher;
     }
 
     /**
@@ -102,6 +134,17 @@ public class EquipmentChatService {
     private EquipmentChatResponse chatLocked(ChatRequest request, String owner) {
         List<String> previous = loadPreviousUserMessages(request, owner);
         String runId = MainlineRequest.newRunId();
+
+        /* D67-R2（DEC-02 甲 的接管位在本代实施）：先路由，再决定本轮由谁执行。
+           返回 null＝仍走既有主链（派发到本入口自身分支，或在册面内低置信交既有澄清轨）；
+           非 null＝结论已是受控出口（跨分支派发成功，或拒绝／不支持／执行体异常）。
+           traceId 直接复用 runId：路由台账与主链步序因此同轴可对账
+           （query_route_decision 按 trace_id 读、query_workflow_mainline 按 run_id 读）。 */
+        EquipmentChatResponse dispatched = routeAtEntry(request, previous, runId);
+        if (dispatched != null) {
+            return dispatched;
+        }
+
         MainlineRequest mainlineRequest = new MainlineRequest(runId, "", "",
                 owner == null ? "" : owner,
                 request.getSessionId() == null ? MainlineRequest.NO_SESSION : request.getSessionId(),
@@ -124,6 +167,70 @@ public class EquipmentChatService {
                 result.phases(), result.outcome(), state.mode(), state.mocked(),
                 candidateOf(state).candidateStatus(), state.modelCalls(), state.retrievalCalls());
         return response(request, state);
+    }
+
+    /**
+     * 入口先路由（D67-R2 P0-1／P0-2／P0-3／P0-4 的落点）。
+     *
+     * <p><b>四条出口的处置</b>：</p>
+     * <ol>
+     *   <li>{@code DENIED}／{@code UNSUPPORTED}／{@code EXECUTOR_FAILED}＝受控出口，
+     *       一律走既有 4001 通道（{@link RetrievalException}），
+     *       <b>{@code mainline.run} 一行都不执行</b>——这是"路由预判拒绝时执行体调用次数为 0"
+     *       在入口侧的落地形态，与工具层原有权限闸互不替代（双闸模型不变）；</li>
+     *   <li>{@code DISPATCHED}＝判定跨到了别的在册分支，执行体已由派发器调用一次，
+     *       本轮以受控投影成响应；</li>
+     *   <li>{@code OWN_BRANCH}＝判定落在本入口自身分支（设备状态），主链仍是终判者；</li>
+     *   <li>{@code CLARIFY}／{@code EXECUTOR_ABSENT}＝交回既有主链，行为与 D67-R1 逐字一致。</li>
+     * </ol>
+     *
+     * <p>本方法不判场景、不判身份、不拼工具入参——判据全部在册件里，
+     * 入口若再判一次就是第二套逻辑（{@code WorkflowMainlineEntryTest} ML-10-09 同源纪律）。</p>
+     *
+     * @return {@code null}＝本轮仍由既有主链推进
+     */
+    private EquipmentChatResponse routeAtEntry(ChatRequest request, List<String> previous, String runId) {
+        if (routeEntryDispatcher == null) {
+            return null;
+        }
+        RouteEntryDispatcher.EntryResult entry = routeEntryDispatcher.routeAtEntry(
+                request.getMessage(), previous, false, null,
+                RouteBranch.DEVICE_STATUS, true, runId, request.getSessionId());
+        switch (entry.outcome()) {
+            case DENIED -> throw new RetrievalException(ResultCode.PARAM_INVALID,
+                    "本轮请求未获放行（路由预判闸拒绝），请确认登录身份与授权范围后重试",
+                    entry.reasonCode());
+            case UNSUPPORTED -> throw new RetrievalException(ResultCode.PARAM_INVALID,
+                    entry.payload(), entry.reasonCode());
+            case EXECUTOR_FAILED -> throw new RetrievalException(ResultCode.PARAM_INVALID,
+                    "本轮请求的分支执行入口未能完成，已按受控出口收口", entry.reasonCode());
+            case DISPATCHED -> {
+                log.info("设备入口按路由结论派发，traceId={}，sessionId={}，branch={}，confidence={}，"
+                                + "执行体调用次数={}，投影字符数={}",
+                        entry.traceId(), request.getSessionId(), entry.decision().branch().name(),
+                        entry.decision().confidence().name(), entry.executorCalls(),
+                        entry.payload() == null ? 0 : entry.payload().length());
+                return routedResponse(request, entry);
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+
+    /**
+     * 跨分支派发的响应组装（16 参对外契约逐字不变，只换 {@code mode}/{@code answer} 两轴来源）。
+     *
+     * <p>{@code mode=routed} 是给排障留的辨位轴：它既非主链的 {@code rag} 也非 {@code rules}，
+     * 看到该值即可确定本轮答案由在册工具执行入口的投影给出、未经主链八节点。
+     * 澄清轴、引用轴、候选轴一律留空表——派发路径上没有这些结论，
+     * 禁为了"看起来完整"而伪造（与 {@code chatLocked} 里"未放行不得伪造空答案"同一纪律）。</p>
+     */
+    private EquipmentChatResponse routedResponse(ChatRequest request, RouteEntryDispatcher.EntryResult entry) {
+        String sessionId = request.getSessionId() == null ? "" : request.getSessionId();
+        return new EquipmentChatResponse(sessionId, request.getScene(), null, null, null,
+                MODE_ROUTED, "", Boolean.FALSE, entry.payload(), false,
+                List.of(), List.of(), List.of(), "", null, List.of());
     }
 
     /** 会话主键投影（N3 未执行时退回入参位，仅为日志可读，不进响应体）。 */
