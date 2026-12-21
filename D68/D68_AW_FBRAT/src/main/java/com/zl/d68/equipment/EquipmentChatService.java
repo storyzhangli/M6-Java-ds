@@ -9,6 +9,8 @@ import com.zl.d68.history.model.ChatSession;
 import com.zl.d68.history.model.HistoryMessage;
 import com.zl.d68.knowledge.retrieval.RetrievalException;
 import com.zl.d68.prompt.model.PromptTemplateEntity;
+import com.zl.d68.workflow.failure.LoopGuard;
+import com.zl.d68.workflow.failure.WorkflowRecoveryController;
 import com.zl.d68.workflow.mainline.MainlineRequest;
 import com.zl.d68.workflow.mainline.MainlineResult;
 import com.zl.d68.workflow.mainline.MainlineState;
@@ -83,31 +85,49 @@ public class EquipmentChatService {
      */
     private final RouteEntryDispatcher routeEntryDispatcher;
 
+    /**
+     * 恢复控制器（D68 灰度位）。可为 {@code null}＝装配形态里没有恢复件
+     * （{@code app.workflow.recovery.enabled=false}，或前代构造），
+     * 此时本轮行为与 D67R2 <b>逐字一致</b>：一次请求恰好一次 run。
+     */
+    private final WorkflowRecoveryController recoveryController;
+
     /** 跨分支派发后响应的 {@code mode} 轴取值（与主链的 {@code rag}/{@code rules} 并列可辨）。 */
     private static final String MODE_ROUTED = "routed";
 
     public EquipmentChatService(WorkflowMainline mainline, ChatHistoryService historyService) {
-        this(mainline, historyService, (RouteEntryDispatcher) null);
+        this(mainline, historyService, (RouteEntryDispatcher) null, (WorkflowRecoveryController) null);
     }
 
     /**
-     * 生产装配形制：入口派发器经 {@link ObjectProvider} 取（缺件即回落前代行为，不炸容器）。
+     * 生产装配形制：入口派发器与恢复控制器均经 {@link ObjectProvider} 取
+     * （缺件即回落前代行为，不炸容器）。
      *
      * <p>身份轴不在本类参数里：派发器自行从服务端上下文投影（见
      * {@code RouteEntryDispatcher#trustedPrincipal()}），本类因此也无法把调用方自报的身份传给路由。</p>
      */
     @Autowired
     public EquipmentChatService(WorkflowMainline mainline, ChatHistoryService historyService,
-                               ObjectProvider<RouteEntryDispatcher> dispatcherProvider) {
-        this(mainline, historyService, dispatcherProvider.getIfAvailable());
+                               ObjectProvider<RouteEntryDispatcher> dispatcherProvider,
+                               ObjectProvider<WorkflowRecoveryController> recoveryProvider) {
+        this(mainline, historyService, dispatcherProvider.getIfAvailable(),
+                recoveryProvider.getIfAvailable());
     }
 
-    /** 显式装配形制（测试与手工组装用）。 */
+    /** 显式装配形制（测试与手工组装用；R2 三参形制保留，恢复位缺省为关）。 */
     public EquipmentChatService(WorkflowMainline mainline, ChatHistoryService historyService,
                                RouteEntryDispatcher routeEntryDispatcher) {
+        this(mainline, historyService, routeEntryDispatcher, (WorkflowRecoveryController) null);
+    }
+
+    /** 显式装配形制（含恢复位；传 {@code null}＝关闭重驱，与不装配等价）。 */
+    public EquipmentChatService(WorkflowMainline mainline, ChatHistoryService historyService,
+                               RouteEntryDispatcher routeEntryDispatcher,
+                               WorkflowRecoveryController recoveryController) {
         this.mainline = mainline;
         this.historyService = historyService;
         this.routeEntryDispatcher = routeEntryDispatcher;
+        this.recoveryController = recoveryController;
     }
 
     /**
@@ -148,7 +168,14 @@ public class EquipmentChatService {
                 runId, request.getScene(), request.getMessage(), previous,
                 Boolean.TRUE.equals(request.getRetrieveEnabled()), false);
 
-        MainlineResult result = mainline.run(mainlineRequest);
+        /* D68（DEC-09 甲）：恢复件在位时以「链」的语义执行，缺席时逐字回落 D67R2 行为。
+           重驱只发生在<b>链级</b>——每次重驱是一个新 runId、同 traceId 的新 run，
+           单 run 内部仍由引擎 I1（禁节点重入）与 I3（步上限）保证无环，
+           因此「重试」不会把一次 run 变成环（任务书 §4 F8 的接线边界）。
+           业务结果恒取<b>最后一次</b> run 的投影：取首跑会造成「账上两次、响应一次」的错位。 */
+        MainlineResult result = recoveryController == null
+                ? mainline.run(mainlineRequest)
+                : recoveryController.execute(LoopGuard.newChainId(), mainlineRequest).result();
         MainlineState state = result.state();
         if (state.answer() == null) {
             /* 链路在产出答案之前收口（N1 拒绝或 N2 判不可分类）：转既有 4001 通道，
@@ -158,10 +185,10 @@ public class EquipmentChatService {
                     result.finalFailureCode() == null ? "ML_ENTRY_REFUSED"
                             : result.finalFailureCode().code());
         }
-        log.info("设备对话完成，runId={}，sessionId={}，scene={}，链长={}，轨道={}，"
+        log.info("设备对话完成，runId={}，traceRunId={}，sessionId={}，scene={}，链长={}，轨道={}，"
                         + "outcome={}，mode={}，mocked={}，候选状态={}，模型调用={}，检索调用={}",
-                runId, preparedSessionId(request, state), request.getScene(), result.chainLength(),
-                result.phases(), result.outcome(), state.mode(), state.mocked(),
+                result.runId(), runId, preparedSessionId(request, state), request.getScene(),
+                result.chainLength(), result.phases(), result.outcome(), state.mode(), state.mocked(),
                 candidateOf(state).candidateStatus(), state.modelCalls(), state.retrievalCalls());
         return response(request, state);
     }

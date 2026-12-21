@@ -157,7 +157,11 @@ class RouteEntryStructureTest {
 
         assertTrue(types.contains("WorkflowMainline"), "主链位必须仍在：" + types);
         assertTrue(types.contains("RouteEntryDispatcher"), "R2 接管位必须已装配：" + types);
-        assertEquals(4, types.size(), "统计口径：入口实例字段枚数（ML-10-01 上限 4 枚，实=" + types + "）");
+        // 4→5（D68 F8／DEC-09 甲）：新增的第五枚必须是恢复控制器本身，不接受别的类型——
+        // 放宽上限而不钉住新增位的身份，等于把闸拆掉。
+        assertTrue(types.contains("WorkflowRecoveryController"),
+                "D68 恢复位必须已装配（灰度键控制是否生效，字段本身在位）：" + types);
+        assertEquals(5, types.size(), "统计口径：入口实例字段枚数（ML-10-01 上限 5 枚，实=" + types + "）");
     }
 
     @Test

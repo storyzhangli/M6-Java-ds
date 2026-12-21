@@ -77,8 +77,10 @@ class WorkflowMainlineEntryTest {
                 "ToolCallLedger", "WorkflowStateRepository")) {
             assertFalse(types.contains(banned), "入口不得再直接持有 " + banned + "（实=" + types + "）");
         }
-        assertTrue(types.size() <= 4,
-                "入口实例字段应收敛在 4 枚以内（主链＋历史＋会话锁表），实=" + types);
+        // 上限 4→5（D68 F8／DEC-09 甲）：恢复控制器是第五枚协作者，且它是主链的<b>前置装饰</b>而非新业务依赖，
+        // 本闸要挡的仍是「入口重新直连业务服务」——被禁清单未变，只是收敛线随授权接线移动一格。
+        assertTrue(types.size() <= 5,
+                "入口实例字段应收敛在 5 枚以内（主链＋历史＋会话锁表＋派发＋恢复），实=" + types);
     }
 
     @Test

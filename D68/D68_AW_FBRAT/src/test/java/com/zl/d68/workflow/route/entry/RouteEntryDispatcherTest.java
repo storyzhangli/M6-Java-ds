@@ -10,6 +10,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -443,6 +444,63 @@ class RouteEntryDispatcherTest {
         assertNotNull(row.getDecidedAt(), "行时间取注入时钟，禁组件内自取墙钟");
     }
 
+    /**
+     * RE-5-04（D68 DEC-16 乙 补 L2）｜派发投影行<b>零原文</b>的正向断言。
+     *
+     * <p>R2 只断了「轴值取自服务端」，没有断「文本没进来」。这两件事不等价：
+     * 只要有任何一列能装下请求原文，脱敏就退化成「暂时没写」而不是「写不进去」。
+     * 本例把在册 14 列逐列过一遍原文子串，并钉住文本长度是以
+     * {@code inputChars} 整数承载（长度而非内容）。</p>
+     */
+    @Test
+    @DisplayName("RE-5-04 派发投影行零原文：14 列逐列不含请求文本，长度以整数列承载")
+    void re5_04_projected_row_carries_no_request_text() {
+        RouteEntrySupport.RecordingRepository repository = RouteEntrySupport.RecordingRepository.capturing();
+        RouteEntryDispatcher dispatcher = RouteEntrySupport.dispatcher(true, true,
+                RouteEntrySupport.emptyFactsProbe(), RouteEntrySupport.fourExecutors(), repository);
+        AuthContextHolder.restore(RouteEntrySupport.adminContext());
+        String question = RouteEntrySupport.textOf(RouteEntrySupport.KNOWLEDGE_SAMPLE);
+        assertTrue(question.length() > 6, "样例文本过短则子串断言无意义，实长=" + question.length());
+
+        dispatcher.routeAtEntry(question, List.of(), false, null,
+                RouteBranch.DEVICE_STATUS, true, RouteEntrySupport.TRACE_PREFIX + "no-text",
+                "two-fixture-session");
+        RouteDecisionPO row = repository.rows.get(0);
+
+        List<String> hits = new ArrayList<>();
+        for (java.lang.reflect.Field field : RouteDecisionPO.class.getDeclaredFields()) {
+            if (field.isSynthetic() || java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                continue;
+            }
+            field.setAccessible(true);
+            Object value;
+            try {
+                value = field.get(row);
+            } catch (IllegalAccessException ex) {
+                throw new IllegalStateException("列不可读：" + field.getName(), ex);
+            }
+            if (value == null) {
+                continue;
+            }
+            String text = String.valueOf(value);
+            // 原文任取三段（头／中／尾各 6 字符）做子串探测：列宽不足以容纳整句，但足以容纳片段
+            for (String probe : List.of(question.substring(0, 6),
+                    question.substring(question.length() / 2, question.length() / 2 + 6),
+                    question.substring(question.length() - 6))) {
+                if (text.contains(probe)) {
+                    hits.add(field.getName() + " 含原文片段「" + probe + "」");
+                }
+            }
+        }
+        assertEquals(List.of(), hits, "统计口径：投影 14 列内原文片段命中数（必须 0）");
+        assertTrue(row.getInputChars() != null && row.getInputChars() == question.length(),
+                "文本只得以长度整数入列，实=" + row.getInputChars() + "／期望=" + question.length());
+        assertEquals(14, java.util.Arrays.stream(RouteDecisionPO.class.getDeclaredFields())
+                        .filter(f -> !f.isSynthetic() && !java.lang.reflect.Modifier.isStatic(f.getModifiers()))
+                        .count(),
+                "统计口径：投影列枚数（现算，与「逐列已扫」的口径同源）");
+    }
+
     // ==== RE-6 形制闸 ====
 
     @Test
@@ -523,5 +581,44 @@ class RouteEntryDispatcherTest {
         List<String> refusing = java.util.Arrays.stream(values)
                 .filter(RouteEntryDispatcher.Outcome::mustRefuse).map(Enum::name).sorted().toList();
         assertEquals(List.of("DENIED", "EXECUTOR_FAILED", "UNSUPPORTED"), refusing);
+    }
+
+    /**
+     * RE-6-07（D68 DEC-16 乙 补 L3）｜{@code EntryResult} 构造期闸的<b>负向</b>用例。
+     *
+     * <p>R2 只在正向路径上验过「decision 非空」（判定必然产出结论），
+     * 于是 {@code Objects.requireNonNull(decision)} 与调用数算术闸从未被打过——
+     * 没有负向用例的非空声明，等于一条未被证伪的假设：一旦哪天有人把闸删掉，
+     * 全套测试照样绿。</p>
+     */
+    @Test
+    @DisplayName("RE-6-07 出口形制构造闸：结论位与出口位缺失必拒，调用数只允许 0／1")
+    void re6_07_entry_result_guards_are_negative_tested() {
+        RouteEntryDispatcher dispatcher = strict(RouteEntrySupport.fourExecutors());
+        AuthContextHolder.restore(RouteEntrySupport.adminContext());
+        RouteEntryDispatcher.EntryResult ok =
+                route(dispatcher, RouteEntrySupport.KNOWLEDGE_SAMPLE);
+        RouteDecision decision = ok.decision();
+        assertNotNull(decision, "正向路径必须先拿到真结论，否则下面的负向无对照");
+
+        NullPointerException noDecision = assertThrows(NullPointerException.class,
+                () -> new RouteEntryDispatcher.EntryResult(ok.outcome(), null, ok.payload(),
+                        ok.reasonCode(), ok.executorCalls(), ok.traceId()));
+        assertEquals("decision", noDecision.getMessage(),
+                "空值位必须可机读定位（禁裸 requireNonNull）");
+        NullPointerException noOutcome = assertThrows(NullPointerException.class,
+                () -> new RouteEntryDispatcher.EntryResult(null, decision, ok.payload(),
+                        ok.reasonCode(), ok.executorCalls(), ok.traceId()));
+        assertEquals("outcome", noOutcome.getMessage());
+        IllegalStateException calls2 = assertThrows(IllegalStateException.class,
+                () -> new RouteEntryDispatcher.EntryResult(ok.outcome(), decision, ok.payload(),
+                        ok.reasonCode(), 2, ok.traceId()));
+        assertTrue(calls2.getMessage().startsWith("RT_ENTRY_CALLS_ARITHMETIC"),
+                "实=" + calls2.getMessage());
+        assertThrows(IllegalStateException.class,
+                () -> new RouteEntryDispatcher.EntryResult(ok.outcome(), decision, ok.payload(),
+                        ok.reasonCode(), -1, ok.traceId()));
+        assertEquals(1, ok.executorCalls(),
+                "统计口径：正向一次判定的执行体调用数（在册知识问答分支应为 1）");
     }
 }

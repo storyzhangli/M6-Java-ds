@@ -1,0 +1,1 @@
+{"content":[{"type":"text","text":"{\"toolName\":\"query_workflow_mainline\",\"status\":\"OK\",\"reasonCode\":\"TOOL_OK\",\"message\":\"ok\",\"items\":[{\"runId\":\"WFS-d68fixture00000000000000000000ff\",\"stepCount\":0,\"returnedCount\":0,\"truncated\":false,\"steps\":[],\"sessionMatched\":null}],\"totalCount\":1}"}],"isError":false}
