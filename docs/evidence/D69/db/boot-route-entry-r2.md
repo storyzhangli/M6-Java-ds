@@ -1,6 +1,6 @@
 # RE-B 容器与真库臂证据（R2 入口接管）
 
-生成时刻=2026-12-22 16:04:43　门控=`D69_BOOT_RUN=true`　测试类=`RouteEntryBootTest`
+生成时刻=2026-12-22 20:17:00　门控=`D69_BOOT_RUN=true`　测试类=`RouteEntryBootTest`
 
 统计口径：本族合成判定行按 `trace_id LIKE 'two-fixture-d69r2b-%'` 区分；容器形状 `profile=tool / app.tool.enabled=true / app.access.enabled=false / app.ai.mode=mock / MCP 端点关闭`；执行体调用次数取派发器自记总账（{@code executorInvocationTotals}）。
 
@@ -9,22 +9,22 @@
 ## 逐帧
 
 ```
-2026-12-22 16:04:43  容器已启动（profile=tool、app.tool.enabled=true、spring.ai.mcp.server.enabled=false、app.ai.mode=mock、app.access.enabled=false）
-2026-12-22 16:04:43  派发器实现类 = com.zl.d69.workflow.route.entry.RouteEntryDispatcher
-2026-12-22 16:04:43  判定台账实现类 = com.zl.d69.workflow.route.RouteDecisionJournal
-2026-12-22 16:04:43  前态既有表行数基线 = {two_mainline_step=0, two_workflow_state=0, two_ticket_draft=0, two_auth_principal=0}
-2026-12-22 16:04:43  RE-B-2 入口字段 routeEntryDispatcher 与容器 bean 同实例=true
-2026-12-22 16:04:43  RE-B-3 AccessGuard bean=0 枚，trustedPrincipal.present=false
-2026-12-22 16:04:43  RE-B-6 真表行：branch=CLARIFY failure=
-2026-12-22 16:04:43  RE-B-7 派发行 failure_code 空串同值，decided_at=2026-12-22 16:04:43.476382，投影行=route-dispatch tool=search_fault_manual status=DENIED reason=TOOL_DENIED_CONTEXT items=0
-2026-12-22 16:04:43  RE-B-4 真表行：decision_id=RTD-a7d19c4198fc434f8038cefa49acd1f9 branch=TICKET_QUERY failure=TOOL_DENIED_ROLE tenant=two-fixture-d69r2 verdict=DENIED
-2026-12-22 16:04:43  RE-B-1 登记分支=[KNOWLEDGE_QA, DEVICE_STATUS, TICKET_QUERY, TICKET_DRAFT]，事实投影位=true
-2026-12-22 16:04:43  RE-B-5 派发投影行 = route-dispatch tool=search_fault_manual status=DENIED reason=TOOL_DENIED_CONTEXT items=0
-2026-12-22 16:04:43  清理：two_route_decision 按 trace_id LIKE 'two-fixture-d69r2b-%' 删 4 行 → 残留 0
-2026-12-22 16:04:43  既有表零改动核对：two_mainline_step 前=0 后=0 一致
-2026-12-22 16:04:43  既有表零改动核对：two_workflow_state 前=0 后=0 一致
-2026-12-22 16:04:43  既有表零改动核对：two_ticket_draft 前=0 后=0 一致
-2026-12-22 16:04:43  既有表零改动核对：two_auth_principal 前=0 后=0 一致
+2026-12-22 20:17:00  容器已启动（profile=tool、app.tool.enabled=true、spring.ai.mcp.server.enabled=false、app.ai.mode=mock、app.access.enabled=false）
+2026-12-22 20:17:00  派发器实现类 = com.zl.d69.workflow.route.entry.RouteEntryDispatcher
+2026-12-22 20:17:00  判定台账实现类 = com.zl.d69.workflow.route.RouteDecisionJournal
+2026-12-22 20:17:00  前态既有表行数基线 = {two_mainline_step=0, two_workflow_state=0, two_ticket_draft=0, two_auth_principal=0}
+2026-12-22 20:17:00  RE-B-2 入口字段 routeEntryDispatcher 与容器 bean 同实例=true
+2026-12-22 20:17:00  RE-B-3 AccessGuard bean=0 枚，trustedPrincipal.present=false
+2026-12-22 20:17:00  RE-B-6 真表行：branch=CLARIFY failure=
+2026-12-22 20:17:00  RE-B-7 派发行 failure_code 空串同值，decided_at=2026-12-22 20:17:00.283414，投影行=route-dispatch tool=search_fault_manual status=DENIED reason=TOOL_DENIED_CONTEXT items=0
+2026-12-22 20:17:00  RE-B-4 真表行：decision_id=RTD-aaca2c7bd63d4d219746f18fcae450a3 branch=TICKET_QUERY failure=TOOL_DENIED_ROLE tenant=two-fixture-d69r2 verdict=DENIED
+2026-12-22 20:17:00  RE-B-1 登记分支=[KNOWLEDGE_QA, DEVICE_STATUS, TICKET_QUERY, TICKET_DRAFT]，事实投影位=true
+2026-12-22 20:17:00  RE-B-5 派发投影行 = route-dispatch tool=search_fault_manual status=DENIED reason=TOOL_DENIED_CONTEXT items=0
+2026-12-22 20:17:00  清理：two_route_decision 按 trace_id LIKE 'two-fixture-d69r2b-%' 删 4 行 → 残留 0
+2026-12-22 20:17:00  既有表零改动核对：two_mainline_step 前=0 后=0 一致
+2026-12-22 20:17:00  既有表零改动核对：two_workflow_state 前=0 后=0 一致
+2026-12-22 20:17:00  既有表零改动核对：two_ticket_draft 前=0 后=0 一致
+2026-12-22 20:17:00  既有表零改动核对：two_auth_principal 前=0 后=0 一致
 ```
 
 ## 边界声明

@@ -6,7 +6,7 @@
 ## 过程留痕
 
 - DDL 已执行两次（幂等自证）：two_workflow_recovery
-- 前态全部 two_ 表行数基线 = {two_auth_principal=0, two_mainline_step=0, two_route_decision=0, two_spare_part_stock=0, two_ticket_approval=0, two_ticket_draft=0, two_vector_chunk_index=8, two_vector_index_task=3, two_workflow_recovery=0, two_workflow_run=0, two_workflow_state=0}
+- 前态全部 two_ 表行数基线 = {two_approval_resume_task=0, two_auth_principal=0, two_mainline_step=0, two_route_decision=0, two_spare_part_stock=0, two_ticket_approval=0, two_ticket_draft=0, two_vector_chunk_index=8, two_vector_index_task=3, two_workflow_recovery=0, two_workflow_run=0, two_workflow_state=0}
 - 本表前态全表行数 = 0（含其它 boot 用例经入口落的真实行）
 - 台账实现类 = com.zl.d69.workflow.failure.MybatisChainAttemptLedger
 - 控制器 = MybatisChainAttemptLedger，重驱上限=1，最坏链步数=16，链预算=16000ms
@@ -20,4 +20,4 @@
 - 夹具清理 DELETE 影响行数 = 4（口径：tenant_id LIKE 'two-fixture-%'）
 - 清理后本表行数 = 0
 - 其余 two_ 表行数漂移集 = []（必须空集）
-- 本族写入过的链 = [WFC-abb143f5d74649399e7095be0a1e37c2, WFC-6448149a1aa8464fae669eb65bf58f3c, WFC-c961a2b7065342f19bf99fcb575356b5]
+- 本族写入过的链 = [WFC-35b45ba8fa47418faaa768f70cff1e8d, WFC-8bec4fb1de5b4c2aaf425306032aed7d, WFC-b4887826564d430686b9ffff47b737c9]

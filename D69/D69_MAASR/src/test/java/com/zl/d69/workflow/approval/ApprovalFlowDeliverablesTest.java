@@ -92,6 +92,7 @@ class ApprovalFlowDeliverablesTest {
         StringBuilder md = new StringBuilder();
         md.append("# D69 交付物｜审批与暂停恢复状态流图（现算）\n\n");
         md.append("- 生成器：`ApprovalFlowDeliverablesTest#DL-01`；数据源：`WorkflowStateTransitions.assertLegal` 逐对试探\n");
+        md.append("- 批次 ID：`" ).append(batchTag()).append("`（P2-01 第 4 条；未注入即 UNKNOWN）\n");
         md.append("- 统计口径：节点 ").append(WorkflowRunState.values().length)
                 .append(" 枚（在册执行态全枚）／试探 ").append(64)
                 .append(" 对／合法有向边 ").append(edges.size()).append(" 条\n");
@@ -226,6 +227,7 @@ class ApprovalFlowDeliverablesTest {
         md.append("# D69 交付物｜人工审批操作审计矩阵（现算）\n\n");
         md.append("- 生成器：`ApprovalFlowDeliverablesTest#DL-02`；单元臂替身＝`ApprovalFlowFixtures`"
                 + "（只替库访问，判定全经在册闸）\n");
+        md.append("- 批次 ID：`").append(batchTag()).append("`（P2-01 第 4 条；未注入即 UNKNOWN）\n");
         md.append("- 三载体：`two_ticket_approval`（18 列，审批权威）／`approval-ledger.jsonl`"
                 + "（16 字段，追加审计）／`two_workflow_state` 关联行（16 列，恢复动作留痕）\n");
         md.append("- 依据分列：状态轴列＝本族<b>实测</b>；库表与台账列＝在册 `TicketApprovalWriter`"
@@ -290,6 +292,10 @@ class ApprovalFlowDeliverablesTest {
         boolean evidenceExists = Files.exists(BOOT_EVIDENCE);
         List<String> drift = new ArrayList<>();
         List<String> frames = new ArrayList<>();
+        // R2 门控形制修正（R1 缺陷：证据文件存在即判 PASS，即使本轮门是 null）：
+        // 证据件的批次 ID 必须与本轮批次一致，否则本轮结论只能是 NOT RUN，不得借用历史件的绿灯。
+        String runBatch = System.getenv("D69_BATCH_ID");
+        String evBatch = "";
         if (evidenceExists) {
             String ev = Files.readString(BOOT_EVIDENCE, StandardCharsets.UTF_8);
             for (String line : ev.split("\n")) {
@@ -299,20 +305,38 @@ class ApprovalFlowDeliverablesTest {
                 if (line.contains("漂移集 = ") && !line.contains("漂移集 = []")) {
                     drift.add(line.substring(2));
                 }
+                if (line.contains("批次 ID")) {
+                    int tick = line.indexOf('`');
+                    int end = tick < 0 ? -1 : line.indexOf('`', tick + 1);
+                    evBatch = end < 0 ? "UNKNOWN" : line.substring(tick + 1, end);
+                }
             }
         }
+        boolean batchAttributed = runBatch != null && !runBatch.isBlank()
+                && runBatch.equals(evBatch);
         String verdict;
-        if (evidenceExists && drift.isEmpty() && frames.size() == 6) {
+        if (!gated) {
+            verdict = "NOT RUN（本轮门 `D69_BOOT_RUN` 未开，boot 族未执行；证据件"
+                    + (evidenceExists ? "存在但批次归属 " + (evBatch.isEmpty() ? "UNKNOWN" : evBatch) : "缺失")
+                    + "，不得作为本轮通过依据）";
+        } else if (!evidenceExists) {
+            verdict = "FAIL（门已开但 boot 证据件缺失）";
+        } else if (!batchAttributed) {
+            verdict = "NOT RUN（门已开，但证据件批次 "
+                    + (evBatch.isEmpty() ? "无标识→UNKNOWN" : evBatch)
+                    + " ≠ 本轮批次 " + runBatch + "，禁把历史件当本轮通过）";
+        } else if (drift.isEmpty() && frames.size() == 6) {
             verdict = "PASS";
-        } else if (evidenceExists) {
-            verdict = "FAIL";
         } else {
-            verdict = gated ? "FAIL（门已开但证据件缺失）" : "NOT RUN（门 D69_BOOT_RUN 未开）";
+            verdict = "FAIL（留痕 " + frames.size() + "/6，漂移集 " + drift + "）";
         }
+        assertFalse(verdict.startsWith("FAIL"), "统计口径：DL-03 本轮判定（门已开时 boot 证据必须齐备）："
+                + verdict);
 
         StringBuilder md = new StringBuilder();
         md.append("# D69 交付物｜人工审批端到端判据件（现算）\n\n");
         md.append("- 生成器：`ApprovalFlowDeliverablesTest#DL-03`\n");
+        md.append("- 批次 ID：`" ).append(batchTag()).append("`（P2-01 第 4 条；未注入即 UNKNOWN）\n");
         md.append("- 判据来源：`ApprovalFlowBootTest` 源码扫描（@Test 枚数与 E2E 编号为在册事实，非手写）\n");
         md.append("- 门控变量：`D69_BOOT_RUN=true`；夹具租户：`").append(ApprovalFlowFixtures.TENANT)
                 .append("` 的 e2e 变体 `two-fixture-d69-e2e`\n");
@@ -331,15 +355,22 @@ class ApprovalFlowDeliverablesTest {
                 .append(frames.stream().anyMatch(s -> s.startsWith("E2E-04")) ? "已留痕" : "待跑").append(" |\n");
         md.append("| E2E-05 | 审批过期：WINDOW_LAPSED ＋ 库内仍 PENDING_APPROVAL ＋ 无关联行 | AB-05/AP-09 | ")
                 .append(frames.stream().anyMatch(s -> s.startsWith("E2E-05")) ? "已留痕" : "待跑").append(" |\n");
-        md.append("| E2E-06 | 恢复失败：RESUME_FAILED ＋ 批准本身仍成立（审批行 1）＋ 终态行未被改写 | AB-06/FS-05 | ")
+        md.append("| E2E-06 | 挂起行已终态：RESUME_FAILED＋STATE_NOT_PAUSED＋审批行 0＋草稿态不动＋终态行未改写（R2 收紧，R1 期望审批行 1） | AB-06/FS-05 | ")
                 .append(frames.stream().anyMatch(s -> s.startsWith("E2E-06")) ? "已留痕" : "待跑").append(" |\n");
         md.append("\n## 二、本次运行判定\n\n");
         md.append("- 状态：<b>").append(verdict).append("</b>\n");
         md.append("- 门控 `D69_BOOT_RUN` 当前值 = ").append(System.getenv("D69_BOOT_RUN")).append("\n");
+        md.append("- 本轮批次 `D69_BATCH_ID` = ").append(runBatch == null || runBatch.isBlank()
+                ? "null（未注入 → 不可归属）" : runBatch).append("\n");
+        md.append("- 证据件内批次 ID = ").append(evBatch.isEmpty()
+                ? "无标识 → UNKNOWN（R1 遗留件形制，不回填历史件冒充本轮）" : evBatch).append("\n");
+        md.append("- 批次可归属（本轮批次 == 证据件批次） = ").append(batchAttributed).append("\n");
         md.append("- boot 证据件存在 = ").append(evidenceExists)
                 .append("（路径 `docs/evidence/D69/db/boot-approval-flow.md`）\n");
         md.append("- 证据件 E2E 留痕条数 = ").append(frames.size()).append("/6\n");
         md.append("- 其余 two_ 表行数漂移集 = ").append(drift).append("（非空即 FAIL）\n");
+        md.append("- 判据口径（R2 修正）：门未开 ⇒ 一律 NOT RUN；门已开但批次不可归属 ⇒ 仍 NOT RUN；"
+                + "<b>不存在「证据文件在＝通过」的路径</b>（R1 形制缺陷，本件已封）。\n");
         md.append("- 复现命令（PowerShell）：\n\n");
         md.append("```powershell\n$env:D69_BOOT_RUN='true'\n");
         md.append("Set-Location -LiteralPath 'E:\\AI\\project\\AI-Learning-two-lp\\M6-Java-ds\\D69\\D69_MAASR'\n");
@@ -347,8 +378,9 @@ class ApprovalFlowDeliverablesTest {
         md.append("```\n\n");
         md.append("## 三、覆盖边界（防误读）\n\n");
         md.append("- 已验：草稿建键→挂起→人工裁决→关联行恢复／收口→三载体对账的完整真库链路。\n");
-        md.append("- 刻意未验：批准后主链真跑（boot 臂续链口为计数桩，真主链由 D66 boot 臂在册覆盖）；"
-                + "本代只证「批准臂恰好调用一次，其余臂 0 次」。\n");
+        md.append("- 刻意未验（本件口径内）：批准后<b>真主链</b>——R1 六臂的续链口是计数桩，只证"
+                + "「批准臂恰好调用一次，其余臂 0 次」；真跑 D66 主链的证据在 R2 臂 E2E-12，"
+                + "见 `docs/evidence/D69/db/boot-resume-reliability.md`（与本件同一批次时方可交叉引用）。\n");
         md.append("- 环境未验：本机无 PostgreSQL 相关分支，本族全部走 MySQL 9.7.0 在册实例。\n");
         writeAndVerify(VERIFY, md.toString(), testCount, ids.size());
     }
@@ -489,6 +521,12 @@ class ApprovalFlowDeliverablesTest {
             i += token.length();
         }
         return n;
+    }
+
+    /** 批次标识（P2-01）：未注入 D69_BATCH_ID 即如实写 UNKNOWN，禁回填为 true。 */
+    private static String batchTag() {
+        String b = System.getenv("D69_BATCH_ID");
+        return b == null || b.isBlank() ? "UNKNOWN（未注入 D69_BATCH_ID）" : b;
     }
 
     /** 落盘后回读核验：字节数、CR 归零、BOM 缺席、关键计数与正文一致。 */

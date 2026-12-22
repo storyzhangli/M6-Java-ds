@@ -1,6 +1,7 @@
 # D69 交付物｜人工审批端到端判据件（现算）
 
 - 生成器：`ApprovalFlowDeliverablesTest#DL-03`
+- 批次 ID：`D69-R2-F4`（P2-01 第 4 条；未注入即 UNKNOWN）
 - 判据来源：`ApprovalFlowBootTest` 源码扫描（@Test 枚数与 E2E 编号为在册事实，非手写）
 - 门控变量：`D69_BOOT_RUN=true`；夹具租户：`two-fixture-d69-approval` 的 e2e 变体 `two-fixture-d69-e2e`
 - 统计口径：@Test 枚数 = 6（只数独占一行的裸 `@Test`，排除 `@TestInstance`／`@TestPropertySource`）；E2E 编号枚数 = 6（现算自源码，非手写）
@@ -14,15 +15,19 @@
 | E2E-03 | 重复批准：201 回显 ＋ 审批行数仍 1 ＋ 关联行版本不涨 ＋ effective 行仍 1 | AS-05/AB-04 | 已留痕 |
 | E2E-04 | 无权限：在册 AccessGuard 先拒 ＋ 三表零行增 ＋ 挂起行不动 | AB-03 | 已留痕 |
 | E2E-05 | 审批过期：WINDOW_LAPSED ＋ 库内仍 PENDING_APPROVAL ＋ 无关联行 | AB-05/AP-09 | 已留痕 |
-| E2E-06 | 恢复失败：RESUME_FAILED ＋ 批准本身仍成立（审批行 1）＋ 终态行未被改写 | AB-06/FS-05 | 已留痕 |
+| E2E-06 | 挂起行已终态：RESUME_FAILED＋STATE_NOT_PAUSED＋审批行 0＋草稿态不动＋终态行未改写（R2 收紧，R1 期望审批行 1） | AB-06/FS-05 | 已留痕 |
 
 ## 二、本次运行判定
 
 - 状态：<b>PASS</b>
-- 门控 `D69_BOOT_RUN` 当前值 = null
+- 门控 `D69_BOOT_RUN` 当前值 = true
+- 本轮批次 `D69_BATCH_ID` = D69-R2-F4
+- 证据件内批次 ID = D69-R2-F4
+- 批次可归属（本轮批次 == 证据件批次） = true
 - boot 证据件存在 = true（路径 `docs/evidence/D69/db/boot-approval-flow.md`）
 - 证据件 E2E 留痕条数 = 6/6
 - 其余 two_ 表行数漂移集 = []（非空即 FAIL）
+- 判据口径（R2 修正）：门未开 ⇒ 一律 NOT RUN；门已开但批次不可归属 ⇒ 仍 NOT RUN；<b>不存在「证据文件在＝通过」的路径</b>（R1 形制缺陷，本件已封）。
 - 复现命令（PowerShell）：
 
 ```powershell
@@ -34,5 +39,5 @@ Set-Location -LiteralPath 'E:\AI\project\AI-Learning-two-lp\M6-Java-ds\D69\D69_M
 ## 三、覆盖边界（防误读）
 
 - 已验：草稿建键→挂起→人工裁决→关联行恢复／收口→三载体对账的完整真库链路。
-- 刻意未验：批准后主链真跑（boot 臂续链口为计数桩，真主链由 D66 boot 臂在册覆盖）；本代只证「批准臂恰好调用一次，其余臂 0 次」。
+- 刻意未验（本件口径内）：批准后<b>真主链</b>——R1 六臂的续链口是计数桩，只证「批准臂恰好调用一次，其余臂 0 次」；真跑 D66 主链的证据在 R2 臂 E2E-12，见 `docs/evidence/D69/db/boot-resume-reliability.md`（与本件同一批次时方可交叉引用）。
 - 环境未验：本机无 PostgreSQL 相关分支，本族全部走 MySQL 9.7.0 在册实例。

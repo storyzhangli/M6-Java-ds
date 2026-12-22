@@ -1,1 +1,1 @@
-{"recordName":"11-undeclared-prompts_list","raw":"method=prompts/list elapsedMillis=7 status=200 body={\"jsonrpc\":\"2.0\",\"id\":\"31\",\"error\":{\"code\":-32601,\"message\":\"method not found: capability not declared\"}}","dataPayload":null}
+{"recordName":"11-undeclared-prompts_list","raw":"method=prompts/list elapsedMillis=6 status=200 body={\"jsonrpc\":\"2.0\",\"id\":\"31\",\"error\":{\"code\":-32601,\"message\":\"method not found: capability not declared\"}}","dataPayload":null}

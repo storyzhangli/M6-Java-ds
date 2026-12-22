@@ -1,14 +1,14 @@
-# D69 RT-B 族 boot 证据（DEC-08 乙 ＋ DEC-10 乙 ＋ DEC-12 甲 只读臂）　生成时刻=2026-12-22 16:04:47
+# D69 RT-B 族 boot 证据（DEC-08 乙 ＋ DEC-10 乙 ＋ DEC-12 甲 只读臂）　生成时刻=2026-12-22 20:17:04
 # 门控：D69_BOOT_RUN=true；本族零库面写入（DEC-12 甲），只读臂取证件
 
 容器已启动（profile=tool、app.tool.enabled=true、mcp.server.enabled=false、app.ai.mode=mock、app.access.enabled=false、台账文件面重定向至 boot 子目录）
 台账实现类 = com.zl.d69.workflow.route.MybatisRouteDecisionRepository$$SpringCGLIB$$0
 工具门面实现类 = com.zl.d69.tool.ToolInvokeService
-前态全部 two_ 表行数基线 = {two_auth_principal=0, two_mainline_step=0, two_route_decision=0, two_spare_part_stock=0, two_ticket_approval=0, two_ticket_draft=0, two_vector_chunk_index=8, two_vector_index_task=3, two_workflow_recovery=0, two_workflow_run=0, two_workflow_state=0}
+前态全部 two_ 表行数基线 = {two_approval_resume_task=0, two_auth_principal=0, two_mainline_step=0, two_route_decision=0, two_spare_part_stock=0, two_ticket_approval=0, two_ticket_draft=0, two_vector_chunk_index=8, two_vector_index_task=3, two_workflow_recovery=0, two_workflow_run=0, two_workflow_state=0}
 列宽实测 = {branch_code=32, confidence_code=16, decision_id=64, failure_code=48, session_id=64, tenant_id=64, trace_id=64, verdict_code=32}
 在册最长串：分支 13／档位 6／裁决 14／失败码 29（18 值枚名最长者）／行标识 36
 口径声明：本臂是<b>列宽对账</b>（information_schema ＋ Java 现算枚名长度），非写入行为验证——DEC-12 甲 禁本族写库，写入面由 RT-4-10 的替身取证
-后态全部 two_ 表行数 = {two_auth_principal=0, two_mainline_step=0, two_route_decision=0, two_spare_part_stock=0, two_ticket_approval=0, two_ticket_draft=0, two_vector_chunk_index=8, two_vector_index_task=3, two_workflow_recovery=0, two_workflow_run=0, two_workflow_state=0}
+后态全部 two_ 表行数 = {two_approval_resume_task=0, two_auth_principal=0, two_mainline_step=0, two_route_decision=0, two_spare_part_stock=0, two_ticket_approval=0, two_ticket_draft=0, two_vector_chunk_index=8, two_vector_index_task=3, two_workflow_recovery=0, two_workflow_run=0, two_workflow_state=0}
 只读追踪轴名册（无一行入库）= []
 RouteDecisionMapper bean 名册 = [routeDecisionMapper]
 MainlineClock 同型 bean 名册 = [mainlineClock]

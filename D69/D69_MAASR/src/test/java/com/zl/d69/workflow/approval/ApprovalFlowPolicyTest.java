@@ -9,11 +9,14 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -288,8 +291,14 @@ class ApprovalFlowPolicyTest {
             assertTrue(c.matches("^[A-Z][A-Z0-9_]{2,63}$"), "形态非法=" + c);
         }
         assertEquals(List.of(), dup, "统计口径：reasonCodes() 重复枚（应为空）");
-        assertEquals(13, codes.length, "统计口径：判定码枚数（现算，与判定分支同批维护）");
+        // R1＝13 枚（四闸判定）；R2 新增 3 枚写前码（TENANT_MISMATCH／DRAFT_MISMATCH／PREFLIGHT_ARGS）。
+        assertEquals(16, codes.length, "统计口径：判定码枚数（现算，与判定分支同批维护）");
         assertEquals(4, ApprovalFlowPolicy.JUDGE_STAGES, "判定闸数＝权限／幂等／时效／迁移");
+        assertEquals(8, ApprovalFlowPolicy.PREFLIGHT_STAGES,
+                "统计口径：写前闸数（入参／存在／租户／状态／草稿／权限／可见性／历史裁决）；"
+                        + "时效刻意留在写后判定（在册 D-03 要落 effective=0 留痕行）");
+        assertEquals(12, ApprovalFlowPolicy.Preflight.AXIS_WIDTH,
+                "统计口径：前置校验上下文记录分量数");
     }
 
     /** 上下文轴位数对账（并入 AP-13 口径链，单独成例便于报告分行）。 */
@@ -345,5 +354,158 @@ class ApprovalFlowPolicyTest {
                 null, ResultCode.SUCCESS, true, TicketDraftStatus.APPROVED,
                 TicketDraftStatus.APPROVED, WorkflowRunState.WAITING_APPROVAL, WorkflowNode.EMIT);
         assertEquals("", normalized.sessionId(), "统计口径：null 会话归一后的取值");
+    }
+
+    // ==================== R2：写前置校验八闸（P1-01） ====================
+
+    /** 标准前置上下文（缺行时以 CREATED 占位，与 R1 的 RowAxis.missing 同形制）。 */
+    private static ApprovalFlowPolicy.Preflight pre(boolean rowPresent, WorkflowRunState state,
+                                                    String pausedTenant, String pausedDraft,
+                                                    boolean admin, ResultCode viewCode,
+                                                    TicketDraftStatus viewStatus, boolean prior,
+                                                    boolean argsValid) {
+        return new ApprovalFlowPolicy.Preflight(TENANT, DRAFT, rowPresent,
+                rowPresent ? pausedTenant : "", rowPresent ? state : WorkflowRunState.CREATED,
+                rowPresent ? pausedDraft : "", admin, viewCode, viewStatus, true, prior, argsValid);
+    }
+
+    private static ApprovalFlowPolicy.Preflight passable() {
+        return pre(true, WorkflowRunState.WAITING_APPROVAL, TENANT, "", true, ResultCode.SUCCESS,
+                TicketDraftStatus.PENDING_APPROVAL, false, true);
+    }
+
+    /** AP-16 全闸通过：判定为 {@code null}（＝可以往下写），且 {@code preflightPassed} 同值。 */
+    @Test
+    @DisplayName("AP-16 前置八闸全通过返回 null（放行去写），preflightPassed 与之一致")
+    void preflightPassesOnlyWhenEveryGateHolds() {
+        assertNull(ApprovalFlowPolicy.decidePreflight(passable()));
+        assertTrue(ApprovalFlowPolicy.preflightPassed(passable()));
+        ApprovalFlowPolicy.Preflight boundSame = pre(true, WorkflowRunState.WAITING_APPROVAL, TENANT,
+                DRAFT, true, ResultCode.SUCCESS, TicketDraftStatus.PENDING_APPROVAL, false, true);
+        assertTrue(boundSame.draftAxiallyBound());
+        assertNull(ApprovalFlowPolicy.decidePreflight(boundSame),
+                "挂起行带同值 draft_id 时必须放行（不能因「已绑定草稿」反而被拒）");
+    }
+
+    /** AP-17 逐闸可达性（任务书 T01～T05／T15 的纯函数面）。 */
+    @Test
+    @DisplayName("AP-17 写前各拒绝闸均可达且码值可对账（缺行／他租户／终态两形／草稿不符／越权／不可见／重复），过期不在写前拒绝集")
+    void everyPreflightGateIsReachableWithOwnReason() {
+        Map<String, ApprovalFlowPolicy.Preflight> arms = new LinkedHashMap<>();
+        arms.put("args", pre(true, WorkflowRunState.WAITING_APPROVAL, TENANT, "", true,
+                ResultCode.SUCCESS, TicketDraftStatus.PENDING_APPROVAL, false, false));
+        arms.put("missingRow", pre(false, WorkflowRunState.CREATED, "", "", true, ResultCode.SUCCESS,
+                TicketDraftStatus.PENDING_APPROVAL, false, true));
+        arms.put("foreignTenant", pre(true, WorkflowRunState.WAITING_APPROVAL, "two-fixture-other",
+                "", true, ResultCode.SUCCESS, TicketDraftStatus.PENDING_APPROVAL, false, true));
+        arms.put("succeeded", pre(true, WorkflowRunState.SUCCEEDED, TENANT, "", true,
+                ResultCode.SUCCESS, TicketDraftStatus.APPROVED, false, true));
+        arms.put("cancelled", pre(true, WorkflowRunState.CANCELLED, TENANT, "", true,
+                ResultCode.SUCCESS, TicketDraftStatus.REJECTED, false, true));
+        arms.put("draftMismatch", pre(true, WorkflowRunState.WAITING_APPROVAL, TENANT,
+                "DR-" + "fe".repeat(16), true, ResultCode.SUCCESS,
+                TicketDraftStatus.PENDING_APPROVAL, false, true));
+        arms.put("notAdmin", pre(true, WorkflowRunState.WAITING_APPROVAL, TENANT, "", false,
+                ResultCode.APPROVAL_FORBIDDEN, TicketDraftStatus.PENDING_APPROVAL, false, true));
+        arms.put("invisible", pre(true, WorkflowRunState.WAITING_APPROVAL, TENANT, "", true,
+                ResultCode.APPROVAL_DRAFT_NOT_FOUND, null, false, true));
+        arms.put("priorDecided", pre(true, WorkflowRunState.WAITING_APPROVAL, TENANT, "", true,
+                ResultCode.SUCCESS, TicketDraftStatus.PENDING_APPROVAL, true, true));
+        List<String> reasons = new ArrayList<>();
+        Set<String> unique = new HashSet<>();
+        for (Map.Entry<String, ApprovalFlowPolicy.Preflight> arm : arms.entrySet()) {
+            ApprovalFlowDecision d = ApprovalFlowPolicy.decidePreflight(arm.getValue());
+            assertNotNull(d, "臂 " + arm.getKey() + " 应当被写前拦截，却放行了");
+            assertFalse(d.released(), "臂 " + arm.getKey() + " 写前拦截不得给出放行");
+            assertTrue(d.reasonCode().startsWith(ApprovalFlowPolicy.REASON_PREFIX),
+                    "臂 " + arm.getKey() + " 越界码=" + d.reasonCode());
+            reasons.add(d.reasonCode());
+            unique.add(d.reasonCode());
+        }
+        // 9 臂产 8 码：「已 SUCCEEDED」与「已 CANCELLED」是任务书 T02 的两条验收，但同属
+        // 「非 WAITING_APPROVAL」一码族——本代共用 STATE_NOT_PAUSED，差异登记在风险清单，不靠多造码掩盖。
+        assertEquals(arms.size() - 1, unique.size(),
+                "统计口径：写前拒绝码去重枚数＝臂数 - 共码对数（现算 9 - 1 = 8）。实际="
+                        + unique);
+        assertEquals(ApprovalFlowPolicy.PREFLIGHT_STAGES, unique.size(),
+                "统计口径：写前拒绝码去重枚数 vs PREFLIGHT_STAGES（闸数与码数必须同批漂移）");
+        assertTrue(reasons.contains(ApprovalFlowPolicy.REASON_TENANT_MISMATCH));
+        assertTrue(reasons.contains(ApprovalFlowPolicy.REASON_DRAFT_MISMATCH));
+        assertTrue(reasons.contains(ApprovalFlowPolicy.REASON_PREFLIGHT_ARGS));
+        assertTrue(reasons.contains(ApprovalFlowPolicy.REASON_NO_PAUSED_ROW));
+        // 过期形<b>必须放行</b>去写：这是 R2 的纠偏点——写前拒绝会抹掉在册 D-03 的
+        // effective=0 审计留痕行（R1 真库证据 E2E-05）。放行不等于批准：写后仍判 WINDOW_LAPSED。
+        ApprovalFlowPolicy.Preflight expiredShape = pre(true, WorkflowRunState.WAITING_APPROVAL,
+                TENANT, "", true, ResultCode.APPROVAL_TICKET_EXPIRED, TicketDraftStatus.EXPIRED,
+                false, true);
+        assertNull(ApprovalFlowPolicy.decidePreflight(expiredShape),
+                "统计口径：过期形的写前判定（必须为 null＝放行去留痕，不得在写前吞掉审计行）");
+        ApprovalFlowDecision afterWrite = ApprovalFlowPolicy.decide(paused(true,
+                ResultCode.APPROVAL_TICKET_EXPIRED, false, TicketDraftStatus.PENDING_APPROVAL,
+                TicketDraftStatus.EXPIRED, WorkflowRunState.WAITING_APPROVAL, WorkflowNode.EMIT));
+        assertEquals(ApprovalFlowEvent.WINDOW_LAPSED, afterWrite.event(),
+                "放行后仍由写后判定收口为 WINDOW_LAPSED（时效语义未丢，只是判定位置不同）");
+    }
+
+    /** AP-18 闸序证明①：缺行先于权限；跨租户先于状态闸。 */
+    @Test
+    @DisplayName("AP-18 闸序：缺行＋越权仍判 NO_PAUSED_ROW；跨租户先于状态闸（不泄露他链进度）")
+    void preflightGateOrderIsFixed() {
+        ApprovalFlowDecision missingAndForbidden = ApprovalFlowPolicy.decidePreflight(
+                pre(false, WorkflowRunState.CREATED, "", "", false,
+                        ResultCode.APPROVAL_FORBIDDEN, TicketDraftStatus.PENDING_APPROVAL, false, true));
+        assertEquals(ApprovalFlowPolicy.REASON_NO_PAUSED_ROW, missingAndForbidden.reasonCode());
+        ApprovalFlowDecision foreignAndTerminal = ApprovalFlowPolicy.decidePreflight(
+                pre(true, WorkflowRunState.SUCCEEDED, "two-fixture-other", "", true,
+                        ResultCode.SUCCESS, TicketDraftStatus.APPROVED, false, true));
+        assertEquals(ApprovalFlowPolicy.REASON_TENANT_MISMATCH, foreignAndTerminal.reasonCode(),
+                "跨租户时连「它处于什么态」都不该被判定");
+    }
+
+    /** AP-19 闸序证明②：历史裁决先于一切后置判定（与 {@code decide} 同一原则）。 */
+    @Test
+    @DisplayName("AP-19 闸序：重复裁决先于过期判定（同一幂等键两次探测必须同码）")
+    void priorDecisionPrecedesExpiryGate() {
+        ApprovalFlowDecision d = ApprovalFlowPolicy.decidePreflight(
+                pre(true, WorkflowRunState.WAITING_APPROVAL, TENANT, "", true, ResultCode.SUCCESS,
+                        TicketDraftStatus.EXPIRED, true, true));
+        assertEquals(ApprovalFlowEvent.DUPLICATE_REPLAYED, d.event());
+        assertEquals(ApprovalFlowPolicy.REASON_IDEMPOTENT_REPLAY, d.reasonCode());
+        assertTrue(d.reasonRecorded(), "重复臂回显历史裁决，理由轴应视为已留存");
+    }
+
+    /** AP-20 形态闸：声明缺行却带轴值、起始态为 null、视图码为 null、租户空一律入口抛。 */
+    @Test
+    @DisplayName("AP-20 前置上下文形态闸：缺行混填轴值／起始态空／视图码空／租户空白一律拒")
+    void preflightFormGates() {
+        assertThrows(IllegalArgumentException.class, () -> new ApprovalFlowPolicy.Preflight(TENANT,
+                DRAFT, false, TENANT, WorkflowRunState.WAITING_APPROVAL, DRAFT, true,
+                ResultCode.SUCCESS, TicketDraftStatus.PENDING_APPROVAL, true, false, true),
+                "声明缺行却携带真实轴值，会让两类事实共用一码");
+        assertThrows(IllegalArgumentException.class, () -> new ApprovalFlowPolicy.Preflight(TENANT,
+                DRAFT, true, TENANT, null, "", true, ResultCode.SUCCESS,
+                TicketDraftStatus.PENDING_APPROVAL, true, false, true), "判定轴要求 fromState 必填");
+        assertThrows(IllegalArgumentException.class, () -> new ApprovalFlowPolicy.Preflight(TENANT,
+                DRAFT, true, TENANT, WorkflowRunState.WAITING_APPROVAL, "", true, null,
+                TicketDraftStatus.PENDING_APPROVAL, true, false, true));
+        assertThrows(IllegalArgumentException.class, () -> new ApprovalFlowPolicy.Preflight(" ",
+                DRAFT, true, TENANT, WorkflowRunState.WAITING_APPROVAL, "", true, ResultCode.SUCCESS,
+                TicketDraftStatus.PENDING_APPROVAL, true, false, true), "无可信租户即无从判定归属");
+        assertThrows(IllegalArgumentException.class, () -> ApprovalFlowPolicy.decidePreflight(null));
+        // 草稿在该租户下不可见（前置读口查过且没有）：与 4042 同码，且必须拦在写前。
+        ApprovalFlowDecision invisible = ApprovalFlowPolicy.decidePreflight(
+                new ApprovalFlowPolicy.Preflight(TENANT, DRAFT, true, TENANT,
+                        WorkflowRunState.WAITING_APPROVAL, "", true, ResultCode.SUCCESS,
+                        TicketDraftStatus.PENDING_APPROVAL, false, false, true));
+        assertEquals(ApprovalFlowPolicy.REASON_DRAFT_INVISIBLE, invisible.reasonCode());
+    }
+
+    /** AP-21 草稿轴的空串语义（本仓主链挂起行实测 {@code draft_id} 为空，不能因此判「不符」）。 */
+    @Test
+    @DisplayName("AP-21 挂起行未绑定草稿（空串）时退到其它轴判定，不误判 DRAFT_MISMATCH")
+    void blankDraftAxisFallsBackToOtherAxes() {
+        ApprovalFlowPolicy.Preflight unbound = passable();
+        assertFalse(unbound.draftAxiallyBound(), "统计口径：本仓主链挂起行的草稿绑定位");
+        assertNull(ApprovalFlowPolicy.decidePreflight(unbound));
     }
 }

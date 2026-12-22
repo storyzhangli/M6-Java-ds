@@ -4,6 +4,7 @@ import com.zl.d69.common.ResultCode;
 import com.zl.d69.tool.draft.TicketDraftStatus;
 import com.zl.d69.workflow.model.WorkflowNode;
 import com.zl.d69.workflow.state.WorkflowRunState;
+import com.zl.d69.workflow.state.WorkflowStateEventPolicy;
 
 /**
  * 审批判定纯函数（DEC-02 甲 主件；<b>零 Spring、零库访问、零时钟自取</b>）。
@@ -34,7 +35,15 @@ import com.zl.d69.workflow.state.WorkflowRunState;
  * 需要落库的失败码仍由 {@code ApprovalSuspensionService} 映射到在册码（越权→
  * {@code TOOL_DENIED_ROLE}），零扩枚。</p>
  *
- * @author 项目迭代（人工审批与暂停恢复）
+ * <p><b>R2 新增：{@link #decidePreflight}（八道写前闸）</b>。R1 只有 {@link #decide}——它按设计
+ * 在「审批已经返回之后」判定，于是任何一次调用都会先落一行审批记录（在册 {@code approve}
+ * 对注定不生效的败方路径也写 {@code effective=false} 行，D-03）。R2 任务书把验收口径改为
+ * 「非法状态／越权／关联不匹配时，审批写操作调用次数必须为 0」，故本文件<b>同一权威</b>内
+ * 增加写前判定：同一批 {@code AP_FLOW_*} 码、同一条闸序原则（权限先于幂等），
+ * 不另立第二套判定件（§二.4）。两函数的关系是「先 {@code decidePreflight} 决定能不能写，
+ * 通过后写入，再 {@code decide} 决定放行到哪个态」。</p>
+ *
+ * @author 项目迭代（人工审批与暂停恢复；R2 前置校验）
  */
 public final class ApprovalFlowPolicy {
 
@@ -154,6 +163,24 @@ public final class ApprovalFlowPolicy {
     /** 挂起行缺失：读不到该 runId 的状态行，禁把「没查到」当「已挂起」。 */
     public static final String REASON_NO_PAUSED_ROW = REASON_PREFIX + "NO_PAUSED_ROW";
 
+    /** 租户轴不符：挂起行的租户与请求租户不同（R2 新增；在册 {@code findByRunId} 无租户谓词）。 */
+    public static final String REASON_TENANT_MISMATCH = REASON_PREFIX + "TENANT_MISMATCH";
+
+    /** 草稿轴不符：挂起行已带 {@code draft_id} 却与本次审批的草稿不同（R2 新增，防跨草稿恢复）。 */
+    public static final String REASON_DRAFT_MISMATCH = REASON_PREFIX + "DRAFT_MISMATCH";
+
+    /** 审批入参在册闸预判失败（R2 新增：裁决字面／备注／幂等键在<b>写之前</b>即不合法）。 */
+    public static final String REASON_PREFLIGHT_ARGS = REASON_PREFIX + "PREFLIGHT_ARGS";
+
+    /**
+     * 前置校验闸数（R2 新增；与 {@link #decidePreflight} 的判据分支数逐字对账）。
+     *
+     * <p>枚数为 <b>8</b> 而非 9：时效（过期）刻意留在写后判定——在册 D-03 要求过期尝试仍落
+     * 一行 {@code effective=0} 供审计回溯，前移等于销毁那类证据（R2 boot 实测纠偏，
+     * 依据 {@code ApprovalFlowBootTest#expiredApprovalStaysPending}）。</p>
+     */
+    public static final int PREFLIGHT_STAGES = 8;
+
     /** 判定码全集（供结构测试现算枚数与 {@code AP_FLOW_} 前缀一致性对账）。 */
     public static String[] reasonCodes() {
         return new String[] {
@@ -161,7 +188,159 @@ public final class ApprovalFlowPolicy {
             REASON_AUDIT_UNAVAILABLE, REASON_IDEMPOTENT_REPLAY, REASON_WINDOW_LAPSED,
             REASON_NOT_EFFECTIVE, REASON_STATE_NOT_PAUSED, REASON_APPROVED,
             REASON_REJECTED_REASON_KEPT, REASON_DECISION_UNKNOWN, REASON_SUSPENDED,
-            REASON_NO_PAUSED_ROW,
+            REASON_NO_PAUSED_ROW, REASON_TENANT_MISMATCH, REASON_DRAFT_MISMATCH,
+            REASON_PREFLIGHT_ARGS,
         };
+    }
+
+    /**
+     * 审批<b>写入之前</b>的前置校验上下文（R2／P1-01）。
+     *
+     * <p>与 {@link ApprovalFlowContext} 的分工：后者是「审批已经返回之后」的判定轴，
+     * 前者是「一次写都不许发生」的判定轴。二者共用本文件与同一批 {@code AP_FLOW_*} 码，
+     * 故判定权威仍然只有一处（§二.4 禁复制第二套状态机／判定序）。</p>
+     *
+     * <p><b>为什么把「无挂起行」建模为 {@code pausedState=null} 而非 {@code CREATED}</b>：
+     * 在册 {@code readPausedRow} 缺行时若回退成某个真实态，判定轴就会把「查不到」当成
+     * 「查到一个非挂起态」，两类事实在审计上会混成一码（R1 的 {@code RowAxis.missing} 同源口径）。</p>
+     *
+     * @param requestTenantId      可信租户
+     * @param requestDraftId       本次审批的草稿标识
+     * @param pausedRowPresent     是否读到挂起状态行
+     * @param pausedTenantId       挂起行租户（缺行时空串）
+     * @param pausedState          挂起行执行态（缺行时 {@code null}）
+     * @param pausedDraftId        挂起行在册 {@code draft_id}（本仓主链当前写空串，故可空）
+     * @param roleAdmin            角色轴（由调用方从 {@code AuthContext#isAdmin()} 投影，本件不判角色）
+     * @param viewCode             在册只读视图的业务码
+     * @param viewStatus           只读视图的视图态（可空：4042 不回填）
+     * @param draftVisible         草稿行在该可信租户下确实存在（来自前置只读口）。无读口时调用方传
+     *                             {@code true}＝<b>不额外主张</b>：本闸不因「没查」而误拒，
+     *                             也不因「查过且没有」而放行。
+     * @param priorApprovalPresent 该幂等键上是否已有历史裁决行
+     * @param argsValid            裁决字面／备注／幂等键是否过在册闸
+     * @author 项目迭代（R2：审批前置校验、恢复可靠性与异常收口）
+     */
+    public record Preflight(String requestTenantId, String requestDraftId, boolean pausedRowPresent,
+                            String pausedTenantId, WorkflowRunState pausedState, String pausedDraftId,
+                            boolean roleAdmin, ResultCode viewCode, TicketDraftStatus viewStatus,
+                            boolean draftVisible, boolean priorApprovalPresent, boolean argsValid) {
+
+        /** 轴位数（结构测试现算对账）。 */
+        public static final int AXIS_WIDTH = 12;
+
+        public Preflight {
+            if (requestTenantId == null || requestTenantId.isBlank()) {
+                throw new IllegalArgumentException("AP_FLOW_REJECT_IDENTITY_BLANK: 前置校验必须有可信租户轴");
+            }
+            WorkflowStateEventPolicy.requireValidDraftId(requestDraftId);
+            pausedTenantId = pausedTenantId == null ? "" : pausedTenantId;
+            pausedDraftId = pausedDraftId == null ? "" : pausedDraftId;
+            if (!pausedRowPresent && (pausedState != WorkflowRunState.CREATED
+                    || !pausedTenantId.isEmpty() || !pausedDraftId.isEmpty())) {
+                throw new IllegalArgumentException("AP_FLOW_REJECT_PREFLIGHT_FORM: 声明缺行却携带非占位的"
+                        + "挂起轴值（缺行一律以 CREATED 占位，与 R1 的 RowAxis.missing 同形制）");
+            }
+            if (pausedState == null) {
+                throw new IllegalArgumentException("AP_FLOW_REJECT_PREFLIGHT_FORM: 起始态不可为 null"
+                        + "（判定轴要求 fromState 必填，缺行请填 CREATED 占位）");
+            }
+            if (viewCode == null) {
+                throw new IllegalArgumentException("AP_FLOW_REJECT_NULL: 只读视图业务码不可为 null");
+            }
+        }
+
+        /** 挂起行的 {@code draft_id} 轴是否真的可用于一致性对账（本仓主链当前写空串⇒{@code false}）。 */
+        public boolean draftAxiallyBound() {
+            return !pausedDraftId.isEmpty();
+        }
+    }
+
+    /**
+     * 前置校验判定：任一硬条件不满足即返回<b>不放行</b>判定，全部通过返回 {@code null}
+     * （{@code null}＝「可以往下走」，由 {@link #preflightPassed} 提供布尔读法，禁调用方自判空）。
+     *
+     * <p><b>闸序（8 道，与 {@link #PREFLIGHT_STAGES} 对账）及其不可交换的理由</b>：</p>
+     * <ol>
+     *   <li>入参闸——在册闸自己都拒的输入，不必去读库（省一次无谓 SELECT，也不给探测留时序差）；</li>
+     *   <li>挂起行存在；</li>
+     *   <li><b>租户一致</b>（先于状态闸：跨租户时连「它处于什么态」都不该被判定，否则泄露他链进度）；</li>
+     *   <li>状态必须 {@code WAITING_APPROVAL}；</li>
+     *   <li>草稿轴一致（挂起行带 {@code DR-} 时必须全等）；</li>
+     *   <li>权限闸（与 {@link #decide} 同序：权限先于幂等，防键存在性探测）；</li>
+     *   <li>可见性闸（在册 4042）；</li>
+     *   <li>历史裁决闸（该幂等键已有行⇒重复，<b>写之前</b>即拒，这是 R2 相对 R1 的实质改动）。</li>
+     * </ol>
+     *
+     * <p><b>时效闸为何缺席</b>：过期是「裁决不生效」而不是「不许裁决」。在册 D-03 要求过期尝试
+     * 仍写一行 {@code effective=0} 供回溯，任务书 P1-01 的零写清单（不存在／终态／状态不匹配／
+     * draft 不匹配／无权限）也不含过期，故本方法对过期放行、由 {@link #decide} 在写后判
+     * {@code WINDOW_LAPSED}（状态轴与恢复任务仍为零写）。</p>
+     */
+    public static ApprovalFlowDecision decidePreflight(Preflight pre) {
+        if (pre == null) {
+            throw new IllegalArgumentException("AP_FLOW_REJECT_NULL: 前置校验上下文不可为 null");
+        }
+        // 闸 1 入参（在册 decisionOf／validateComment／keyOf 的预演结论）
+        if (!pre.argsValid()) {
+            return ApprovalFlowDecision.held(ApprovalFlowEvent.RESUME_FAILED, pre.pausedState(),
+                    draftAxis(pre), REASON_PREFLIGHT_ARGS, false);
+        }
+        // 闸 2 挂起行存在（缺行以 CREATED 占位，判定轴要求 fromState 必填）
+        if (!pre.pausedRowPresent()) {
+            return ApprovalFlowDecision.held(ApprovalFlowEvent.RESUME_FAILED, pre.pausedState(),
+                    draftAxis(pre), REASON_NO_PAUSED_ROW, false);
+        }
+        // 闸 3 租户一致
+        if (!pre.requestTenantId().equals(pre.pausedTenantId())) {
+            return ApprovalFlowDecision.held(ApprovalFlowEvent.DENIED_FORBIDDEN, pre.pausedState(),
+                    draftAxis(pre), REASON_TENANT_MISMATCH, false);
+        }
+        // 闸 4 必须停在人工审批位（含「已 SUCCEEDED／CANCELLED」两形，R2 验收 T02／T03）
+        if (pre.pausedState() != WorkflowRunState.WAITING_APPROVAL) {
+            return ApprovalFlowDecision.held(ApprovalFlowEvent.RESUME_FAILED, pre.pausedState(),
+                    draftAxis(pre), REASON_STATE_NOT_PAUSED, false);
+        }
+        // 闸 5 草稿轴一致
+        if (pre.draftAxiallyBound() && !pre.pausedDraftId().equals(pre.requestDraftId())) {
+            return ApprovalFlowDecision.held(ApprovalFlowEvent.RESUME_FAILED, pre.pausedState(),
+                    draftAxis(pre), REASON_DRAFT_MISMATCH, false);
+        }
+        // 闸 6 权限
+        if (!pre.roleAdmin() || pre.viewCode() == ResultCode.APPROVAL_FORBIDDEN) {
+            return ApprovalFlowDecision.held(ApprovalFlowEvent.DENIED_FORBIDDEN, pre.pausedState(),
+                    draftAxis(pre), REASON_ROLE_DENIED, false);
+        }
+        // 闸 7 可见性（在册 4042 与「草稿行在该租户下确实不存在」两形同码：对请求方是同一件事）
+        if (pre.viewCode() == ResultCode.APPROVAL_DRAFT_NOT_FOUND || !pre.draftVisible()) {
+            return ApprovalFlowDecision.held(ApprovalFlowEvent.DENIED_FORBIDDEN, pre.pausedState(),
+                    draftAxis(pre), REASON_DRAFT_INVISIBLE, false);
+        }
+        // 闸 8 历史裁决（写前重复探测；在册 uk 仍是并发兜底，本闸只负责「不必先写再补」）
+        if (pre.priorApprovalPresent()) {
+            return ApprovalFlowDecision.held(ApprovalFlowEvent.DUPLICATE_REPLAYED, pre.pausedState(),
+                    draftAxis(pre), REASON_IDEMPOTENT_REPLAY, true);
+        }
+        // 时效<b>不进写前闸</b>（R2 实测纠偏，任务书 P1-01 第 8 轮修订）：在册 D-03 要求
+        // 「注定不生效的过期尝试仍落一行 effective=0」用于回溯谁试过（R1 的 E2E-05 真库留痕）。
+        // 把它前移成写前拒绝会直接删掉那行审计证据，且任务书的零写清单里没有过期项，
+        // 故过期沿用 R1 的写后判定通路（decide 判 WINDOW_LAPSED，状态轴与恢复任务均为零写）。
+        return null;
+    }
+
+    /** 前置校验是否全部通过（{@code null} 判定即「放行去写」的显式读法）。 */
+    public static boolean preflightPassed(Preflight pre) {
+        return decidePreflight(pre) == null;
+    }
+
+    /**
+     * 判定轴的草稿态取值（{@code null} 视图态退到「待审」保守位）。
+     *
+     * <p>在册 {@code TicketApprovalService} 对 4042／4003／5003 三类返回<b>不回填</b>草稿态，
+     * 而 {@link ApprovalFlowDecision} 要求 {@code draftStatus} 必填。R1 在服务侧用
+     * {@code PENDING_APPROVAL} 兜同一件事（见 {@code ApprovalSuspensionService#decideAfter}），
+     * 本代沿用同一保守形制：写前被拒的动作本来就不改草稿态，填「待审」是与库面一致的陈述。</p>
+     */
+    private static TicketDraftStatus draftAxis(Preflight pre) {
+        return pre.viewStatus() == null ? TicketDraftStatus.PENDING_APPROVAL : pre.viewStatus();
     }
 }

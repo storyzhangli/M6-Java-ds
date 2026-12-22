@@ -95,7 +95,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 })
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Import(ApprovalFlowBootTest.E2eBootTestFixture.class)
-@DisplayName("E2E 族｜审批与暂停恢复真库端到端：批准、驳回、重复、越权、过期、恢复失败")
+@DisplayName("E2E 族｜审批与暂停恢复真库端到端：批准、驳回、重复、越权、过期留痕、终态挂起行写前拒绝")
 class ApprovalFlowBootTest {
 
     private static final String TENANT = "two-fixture-d69-e2e";
@@ -395,11 +395,11 @@ class ApprovalFlowBootTest {
         frame("E2E-05 过期：" + out.machineCode() + "；视图态=" + out.decision().draftStatus().name());
     }
 
-    // ==================== E2E-06 恢复失败 ====================
+    // ==================== E2E-06 终态挂起行写前拒绝（R1 名为「恢复失败留真」） ====================
 
     @Test
-    @DisplayName("E2E-06 恢复失败：裁决确实生效但执行位置不可恢复，判 RESUME_FAILED 且零关联行")
-    void resumeFailureKeepsApprovalTruth() throws Exception {
+    @DisplayName("E2E-06 挂起行已终态（R2 收紧）：写前即拒，审批行零增、草稿仍待审、终态行不被改写")
+    void terminalPausedRowIsRejectedBeforeAnyApprovalWrite() throws Exception {
         String draftId = createDraft("SN-D69B-07");
         String terminalRun = seedTerminalRow();
         ApprovalResumeOutcome out = bootService("").applyApproval(
@@ -409,13 +409,17 @@ class ApprovalFlowBootTest {
         assertEquals(0, stubContinuationCalls.get(), "统计口径：恢复失败臂的续链调用数（应为 0）");
         assertEquals(ApprovalFlowPolicy.REASON_STATE_NOT_PAUSED, out.decision().reasonCode());
         assertEquals(0, out.stateAxisWrites());
-        assertEquals("APPROVED", draftStatus(draftId),
-                "统计口径：恢复失败臂的草稿态——批准本身成立，失败只在「无法继续执行」");
-        assertEquals(1L, countOf("two_ticket_approval", "draft_id = '" + draftId + "'"),
-                "统计口径：恢复失败臂后的审批行数（应为 1，禁把恢复失败改写成审批失败）");
+        // R1→R2 断言翻转（依任务书 P1-01 验收「Workflow 已经 SUCCEEDED ⇒ 审批写操作调用次数为 0」
+        // 与 T02／T06）：R1 允许「批准先成立、恢复后失败」，真库里就会留下 APPROVED 但链未恢复的
+        // 中间态——那正是本轮要修的缺陷。改后写前闸 4 直接拒绝，审批行与草稿态都不动。
+        assertEquals("PENDING_APPROVAL", draftStatus(draftId),
+                "统计口径：写前拒绝后的库内草稿态（R1 期望 APPROVED，R2 收紧为不动）");
+        assertEquals(0L, countOf("two_ticket_approval", "draft_id = '" + draftId + "'"),
+                "统计口径：终态挂起行的审批行数（R2 必须为 0；R1 为 1，属已登记的口径翻转）");
         assertEquals(WorkflowRunState.SUCCEEDED.code(), stateOf(terminalRun),
                 "终态行不得被本代改写（在册终态闸是唯一依据）");
-        frame("E2E-06 恢复失败：" + out.machineCode());
+        frame("E2E-06 写前即拒（终态挂起行）：" + out.machineCode()
+                + "；审批行增=0（R1→R2 翻转项）");
     }
 
     // ==================== 收尾 ====================
@@ -584,16 +588,30 @@ class ApprovalFlowBootTest {
         FRAMES.add(note);
     }
 
+    /** 批次标识：优先取环境变量 {@code D69_BATCH_ID}，未注入时如实写 UNKNOWN（禁默认成 true／当前批次）。 */
+    private static String batchId() {
+        String b = System.getenv("D69_BATCH_ID");
+        return b == null || b.isBlank() ? "UNKNOWN（未注入 D69_BATCH_ID）" : b;
+    }
+
     private static void writeEvidence(List<String> notes) {
         try {
             Files.createDirectories(EVIDENCE.getParent());
             StringBuilder sb = new StringBuilder();
             sb.append("# D69 E2E 族｜人工审批与暂停恢复真库端到端证据\n\n");
+            // R2（P2-01）：证据件必须自带批次与环境，否则跨轮无法归属、null 会被读成 true。
+            sb.append("- 批次 ID：`").append(batchId()).append("`\n");
+            sb.append("- 门控：`D69_BOOT_RUN=").append(System.getenv("D69_BOOT_RUN"))
+                    .append("`（本件仅在门为 true 时生成）\n");
             sb.append("- 生成方式：`ApprovalFlowBootTest`（门控 `D69_BOOT_RUN=true`）\n");
+            sb.append("- 环境：OS Windows／JDK ").append(System.getProperty("java.version"))
+                    .append("／MySQL 9.7.0（本机 127.0.0.1:3306，库 ai_db）\n");
             sb.append("- 夹具租户：`").append(TENANT).append("`；审批台账：`")
                     .append(LEDGER.toString().replace('\\', '/')).append("`\n");
             sb.append("- 覆盖表：`two_ticket_draft`／`two_ticket_approval`／`two_workflow_state`"
-                    + "（本代零建表零 ALTER，DEC-07 甲）\n\n");
+                    + "（本代零建表零 ALTER，DEC-07 甲）\n");
+            sb.append("- 是否 Mock／是否真主链：三载体（库行／台账／日志）为<b>真库真写</b>；"
+                    + "续链口为<b>计数桩</b>，真主链证据在 R2 族 E2E-12（本件不声称真主链）\n\n");
             sb.append("## 过程留痕\n\n");
             for (String f : FRAMES) {
                 sb.append("- ").append(f).append("\n");

@@ -6,23 +6,30 @@ import com.zl.d69.tool.approval.TicketApprovalResult;
 import com.zl.d69.tool.audit.ToolCallLedger;
 import com.zl.d69.tool.draft.TicketDraftStatus;
 import com.zl.d69.workflow.mainline.MainlineClock;
-import com.zl.d69.workflow.model.WorkflowFailureCode;
 import com.zl.d69.workflow.model.WorkflowNode;
+import com.zl.d69.workflow.resume.ApprovalPreflightReader;
+import com.zl.d69.workflow.resume.ApprovalResumeOutbox;
+import com.zl.d69.workflow.resume.AssociationAxisExecutor;
+import com.zl.d69.workflow.resume.ResumeDispatcher;
+import com.zl.d69.workflow.resume.ResumeExecution;
+import com.zl.d69.workflow.resume.ResumeJob;
+import com.zl.d69.workflow.resume.ResumeTaskPolicy;
+import com.zl.d69.workflow.resume.ResumeTaskRecord;
+import com.zl.d69.workflow.resume.ResumeTaskStatus;
 import com.zl.d69.workflow.state.WorkflowRunState;
-import com.zl.d69.workflow.state.WorkflowStateMachine;
 import com.zl.d69.workflow.state.WorkflowStateEventPolicy;
-import com.zl.d69.workflow.state.WorkflowStateRecorder;
-import com.zl.d69.workflow.state.WorkflowStateRepository;
 import com.zl.d69.workflow.state.WorkflowStatePO;
+import com.zl.d69.workflow.state.WorkflowStateRepository;
+import com.zl.d69.tool.draft.TicketApprovalIdempotencyPolicy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DuplicateKeyException;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 挂起核验与审批后恢复的编排件（DEC-01 甲／DEC-03 甲／DEC-04 甲／DEC-06 甲）。
+ * 挂起核验与审批后恢复的编排件（DEC-01 甲／DEC-03 甲／DEC-04 甲／DEC-06 甲；
+ * <b>R2 起改为「前置校验 → 同事务提交 → 派发恢复」三段序</b>）。
  *
  * <p><b>本件承担的唯一新增职责</b>：把「人工审批」与「工作流执行态」接通——这是扫描发现的
  * G3 缺口（{@code tool\approval} 六件 import workflow＝0，主链写完 {@code WAITING_APPROVAL}
@@ -36,18 +43,29 @@ import java.util.List;
  * {@code WAITING_APPROVAL} 位置 ＋ 主链出口 {@code APPROVAL_PENDING}；恢复则是
  * <b>人工动作触发的新执行</b>（DEC-04 甲：新 runId，不消耗 D68 的 attempt 预算）。</p>
  *
- * <p><b>关联轴的物理落点</b>：挂起 run 的状态行在审批发生时<b>可能已是终态</b>
- * （终态行拒一切事件，{@code WorkflowStateMachine#apply} 的终态闸），因此本件不在挂起行上
- * 补写 {@code draft_id}，而是为「审批后续跑」另开一条关联状态行，在 {@code open} 时就把
- * 真实 {@code DR-…} 写进在册 {@code draft_id} 列——这正是该列与
- * {@code WorkflowStateEventPolicy#requireValidDraftId} 形态闸在册却长期传空串（G1）的
- * 第一个真实消费者。关联行 runId 由 {@code (tenantId, draftId, approvalId)} 现算 sha256
- * 派生（确定性→重放天然幂等），不引入新表、不做 ALTER（DEC-03 甲／DEC-07 甲）。</p>
+ * <p><b>R2 的执行顺序（§七 第 3 段「核心调用顺序改前／改后」的代码落点）</b>：</p>
+ * <ol>
+ *   <li><b>改前（R1）</b>：{@code approve()} → 读挂起行 → 判定 → 写关联轴 → 续链。
+ *       非法状态、越权、重复、关联不匹配<b>全都已经先写了一行审批</b>
+ *       （在册对注定不生效的败方路径也落 {@code effective=false} 行，D-03）；
+ *       且审批与「欠一次恢复」的承诺分处两次提交，中间退出即静默丢恢复。</li>
+ *   <li><b>改后（R2）</b>：读挂起行 → {@code view()} 只读探询 ＋ 历史裁决探询 →
+ *       {@link ApprovalFlowPolicy#decidePreflight}（八道写前闸）<b>拒绝即返回，
+ *       一次审批写都不发生</b> → 通过后 {@link ApprovalResumeOutbox#submit}
+ *       （审批 INSERT ＋ 恢复任务 INSERT 同事务）→ 未放行零后续写 →
+ *       批准臂交 {@link ResumeDispatcher#dispatch}（认领 CAS → 关联轴 → 续链 → 收口态），
+ *       驳回臂就地 {@link AssociationAxisExecutor#runClosing} 且<b>不建</b>恢复任务。</li>
+ * </ol>
+ *
+ * <p><b>为什么关联轴写与续链刻意留在事务外</b>：P1-03 第 5 条要求「恢复失败不得回滚已成功的
+ * 审批事实」。若把轴写并入审批事务，续链一抛就把审批一起带走，库面回到「没批准」，
+ * 与人工已裁决的事实矛盾。二者边界以「审批＋任务原子、轴写＋续链可重试」为准，
+ * 详述见 {@link ApprovalResumeOutbox}。</p>
  *
  * <p><b>本件绝不自动批准</b>（DEC-06 甲）：没有任何方法能在无人工裁决入参
  * （{@code decisionRaw}）的情况下推进审批轴，也不提供 {@code autoApprove} 形参位。</p>
  *
- * @author 项目迭代（人工审批与暂停恢复）
+ * @author 项目迭代（人工审批与暂停恢复；R2：审批前置校验、恢复可靠性与异常收口）
  */
 public class ApprovalSuspensionService {
 
@@ -62,24 +80,69 @@ public class ApprovalSuspensionService {
     /** 无续链装配时的占位标识（空串＝未执行，禁写 {@code NA}／{@code null} 字面）。 */
     public static final String NO_CONTINUATION = "";
 
+    /** 驳回臂的派发显形码（驳回没有要恢复的东西，故<b>不</b>用「任务未落库」码混淆）。 */
+    public static final String REASON_RESUME_NOT_REQUIRED = "AP_FLOW_RESUME_NOT_REQUIRED";
+
     private final TicketApprovalService approvalService;
     private final WorkflowStateRepository stateRepository;
     private final MainlineClock clock;
     private final ApprovalContinuation continuation;
+    private final ApprovalPreflightReader preflightReader;
+    private final ApprovalResumeOutbox outbox;
+    private final ResumeDispatcher dispatcher;
+    private final AssociationAxisExecutor axisExecutor;
 
+    /**
+     * 生产装配（canonical，七参）。
+     *
+     * <p><b>缺件快速失败</b>：{@code outbox} 与 {@code dispatcher} 必须<b>成对</b>提供，
+     * 且此时 {@code preflightReader} 不可为 null——三者缺一就无法同时满足
+     * 「同事务落任务」与「写前重复探测」，静默降级会把 R2 的两条主验收变成假绿。
+     * 真正的降级装配走四参构造，其结果必带
+     * {@link ApprovalResumeOutcome#REASON_TASK_NOT_PERSISTED} 显形码。</p>
+     */
     public ApprovalSuspensionService(TicketApprovalService approvalService,
                                      WorkflowStateRepository stateRepository,
                                      MainlineClock clock,
-                                     ApprovalContinuation continuation) {
+                                     ApprovalContinuation continuation,
+                                     ApprovalPreflightReader preflightReader,
+                                     ApprovalResumeOutbox outbox,
+                                     ResumeDispatcher dispatcher) {
         if (approvalService == null || stateRepository == null || clock == null
                 || continuation == null) {
             throw new IllegalArgumentException("AP_FLOW_REJECT_NULL: 审批服务、状态仓储、时钟与续链口"
                     + "四者不可为 null（时钟与续链口须显式注入，禁在方法内自取系统时间）");
         }
+        if ((outbox == null) != (dispatcher == null)
+                || (outbox != null && preflightReader == null)) {
+            throw new IllegalArgumentException("AP_FLOW_REJECT_WIRING: 恢复任务三件套（前置读口／同事务"
+                    + "提交口／派发器）必须成对装配；只给其中一件等于批准后静默不落恢复任务");
+        }
         this.approvalService = approvalService;
         this.stateRepository = stateRepository;
         this.clock = clock;
         this.continuation = continuation;
+        this.preflightReader = preflightReader;
+        this.outbox = outbox;
+        this.dispatcher = dispatcher;
+        this.axisExecutor = new AssociationAxisExecutor(stateRepository, clock, continuation);
+    }
+
+    /**
+     * 降级装配（四参，R1 形制）。<b>不落恢复任务、不做写前重复探测</b>，
+     * 批准臂的结果轴强制携带 {@link ApprovalResumeOutcome#REASON_TASK_NOT_PERSISTED}，
+     * 使「恢复承诺没进库」在审计面显形而非静默。
+     */
+    public ApprovalSuspensionService(TicketApprovalService approvalService,
+                                     WorkflowStateRepository stateRepository,
+                                     MainlineClock clock,
+                                     ApprovalContinuation continuation) {
+        this(approvalService, stateRepository, clock, continuation, null, null, null);
+    }
+
+    /** 是否处于「三件套齐备」的生产装配（供装配自检与审计矩阵判读，禁业务分支滥用）。 */
+    public boolean resumeTaskCapable() {
+        return outbox != null && dispatcher != null && preflightReader != null;
     }
 
     /**
@@ -121,6 +184,13 @@ public class ApprovalSuspensionService {
             sessionId = sessionId == null ? "" : sessionId;
             comment = comment == null ? "" : comment;
         }
+
+        /** 在册幂等键现算（与 {@code TicketApprovalService} 同一策略件，禁第二套键形制）。 */
+        public String idempotencyKey() {
+            TicketDraftStatus decision = TicketApprovalIdempotencyPolicy.decisionOf(decisionRaw);
+            TicketApprovalIdempotencyPolicy.validateComment(comment, decision);
+            return TicketApprovalIdempotencyPolicy.keyOf(tenantId, approverUserId, draftId, decision);
+        }
     }
 
     /**
@@ -128,7 +198,8 @@ public class ApprovalSuspensionService {
      *
      * <p>生产装配指向在册 {@code WorkflowMainline#run}；单元臂以桩计数，用于证明
      * 「越权／重复／过期三臂的续链调用次数不涨」——本主题最容易被写成假绿的点，
-     * 恰恰是「声称恢复了但什么都没执行」。</p>
+     * 恰恰是「声称恢复了但什么都没执行」。R2 起该桩还承担「空产出必须形成可持久化失败」
+     * 的验收（T10），故返回值语义被 {@link AssociationAxisExecutor} 严格判读。</p>
      */
     @FunctionalInterface
     public interface ApprovalContinuation {
@@ -186,67 +257,176 @@ public class ApprovalSuspensionService {
     }
 
     /**
-     * 处理一次人工审批动作，并按判定结果恢复或收口。
+     * 处理一次人工审批动作，并按判定结果恢复或收口（R2 三段序，见类注释）。
      *
-     * <p>步骤：①委托在册审批（权限／幂等／时效判定与审计双载体全在服务侧）→ ②读挂起行 →
-     * ③构上下文交 {@link ApprovalFlowPolicy#decide} → ④仅当 {@code released} 才写关联状态行并
-     * （批准臂）调用续链口。</p>
+     * <p><b>验收锚点</b>：非法状态／越权／关联不匹配／重复四类，
+     * 本方法返回时 {@code approvalService.approve} 的调用次数<b>恒为 0</b>
+     * （前置校验在写之前拒绝，禁「先写再靠后续失败补偿」）。</p>
      */
     public ApprovalResumeOutcome applyApproval(ResumeSpec spec) {
         if (spec == null) {
             throw new IllegalArgumentException("AP_FLOW_REJECT_NULL: 审批动作入参不可为 null");
         }
+        // 段 1：写前置校验（零审批写）
+        RowAxis axis = readPausedRow(spec.pausedRunId());
+        String idempotencyKey = keyOrInvalid(spec);
+        boolean argsValid = idempotencyKey != null;
+        // 入参在册闸不过时不去读视图：省一次无谓 SELECT，也不给非法请求留下时序探测面。
+        TicketApprovalResult view = argsValid
+                ? approvalService.view(spec.tenantId(), spec.draftId(), spec.traceId(),
+                        spec.requestId())
+                : null;
+        // 两条只读探询（零写入）：草稿是否在该租户下可见、该幂等键上是否已有裁决行。
+        boolean draftVisible = true;
+        boolean priorDecided = false;
+        if (preflightReader != null && argsValid) {
+            draftVisible = preflightReader.findVisibleDraft(spec.tenantId(), spec.draftId()) != null;
+            ApprovalPreflightReader.ApprovalAxis prior =
+                    preflightReader.findApprovalByKey(spec.tenantId(), idempotencyKey);
+            priorDecided = prior != null && prior.decided();
+        }
+        ApprovalFlowDecision rejected = ApprovalFlowPolicy.decidePreflight(
+                new ApprovalFlowPolicy.Preflight(spec.tenantId(), spec.draftId(), !axis.missing(),
+                        axis.tenantId(), axis.state(), axis.draftId(), spec.roleAdmin(),
+                        view == null ? ResultCode.APPROVAL_ARGS_INVALID : view.code(),
+                        view == null || view.viewStatus() == null ? null : statusOf(view.viewStatus()),
+                        draftVisible, priorDecided, argsValid));
+        if (rejected != null) {
+            LOG.info("审批前置校验拦截，零审批写：code={}，paused={}, viewCode={}",
+                    rejected.reasonCode(), spec.pausedRunId(),
+                    view == null ? "未发起（入参闸先）" : view.code().name());
+            return noWriteOutcome(rejected, view);
+        }
+        // 段 2：同事务提交（审批行 ＋ 恢复任务行）
+        ApprovalResumeOutbox.Outboxed out = submit(spec, axis);
+        TicketApprovalResult result = out.result();
+        ApprovalFlowDecision decision = out.decision();
+        if (!decision.released()) {
+            return ApprovalResumeOutcome.ofTask(decision, result.approvalId(), NO_CONTINUATION, false,
+                    false, 0, ApprovalResumeOutcome.NO_TASK, null, 0, "");
+        }
+        String associationRunId = associationRunIdOf(spec.tenantId(), spec.draftId(),
+                result.approvalId());
+        // 段 3：恢复执行（批准＝派发可重试任务；驳回＝就地收口且不建任务）
+        ResumeJob job = new ResumeJob(spec.tenantId(), spec.approverUserId(), spec.draftId(),
+                spec.pausedRunId(), associationRunId, spec.sessionId(), result.approvalId(),
+                spec.traceId());
+        return decision.event() == ApprovalFlowEvent.APPROVE_RELEASED
+                ? resumeApproved(decision, job, out) : rejectClosed(decision, job, result);
+    }
+
+    /** 批准放行臂：生产装配交派发器；降级装配就地执行轴写＋续链并强制显形「未落恢复任务」。 */
+    private ApprovalResumeOutcome resumeApproved(ApprovalFlowDecision decision, ResumeJob job,
+                                                 ApprovalResumeOutbox.Outboxed out) {
+        if (dispatcher != null) {
+            ResumeDispatcher.ResumeDispatchResult r = dispatcher.dispatch(job);
+            // 重放口径据轴值推出，不自立标记：成功收口且零轴写＝关联行在上一次尝试里已推进完（uk 兜底）。
+            boolean replayed = r.status() == ResumeTaskStatus.SUCCEEDED && r.stateAxisWrites() == 0;
+            return ApprovalResumeOutcome.ofTask(decision, job.approvalId(), r.continuationRunId(),
+                    r.resumed(), replayed, r.stateAxisWrites(), r.taskKey(), r.status(), r.attemptNo(),
+                    r.reasonCode());
+        }
+        // 降级装配：无任务表可用，只能就地把一次「审批＋轴写＋续链」跑完；失败如实上抛或显形。
+        try {
+            ResumeExecution.ResumeRunResult run = axisExecutor.run(job);
+            return ApprovalResumeOutcome.ofTask(decision, job.approvalId(), run.continuationRunId(),
+                    run.resumed(), run.idempotentReplay(), run.stateAxisWrites(),
+                    ApprovalResumeOutcome.NO_TASK, null, 0,
+                    ApprovalResumeOutcome.REASON_TASK_NOT_PERSISTED);
+        } catch (ResumeExecution.ResumeExecutionException failure) {
+            LOG.warn("降级装配下续链未成：code={}，kind={}，writes={}（本臂无恢复任务可重试，"
+                    + "必须改生产装配才能自愈）", failure.safeCode(), failure.kind().name(),
+                    failure.axisWrites());
+            return ApprovalResumeOutcome.ofTask(decision, job.approvalId(), NO_CONTINUATION, false,
+                    false, failure.axisWrites(), ApprovalResumeOutcome.NO_TASK, null, 0,
+                    ApprovalResumeOutcome.REASON_TASK_NOT_PERSISTED);
+        }
+    }
+
+    /** 驳回臂：关联轴收口到 {@code CANCELLED@APPROVAL}，零续链、零恢复任务（驳回没有要恢复的东西）。 */
+    private ApprovalResumeOutcome rejectClosed(ApprovalFlowDecision decision, ResumeJob job,
+                                              TicketApprovalResult result) {
+        AssociationAxisExecutor.AxisWriteResult axis = axisExecutor.runClosing(job);
+        return ApprovalResumeOutcome.ofTask(decision, result.approvalId(), NO_CONTINUATION, false,
+                axis.idempotentReplay(), axis.stateAxisWrites(), ApprovalResumeOutcome.NO_TASK,
+                null, 0, REASON_RESUME_NOT_REQUIRED);
+    }
+
+    /**
+     * 段 2 的两种落法：三件套齐备走同事务 outbox；降级装配直调在册 {@code approve}
+     * （此时「恢复承诺」未入库，由结果轴的 {@code REASON_TASK_NOT_PERSISTED} 显形）。
+     */
+    private ApprovalResumeOutbox.Outboxed submit(ResumeSpec spec, RowAxis axis) {
+        if (outbox != null) {
+            return outbox.submit(spec, result -> decideAfter(spec, axis, result),
+                    (result, decision) -> taskPlan(spec, axis, result, decision));
+        }
         TicketApprovalResult result = approvalService.approve(spec.tenantId(), spec.approverUserId(),
                 spec.draftId(), spec.decisionRaw(), spec.comment(), spec.traceId(), spec.requestId());
-        RowAxis axis = readPausedRow(spec.pausedRunId());
+        return new ApprovalResumeOutbox.Outboxed(result, decideAfter(spec, axis, result), null, false);
+    }
+
+    /**
+     * 恢复任务计划（P1-02 第 4、7、10 条）。
+     *
+     * <p><b>只有 {@code APPROVE_RELEASED} 才建任务</b>：驳回是业务终局，未放行族根本没有
+     * 待恢复的事实。任务键由 {@code (tenantId, draftId, approvalId)} 确定性派生，
+     * 故同一次审批被重复提交时 {@code insertIfAbsent} 必然命中同一行——
+     * 「重复消费」与「进程重启后再来一次」共用同一条幂等通路。</p>
+     */
+    private ResumeTaskRecord taskPlan(ResumeSpec spec, RowAxis axis, TicketApprovalResult result,
+                                      ApprovalFlowDecision decision) {
+        if (decision.event() != ApprovalFlowEvent.APPROVE_RELEASED) {
+            return null;
+        }
+        LocalDateTime now = clock.now();
+        return new ResumeTaskRecord(
+                ResumeTaskPolicy.taskKeyOf(spec.tenantId(), spec.draftId(), result.approvalId()),
+                spec.tenantId(), result.approvalId(), spec.draftId(), spec.pausedRunId(),
+                associationRunIdOf(spec.tenantId(), spec.draftId(), result.approvalId()),
+                spec.sessionId(), ResumeTaskStatus.PENDING, 0,
+                outbox == null ? ResumeTaskPolicy.DEFAULT_MAX_ATTEMPTS : outbox.maxAttempts(),
+                0, now, null, null, "", "", spec.traceId(), now, now);
+    }
+
+    /** 审批返回后的判定（R1 四闸序原样保留；本代只在它<b>之前</b>多加了写前八闸）。 */
+    private ApprovalFlowDecision decideAfter(ResumeSpec spec, RowAxis axis,
+                                             TicketApprovalResult result) {
         if (result.storedStatus() == null || result.viewStatus() == null) {
             // 在册有三类返回<b>不回填草稿态</b>（4042 草稿不可见、4003 入参闸、5003 审计 fail-closed，
             // 见 TicketApprovalService 的 result(...) 形参位）。此时不得凭空补一个态去判定：
             // 裁决未生效 ⇒ 草稿在库面上仍是待审，本代按保守视图收口，零状态轴写、零续链调用。
             if (result.code() == ResultCode.APPROVAL_DRAFT_NOT_FOUND) {
-                return ApprovalResumeOutcome.of(ApprovalFlowDecision.held(
-                        ApprovalFlowEvent.DENIED_FORBIDDEN, axis.state(),
+                return ApprovalFlowDecision.held(ApprovalFlowEvent.DENIED_FORBIDDEN, axis.state(),
                         TicketDraftStatus.PENDING_APPROVAL, ApprovalFlowPolicy.REASON_DRAFT_INVISIBLE,
-                        false), result.approvalId(), NO_CONTINUATION, false, false, 0);
+                        false);
             }
-            return ApprovalResumeOutcome.of(ApprovalFlowDecision.held(ApprovalFlowEvent.RESUME_FAILED,
-                    axis.state(), TicketDraftStatus.PENDING_APPROVAL,
-                    ApprovalFlowPolicy.REASON_NOT_EFFECTIVE, false), result.approvalId(),
-                    NO_CONTINUATION, false, false, 0);
+            return ApprovalFlowDecision.held(ApprovalFlowEvent.RESUME_FAILED, axis.state(),
+                    TicketDraftStatus.PENDING_APPROVAL, ApprovalFlowPolicy.REASON_NOT_EFFECTIVE, false);
         }
         ApprovalFlowContext ctx = new ApprovalFlowContext(spec.tenantId(), spec.approverUserId(),
                 spec.roleAdmin(), spec.draftId(), spec.pausedRunId(), spec.sessionId(), result.code(),
                 result.effective(), statusOf(result.storedStatus()), statusOf(result.viewStatus()),
                 axis.state(), axis.node());
-        ApprovalFlowDecision decision = ApprovalFlowPolicy.decide(ctx);
-        if (!decision.released()) {
-            return ApprovalResumeOutcome.of(decision, result.approvalId(), NO_CONTINUATION, false, false, 0);
-        }
-        String associationRunId = associationRunIdOf(spec.tenantId(), spec.draftId(),
-                result.approvalId());
-        LocalDateTime now = clock.now();
-        int writes;
+        return ApprovalFlowPolicy.decide(ctx);
+    }
+
+    /** 未放行结果的公共形态（零审批写、零状态轴写、零恢复承诺；{@code view} 可空＝未发起读视图）。 */
+    private static ApprovalResumeOutcome noWriteOutcome(ApprovalFlowDecision decision,
+                                                        TicketApprovalResult view) {
+        String approvalId = view == null || view.approvalId() == null ? "" : view.approvalId();
+        return ApprovalResumeOutcome.ofTask(decision, approvalId, NO_CONTINUATION, false, false, 0,
+                ApprovalResumeOutcome.NO_TASK, null, 0, "");
+    }
+
+    /** 幂等键现算（在册闸）：任一入参过不了在册闸即 {@code null}，交前置判定收口为「入参非法」。 */
+    private static String keyOrInvalid(ResumeSpec spec) {
         try {
-            writes = writeAssociationAxis(spec, decision, associationRunId, now);
-        } catch (DuplicateKeyException duplicate) {
-            // 同键重放：关联行已存在（上次恢复已生效），本次零二次写。
-            LOG.info("审批关联行已存在，按幂等重放收口：未产生第二笔状态轴推进（uk_two_workflow_state_run 生效）");
-            return ApprovalResumeOutcome.of(decision, result.approvalId(), NO_CONTINUATION, false, true, 0);
+            return spec.idempotencyKey();
+        } catch (RuntimeException invalidArgs) {
+            LOG.info("审批入参未过在册闸，前置拒绝（零审批写）：{}", invalidArgs.getMessage());
+            return null;
         }
-        String continued = NO_CONTINUATION;
-        if (writes > 0 && decision.event() == ApprovalFlowEvent.APPROVE_RELEASED) {
-            String runId = continuation.continueAfterApproval(spec.tenantId(), spec.approverUserId(),
-                    spec.draftId(), spec.sessionId(), associationRunId, spec.traceId());
-            if (runId != null && !runId.isBlank()) {
-                continued = runId;
-            } else {
-                // 降级装配是合法形态，但必须显形——「批准了却什么都没继续」不能只在返回值里沉默。
-                LOG.warn("批准已放行但续链未产出执行标识：code=AP_FLOW_RESUME_NOT_CONTINUED，"
-                        + "关联行写入={}（本臂 resumed=false）", writes);
-            }
-        }
-        return ApprovalResumeOutcome.of(decision, result.approvalId(), continued,
-                !continued.isEmpty(), false, writes);
     }
 
     /** 关联行标识现算：同一（租户、草稿、审批）必得同一 id，故重复恢复天然收敛为一行。 */
@@ -258,64 +438,11 @@ public class ApprovalSuspensionService {
                 .substring(0, WorkflowStateEventPolicy.KEY_BODY_LENGTH);
     }
 
-    /**
-     * 关联状态轴的三段写：{@code CREATED@APPROVAL}（带真实 draftId）→ {@code RUNNING@APPROVAL}
-     * → 收口态（批准＝{@code SUCCEEDED@AUDIT}，驳回＝{@code CANCELLED@APPROVAL}）。
-     *
-     * <p>物理轴与判定轴<b>刻意不同形</b>：判定说「这次等待从 WAITING_APPROVAL 收口」，
-     * 物理关联行是一条新行（唯一键 {@code uk_two_workflow_state_run} 一 run 一行，
-     * 挂起原行此时可能已终态不可再写）。两轴都在册合法边集内，逐笔经
-     * {@code WorkflowStateRecorder} 的迁移／步序／节点三闸，本件不自建任何写通路。</p>
-     *
-     * @return 实际生效的推进次数（建行不计，重放不计），供「重复批准不涨」断言
-     */
-    private int writeAssociationAxis(ResumeSpec spec, ApprovalFlowDecision decision, String runId,
-                                     LocalDateTime now) {
-        String key0 = WorkflowStateEventPolicy.keyOf(spec.tenantId(), runId,
-                WorkflowRunState.CREATED, WorkflowRunState.CREATED, ASSOCIATION_NODE.code(),
-                WorkflowStateRecorder.INITIAL_STEP);
-        WorkflowStatePO row = WorkflowStateMachine.open(runId, spec.tenantId(), spec.approverUserId(),
-                spec.sessionId(), spec.draftId(), ASSOCIATION_NODE, spec.traceId(), key0, now).row();
-        stateRepository.insert(row);
-        WorkflowStatePO step1 = WorkflowStateMachine.apply(row, WorkflowRunState.RUNNING,
-                ASSOCIATION_NODE, WorkflowStateEventPolicy.keyOf(spec.tenantId(), runId,
-                        WorkflowRunState.CREATED, WorkflowRunState.RUNNING,
-                        ASSOCIATION_NODE.code(), row.getStepSeq() + 1), null, null,
-                row.getVersion(), now).row();
-        if (!stateRepository.advanceCas(step1, row.getVersion())) {
-            throw new IllegalStateException("AP_FLOW_RESUME_CAS_LOST: 关联行首次推进 CAS 判负");
-        }
-        WorkflowRunState closing = closingState(decision);
-        WorkflowNode closingNode = closing == WorkflowRunState.SUCCEEDED
-                ? WorkflowNode.AUDIT : ASSOCIATION_NODE;
-        WorkflowStatePO step2 = WorkflowStateMachine.apply(step1, closing, closingNode,
-                WorkflowStateEventPolicy.keyOf(spec.tenantId(), runId, WorkflowRunState.RUNNING,
-                        closing, closingNode.code(), step1.getStepSeq() + 1),
-                closing == WorkflowRunState.FAILED
-                        ? WorkflowFailureCode.APPROVAL_AUDIT_UNAVAILABLE : null,
-                null, step1.getVersion(), now).row();
-        if (!stateRepository.advanceCas(step2, step1.getVersion())) {
-            throw new IllegalStateException("AP_FLOW_RESUME_CAS_LOST: 关联行收口 CAS 判负");
-        }
-        return 2;
-    }
-
-    /** 收口态由事件决定：批准→SUCCEEDED（必落 AUDIT，满足在册闸 1），驳回→CANCELLED。 */
-    private static WorkflowRunState closingState(ApprovalFlowDecision decision) {
-        if (decision.event() == ApprovalFlowEvent.APPROVE_RELEASED) {
-            return WorkflowRunState.SUCCEEDED;
-        }
-        if (decision.event() == ApprovalFlowEvent.REJECT_CLOSED) {
-            return WorkflowRunState.CANCELLED;
-        }
-        return null;
-    }
-
     /** 读挂起行（一 run 一行由 {@code uk_two_workflow_state_run} 保证；缺行时回退为不可推进位）。 */
     private RowAxis readPausedRow(String pausedRunId) {
         List<WorkflowStatePO> rows = stateRepository.findByRunId(pausedRunId);
         if (rows == null || rows.isEmpty()) {
-            return new RowAxis(true, WorkflowRunState.CREATED, ASSOCIATION_NODE, "");
+            return new RowAxis(true, WorkflowRunState.CREATED, ASSOCIATION_NODE, "", "", "");
         }
         if (rows.size() > 1) {
             throw new IllegalStateException("AP_FLOW_ROW_AMBIGUOUS: 同一 runId 读到 " + rows.size()
@@ -323,11 +450,24 @@ public class ApprovalSuspensionService {
         }
         WorkflowStatePO row = rows.get(0);
         return new RowAxis(false, WorkflowRunState.of(row.getState()),
-                WorkflowNode.valueOf(row.getCurrentNode()), row.getSessionId());
+                WorkflowNode.valueOf(row.getCurrentNode()),
+                row.getSessionId() == null ? "" : row.getSessionId(),
+                row.getTenantId() == null ? "" : row.getTenantId(),
+                row.getDraftId() == null ? "" : row.getDraftId());
     }
 
-    /** 挂起行的最小可读轴（缺失即 {@code missing}，禁把缺行当「已挂起」）。 */
-    private record RowAxis(boolean missing, WorkflowRunState state, WorkflowNode node, String sessionId) {
+    /**
+     * 挂起行的最小可读轴（缺失即 {@code missing}，禁把缺行当「已挂起」）。
+     *
+     * <p><b>R2 扩两轴</b>：{@code tenantId} 与 {@code draftId}。前者是 T15 的唯一落点——
+     * 在册 {@code WorkflowStateRepository#findByRunId} 端口<b>没有</b>租户谓词（D65 冻结签名，
+     * 本代不改），故跨租户读取只能在服务侧比对回读行的租户；后者支撑「挂起记录与 Workflow
+     * 记录一致」校验：主链挂起行的 {@code draft_id} 由 {@code open()} 传入、{@code advance}
+     * 只复制，实测本仓主链当前写空串，故判定设计为「非空必全等，空则退到草稿绑定轴」
+     * （见 {@link ApprovalFlowPolicy.Preflight#draftAxiallyBound()}）。</p>
+     */
+    private record RowAxis(boolean missing, WorkflowRunState state, WorkflowNode node,
+                           String sessionId, String tenantId, String draftId) {
     }
 
     private static ApprovalFlowDecision held(ApprovalFlowEvent event, WorkflowRunState from,

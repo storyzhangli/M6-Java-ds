@@ -1,6 +1,7 @@
 # D69 交付物｜审批与暂停恢复状态流图（现算）
 
 - 生成器：`ApprovalFlowDeliverablesTest#DL-01`；数据源：`WorkflowStateTransitions.assertLegal` 逐对试探
+- 批次 ID：`D69-R2-F4`（P2-01 第 4 条；未注入即 UNKNOWN）
 - 统计口径：节点 8 枚（在册执行态全枚）／试探 64 对／合法有向边 20 条
 - 本代语义：审批只消费 `WAITING_APPROVAL` 的在册出边，**零扩状态枚、零改边表**（DEC-01 甲／DEC-02 甲）
 

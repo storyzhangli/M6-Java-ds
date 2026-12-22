@@ -1,6 +1,7 @@
 # D69 交付物｜人工审批操作审计矩阵（现算）
 
 - 生成器：`ApprovalFlowDeliverablesTest#DL-02`；单元臂替身＝`ApprovalFlowFixtures`（只替库访问，判定全经在册闸）
+- 批次 ID：`D69-R2-F4`（P2-01 第 4 条；未注入即 UNKNOWN）
 - 三载体：`two_ticket_approval`（18 列，审批权威）／`approval-ledger.jsonl`（16 字段，追加审计）／`two_workflow_state` 关联行（16 列，恢复动作留痕）
 - 依据分列：状态轴列＝本族<b>实测</b>；库表与台账列＝在册 `TicketApprovalWriter` 的<b>同方法体 1:1 结构</b>；真库逐臂证据见 `../db/boot-approval-flow.md`
 
@@ -13,7 +14,7 @@
 | APPROVE_RELEASED_notContinued | APPROVE_RELEASED | RESUME_FAILED | AP_FLOW_APPROVED | 1 | 2 | 1 | 随裁决（1:1） | 随裁决（1:1） | 建行＋推进 |
 | REJECT_CLOSED | REJECT_CLOSED | REJECT_CLOSED | AP_FLOW_REJECTED_REASON_KEPT | 1 | 2 | 0 | 随裁决（1:1） | 随裁决（1:1） | 建行＋推进 |
 | DUPLICATE_REPLAYED | DUPLICATE_REPLAYED | DUPLICATE_REPLAYED | AP_FLOW_IDEMPOTENT_REPLAY | 1 | 0 | 0 | 随裁决（1:1） | 随裁决（1:1） | 不写 |
-| DENIED_FORBIDDEN | DENIED_FORBIDDEN | DENIED_FORBIDDEN | AP_FLOW_ROLE_DENIED | 1 | 0 | 0 | 随裁决（1:1） | 随裁决（1:1） | 不写 |
+| DENIED_FORBIDDEN | DENIED_FORBIDDEN | DENIED_FORBIDDEN | AP_FLOW_ROLE_DENIED | 0 | 0 | 0 | 不写 | 不写 | 不写 |
 | WINDOW_LAPSED | WINDOW_LAPSED | WINDOW_LAPSED | AP_FLOW_WINDOW_LAPSED | 1 | 0 | 0 | 随裁决（1:1） | 随裁决（1:1） | 不写 |
 | RESUME_FAILED | RESUME_FAILED | RESUME_FAILED | AP_FLOW_ARGS_INVALID | 1 | 0 | 0 | 随裁决（1:1） | 随裁决（1:1） | 不写 |
 

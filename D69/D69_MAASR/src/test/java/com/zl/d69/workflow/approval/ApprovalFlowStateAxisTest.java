@@ -108,7 +108,7 @@ class ApprovalFlowStateAxisTest {
         IllegalArgumentException gap = assertThrows(IllegalArgumentException.class,
                 () -> new ApprovalSuspensionService.ResumeSpec(ApprovalFlowFixtures.TENANT,
                         ApprovalFlowFixtures.APPROVER, true, "DR-short", ApprovalFlowFixtures.PAUSED_RUN,
-                        "", "APPROVE", "同意", "TRC-D69-0001", "REQ-D69-0001"));
+                        "", "APPROVED", "同意", "TRC-D69-0001", "REQ-D69-0001"));
         assertTrue(gap.getMessage().startsWith("WF_STATE_REJECT_DRAFT_FORM"),
                 "必须复用在册形态闸的码，实=" + gap.getMessage());
         assertEquals(0, repository.insertCount);
@@ -124,7 +124,7 @@ class ApprovalFlowStateAxisTest {
                 TicketDraftStatus.APPROVED, TicketDraftStatus.APPROVED, true), "WFS-" + "77".repeat(16))
                 .applyApproval(new ApprovalSuspensionService.ResumeSpec(ApprovalFlowFixtures.TENANT,
                         ApprovalFlowFixtures.APPROVER, true, ApprovalFlowFixtures.DRAFT,
-                        ApprovalFlowFixtures.PAUSED_RUN, ApprovalFlowFixtures.SESSION, "APPROVE",
+                        ApprovalFlowFixtures.PAUSED_RUN, ApprovalFlowFixtures.SESSION, "APPROVED",
                         "同意", "TRC-D69-0001", "REQ-D69-0001"));
         WorkflowStatePO row = repository.findByRunId(ApprovalSuspensionService.associationRunIdOf(
                 ApprovalFlowFixtures.TENANT, ApprovalFlowFixtures.DRAFT, APPROVAL_ID)).get(0);
@@ -165,7 +165,7 @@ class ApprovalFlowStateAxisTest {
                 TicketDraftStatus.APPROVED, TicketDraftStatus.APPROVED, true), "WFS-" + "77".repeat(16))
                 .applyApproval(new ApprovalSuspensionService.ResumeSpec(ApprovalFlowFixtures.TENANT,
                         ApprovalFlowFixtures.APPROVER, true, ApprovalFlowFixtures.DRAFT,
-                        ApprovalFlowFixtures.PAUSED_RUN, ApprovalFlowFixtures.SESSION, "APPROVE",
+                        ApprovalFlowFixtures.PAUSED_RUN, ApprovalFlowFixtures.SESSION, "APPROVED",
                         "同意", "TRC-D69-0001", "REQ-D69-0001"));
         WorkflowStatePO written = repository.findByRunId(ApprovalSuspensionService.associationRunIdOf(
                 ApprovalFlowFixtures.TENANT, ApprovalFlowFixtures.DRAFT, APPROVAL_ID)).get(0);
@@ -186,7 +186,7 @@ class ApprovalFlowStateAxisTest {
                         .applyApproval(new ApprovalSuspensionService.ResumeSpec(
                                 ApprovalFlowFixtures.TENANT, ApprovalFlowFixtures.APPROVER, true,
                                 ApprovalFlowFixtures.DRAFT, ApprovalFlowFixtures.PAUSED_RUN,
-                                ApprovalFlowFixtures.SESSION, "APPROVE", "同意", "TRC-D69-0001",
+                                ApprovalFlowFixtures.SESSION, "APPROVED", "同意", "TRC-D69-0001",
                                 "REQ-D69-0001")));
         assertTrue(lost.getMessage().startsWith("AP_FLOW_RESUME_CAS_LOST"), "实=" + lost.getMessage());
         assertEquals(0, repository.casApplied);
@@ -219,7 +219,7 @@ class ApprovalFlowStateAxisTest {
                 TicketDraftStatus.REJECTED, TicketDraftStatus.REJECTED, true), "")
                 .applyApproval(new ApprovalSuspensionService.ResumeSpec(ApprovalFlowFixtures.TENANT,
                         ApprovalFlowFixtures.APPROVER, true, ApprovalFlowFixtures.DRAFT,
-                        ApprovalFlowFixtures.PAUSED_RUN, ApprovalFlowFixtures.SESSION, "REJECT",
+                        ApprovalFlowFixtures.PAUSED_RUN, ApprovalFlowFixtures.SESSION, "REJECTED",
                         "证据不足，需补充停机时的报警码", "TRC-D69-0001", "REQ-D69-0001"));
         WorkflowStatePO row = repository.findByRunId(ApprovalSuspensionService.associationRunIdOf(
                 ApprovalFlowFixtures.TENANT, ApprovalFlowFixtures.DRAFT, APPROVAL_ID)).get(0);
