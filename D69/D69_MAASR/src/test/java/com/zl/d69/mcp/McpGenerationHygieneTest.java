@@ -284,14 +284,14 @@ class McpGenerationHygieneTest {
                 }
             }
         }
-        // 臂 2｜仓根（cwd/../.. = M6-Java-ds）：枚举在册代际目录，判据是「恰为 D64＋D65＋D66＋D67＋D69」。
-        // 在册事实纠偏（DEC-15 甲，本代更新）：本仓根按设计存在四枚已 commit 的前代目录
+        // 臂 2｜仓根（cwd/../.. = M6-Java-ds）：枚举在册代际目录，判据是「恰为 D64＋D65＋D66＋D67＋D68＋D69」。
+        // 在册事实纠偏（DEC-15 甲，本代更新）：本仓根按设计存在五枚已 commit 的前代目录
         // ——D64「D64 项目迭代」／D65「D65 项目迭代 R1」／D66「D66 项目迭代 R1」
-        // ／D67「D67 项目迭代 R2」（本代骨架的直接来源），D69 为本代。
-        // 迁移脚本把本判据的字面量里的 D66 一并替换成 D69，于是 D67 目录在册却不在期望集内，
-        // D69 落仓即判红（ 基线三枚红项之一，见 logs/D69/D69-run-1-baseline-boot.log）：
-        // 红的是"判据未随在册代际更新"，不是"整代夹带"。判定仍是封闭集合——
-        // D60~D63 一旦出现即红，禁止改成"包含即绿"。
+        // ／D67「D67 项目迭代 R2」／D68「D68 项目迭代 R1」（本代骨架的直接来源），D69 为本代。
+        // 迁移脚本把本判据字面量里的上一代目录名统一替换成 D69，于是 D68 目录在册却不在期望集内，
+        // D69 落仓即判红（基线三枚红项之一，见 logs/D69/D69-run-1-baseline-boot.log）：
+        // 红的是「判据未随在册代际更新」，不是「整代夹带」。判定仍是封闭集合——
+        // D60~D63 一旦出现即红，禁止改成「包含即绿」。
         try (var s = Files.list(Paths.get("..", ".."))) {
             for (Path p : s.toList()) {
                 String n = p.getFileName().toString();
@@ -301,14 +301,15 @@ class McpGenerationHygieneTest {
             }
         }
         java.util.Collections.sort(generations);
-        assertEquals(List.of("D64", "D65", "D66", "D67", "D69"), generations,
-                "本仓在册代际目录应恰为 [D64, D65, D66, D67, D69]（D64／D65／D66／D67＝已 commit 的前代，"
+        assertEquals(List.of("D64", "D65", "D66", "D67", "D68", "D69"), generations,
+                "本仓在册代际目录应恰为 [D64, D65, D66, D67, D68, D69]（D64～D68＝已 commit 的前代，"
                         + "D69＝本代；D60~D63 属跨仓迁移来源，按设计不得出现在 M6-Java-ds 内），实=" + generations);
         assertEquals(List.of(), copies,
                 "代际根 D69 内不得出现非本代模块目录副本（本代迁移的落件面以 docs/temp_docs/D69/"
-                        + "D69-scan-migration-v2.md 现算为准：639 件全共有，67 件差异＝"
-                        + "19 件纯注释文案／29 件仅导入面／14 件含真实代码差异，零业务语义新增；"
-                        + "v1 的位置对齐口径因插入行整体下移而虚报差异，已弃用），实=" + copies);
+                        + "D69-scan-migration-diff.md 现算为准：路径与内容双侧归一后 D68＝652／D69＝652，"
+                        + "独有 0／0；等价 594 件，差异 58 件＝12 件纯代际署名文案／2 件仅行序"
+                        + "／44 件仅 import 面／2 件含非 import 差异行（核为内联全限定名与具名导入的等价重写），"
+                        + "零业务语义新增），实=" + copies);
     }
     @Test
     @DisplayName("G8b 前代模块零删除自证（跨仓路径；本仓不存在则 NOT RUN，禁当通过）")

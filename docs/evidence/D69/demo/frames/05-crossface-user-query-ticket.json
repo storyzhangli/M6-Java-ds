@@ -1,0 +1,1 @@
+{"recordName":"05-crossface-user-query-ticket","raw":"MCP={\"toolName\":\"query_ticket\",\"status\":\"DENIED\",\"reasonCode\":\"TOOL_DENIED_ROLE\",\"message\":\"denied\",\"items\":[],\"totalCount\":0,\"__isError\":\"true\"} NATIVE={\"code\":4001,\"msg\":\"TOOL_DENIED_ROLE: 角色不足（requireAdmin 拒绝）\",\"data\":null}","dataPayload":null}
