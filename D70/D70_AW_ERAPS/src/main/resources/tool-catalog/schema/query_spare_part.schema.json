@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-catalog/schema/query_spare_part.schema.json",
+  "name": "query_spare_part",
+  "description": "查询设备备件信息（三档探测）：表格档存在时返回库存真值（数量/单位/观测时点）；表缺失时返回语料证据片段（三要素 UNKNOWN）；全不可达时 TOOL_DATA_UNAVAILABLE。不得据本结果判断有货/无货。何时用：用户询问备件型号、库存或观测时点。何时不该用：下单采购或修改备件台账（写面被结构性禁止）。",
+  "x-tool-risk": "R1_READONLY_STATIC",
+  "x-side-effect": "NONE",
+  "x-timeout-millis": 3000,
+  "x-permission-rule": "AccessGuard.require + 归因三态过滤（档①行锚/档②文档锚，同 search_fault_manual 口径）；档位判定日志单行外显（stage=1A/1B/2/3）",
+  "x-data-availability": "TABLE_DERIVED / DOCUMENT_EVIDENCE / UNAVAILABLE（三档，D-01）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "oneOf": [
+    { "required": ["deviceModel"] },
+    { "required": ["partKeyword"] }
+  ],
+  "properties": {
+    "deviceModel": {
+      "type": "string",
+      "description": "设备型号（与 partKeyword 二选一必填）。允许字母数字、空格、点、下划线、连字符，最长 64。",
+      "pattern": "^[A-Za-z0-9 ._-]{1,64}$"
+    },
+    "partKeyword": {
+      "type": "string",
+      "description": "备件关键字（与 deviceModel 二选一必填），1-64 字符，可中文。",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9 ._一-龥-]{1,64}$"
+    },
+    "documentId": {
+      "type": "string",
+      "description": "可选：限定历史表格轨/语料所属文档编号。",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    }
+  }
+}

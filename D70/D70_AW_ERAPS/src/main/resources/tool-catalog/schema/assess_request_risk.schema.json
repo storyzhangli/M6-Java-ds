@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-catalog/schema/assess_request_risk.schema.json",
+  "name": "assess_request_risk",
+  "description": "读取在册工具的契约风险声明：回显风险档、副作用档、写面是否已放行、单次超时与返回条数上限、入参白名单与权限规则原文。何时用：调用前确认某工具是否在册、属哪一风险档。何时不该用：本工具不执行任何业务读写，也不构成放行凭据——真实调用仍须过工具链 G1 至 G4 四道闸；未在册名只回显 registered=false。",
+  "x-tool-risk": "R1_READONLY_STATIC",
+  "x-side-effect": "NONE",
+  "x-timeout-millis": 3000,
+  "x-permission-rule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT，判定权威在 ToolInvokeService G3）；本工具读全局契约面不读租户行数据，故 PermissionScope 三轴不参与裁剪——这是「无数据轴」而非「ALL 绕过」，禁被读成越权通道",
+  "x-data-availability": "CATALOG_DERIVED",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["toolName"],
+  "properties": {
+    "toolName": {
+      "type": "string",
+      "description": "待查工具名（必填）。小写字母数字与下划线，最长 64；未在册名不报错，返回 registered=false。",
+      "pattern": "^[a-z0-9_]{1,64}$"
+    },
+    "runId": {
+      "type": "string",
+      "description": "可选：所属工作流 run 标识，仅用于与节点轨迹对账，不参与任何判定。",
+      "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+    }
+  }
+}
