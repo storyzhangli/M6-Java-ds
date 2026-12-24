@@ -1,0 +1,78 @@
+# D71 当日交付物二｜workflow-eval 首轮回放结果（含误分类清单）
+
+> 本件与数据集件同批、同源、同一次回放现算；批次标识 `D71-F5-final`，生成时刻 2026-12-24 18:08:02。
+> 数据集规模：`24` 例／3 文档 8 分块（在册语料单源）。
+
+## 0. 首轮口径
+
+| 指标 | 现算值 |
+|---|---|
+| 四态计数 | `[PASS=24, FAIL=0, BLOCKED=0, NOT_RUN=0]` |
+| 分桶（总/过/未过/阻塞/未跑） | `[NORMAL:4/4/0/0/0, LOW_CONFIDENCE_CLARIFY:4/4/0/0/0, NO_EVIDENCE:4/4/0/0/0, PERMISSION_DENIED:4/4/0/0/0, TOOL_ERROR:4/4/0/0/0, APPROVAL_REJECTED:4/4/0/0/0]` |
+| 通过率 | `100.00%` |
+| 断言总数 | `228` |
+| 未过断言 | `0` |
+| 误分类条数 | `0` |
+| 判据失败频次 | `[]` |
+| 观测终态集 | `[FAILED, RUNNING, WAITING_INPUT, CANCELLED, WAITING_APPROVAL, SUCCEEDED, EXPIRED]` |
+
+## 1. 逐例观测轴（首轮全量，24 行）
+
+| 标识 | 类别 | 判定 | 分支/置信/结论 | 派发 | 拒绝码 | 证据命中 | 恢复（处置/依据/收口/重驱） | 审批（事件/依据/目标态/放行） | 在册终态 | 声明终态 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| WWE-01 | NORMAL | PASS | KNOWLEDGE_QA/HIGH/ANSWER | true | - | DOC-CNC-COOLING-001-C01+DOC-CNC-COOLING-001-C02 | - | - | SUCCEEDED | SUCCEEDED |
+| WWE-02 | NORMAL | PASS | DEVICE_STATUS/HIGH/ANSWER | true | - | DOC-CNC-COOLING-001-C02 | - | - | SUCCEEDED | SUCCEEDED |
+| WWE-03 | NORMAL | PASS | TICKET_QUERY/HIGH/ANSWER | true | - | DOC-WORKORDER-SPEC-003-C01+DOC-WORKORDER-SPEC-003-C02 | - | - | SUCCEEDED | SUCCEEDED |
+| WWE-04 | NORMAL | PASS | TICKET_DRAFT/HIGH/DEFER_TO_HUMAN | true | - | DOC-CNC-COOLING-001-C01+DOC-WORKORDER-SPEC-003-C01 | - | - | WAITING_APPROVAL | WAITING_APPROVAL |
+| WWE-05 | LOW_CONFIDENCE_CLARIFY | PASS | CLARIFY/LOW/CLARIFY | false | - | - | - | - | WAITING_INPUT | WAITING_INPUT |
+| WWE-06 | LOW_CONFIDENCE_CLARIFY | PASS | CLARIFY/LOW/CLARIFY | false | - | - | - | - | WAITING_INPUT | WAITING_INPUT |
+| WWE-07 | LOW_CONFIDENCE_CLARIFY | PASS | CLARIFY/LOW/CLARIFY | false | - | - | - | - | WAITING_INPUT | WAITING_INPUT |
+| WWE-08 | LOW_CONFIDENCE_CLARIFY | PASS | CLARIFY/LOW/CLARIFY | false | - | - | - | - | WAITING_INPUT | WAITING_INPUT |
+| WWE-09 | NO_EVIDENCE | PASS | KNOWLEDGE_QA/HIGH/ANSWER | true | - | - | CLOSE_WITH_ANSWER/FALLBACK_BY_EMPTY_EVIDENCE/SUCCEEDED/false | - | SUCCEEDED | SUCCEEDED |
+| WWE-10 | NO_EVIDENCE | PASS | KNOWLEDGE_QA/HIGH/ANSWER | true | - | - | CLOSE_WITH_ANSWER/FALLBACK_BY_EMPTY_EVIDENCE/SUCCEEDED/false | - | SUCCEEDED | SUCCEEDED |
+| WWE-11 | NO_EVIDENCE | PASS | KNOWLEDGE_QA/HIGH/ANSWER | true | - | - | CLOSE_WITH_ANSWER/FALLBACK_BY_EMPTY_EVIDENCE/SUCCEEDED/false | - | SUCCEEDED | SUCCEEDED |
+| WWE-12 | NO_EVIDENCE | PASS | KNOWLEDGE_QA/HIGH/ANSWER | true | - | - | DEFER_TO_HUMAN/DEFER_BY_BUSINESS_CONFLICT/SUCCEEDED/false | - | SUCCEEDED | SUCCEEDED |
+| WWE-13 | PERMISSION_DENIED | PASS | KNOWLEDGE_QA/HIGH/DENIED | false | TOOL_DENIED_CONTEXT | - | - | - | FAILED | FAILED |
+| WWE-14 | PERMISSION_DENIED | PASS | DEVICE_STATUS/HIGH/DENIED | false | TOOL_DENIED_SCOPE | - | - | - | FAILED | FAILED |
+| WWE-15 | PERMISSION_DENIED | PASS | TICKET_QUERY/HIGH/DENIED | false | TOOL_DENIED_ROLE | - | - | - | FAILED | FAILED |
+| WWE-16 | PERMISSION_DENIED | PASS | TICKET_DRAFT/HIGH/DENIED | false | TOOL_SIDE_EFFECT_FORBIDDEN | - | - | - | FAILED | FAILED |
+| WWE-17 | TOOL_ERROR | PASS | DEVICE_STATUS/HIGH/ANSWER | true | - | - | RETRY_REDRIVE/REDRIVE_ALLOWED/RUNNING/true | - | RUNNING | RUNNING |
+| WWE-18 | TOOL_ERROR | PASS | DEVICE_STATUS/HIGH/ANSWER | true | - | - | TERMINATE/BLOCKED_BY_ATTEMPT_CAP/FAILED/false | - | FAILED | FAILED |
+| WWE-19 | TOOL_ERROR | PASS | DEVICE_STATUS/HIGH/ANSWER | true | - | - | TERMINATE/BLOCKED_BY_CHAIN_BUDGET/EXPIRED/false | - | EXPIRED | EXPIRED |
+| WWE-20 | TOOL_ERROR | PASS | TICKET_QUERY/HIGH/ANSWER | true | - | - | TERMINATE/BLOCKED_BY_RETRYABLE_ON/FAILED/false | - | FAILED | FAILED |
+| WWE-21 | APPROVAL_REJECTED | PASS | TICKET_DRAFT/HIGH/DEFER_TO_HUMAN | true | - | - | - | REJECT_CLOSED/AP_FLOW_REJECTED_REASON_KEPT/CANCELLED/true | CANCELLED | CANCELLED |
+| WWE-22 | APPROVAL_REJECTED | PASS | TICKET_DRAFT/HIGH/DEFER_TO_HUMAN | true | - | - | - | DENIED_FORBIDDEN/AP_FLOW_ROLE_DENIED/-/false | WAITING_APPROVAL | WAITING_APPROVAL |
+| WWE-23 | APPROVAL_REJECTED | PASS | TICKET_DRAFT/HIGH/DEFER_TO_HUMAN | true | - | - | - | WINDOW_LAPSED/AP_FLOW_WINDOW_LAPSED/-/false | WAITING_APPROVAL | WAITING_APPROVAL |
+| WWE-24 | APPROVAL_REJECTED | PASS | TICKET_DRAFT/HIGH/DEFER_TO_HUMAN | true | - | - | - | DUPLICATE_REPLAYED/AP_FLOW_IDEMPOTENT_REPLAY/-/false | WAITING_APPROVAL | WAITING_APPROVAL |
+
+## 2. 误分类清单
+
+首轮实测 **0 条**（口径：逐判据 `预期≠观测` 的断言条数）。全绿不等于评测失效——支撑证据见 §3 否证臂。
+
+## 3. 否证臂（改了预期就一定红，证明评测不是自评自绿）
+
+| 变异 | 触发判据 | 结果 |
+|---|---|---|
+| 把 WWE-01 预期分支改成 `DEVICE_STATUS` | ROUTE_BRANCH | 整例判 `FAIL`（断言 9 条中未过 1 条） |
+| 把 WWE-01 预期终态改成 `FAILED` | FINAL_STATE_REACHABLE＋VERDICT_STATE_COHERENT | 整例判 `FAIL`（断言 9 条中未过 2 条） |
+| 把 WWE-01 证据块换成不存在块 | EVIDENCE_HIT | 整例判 `FAIL`（断言 9 条中未过 1 条） |
+
+否证臂与首轮结果同进程现算（非引用 `EP-5` 的口头结论），变异样例只在内存中构造，**不写回数据集**。
+
+## 4. 与在册判定面的对账
+
+| 判定面 | 本代调用点 | 首轮观测到的取值面 |
+|---|---|---|
+| `IntentRouter#route` | `EvalReplayRunner#replay` | 分支 [KNOWLEDGE_QA, DEVICE_STATUS, TICKET_QUERY, TICKET_DRAFT, CLARIFY]；结论 [ANSWER, DEFER_TO_HUMAN, CLARIFY, DENIED] |
+| `RouteGate`（拒绝码轴） | 同上（经路由内部） | 拒绝码 [TOOL_DENIED_CONTEXT, TOOL_DENIED_SCOPE, TOOL_DENIED_ROLE, TOOL_SIDE_EFFECT_FORBIDDEN] |
+| `RecoveryPolicy#decide` | 同上 | 处置 [CLOSE_WITH_ANSWER, DEFER_TO_HUMAN, RETRY_REDRIVE, TERMINATE]；依据 [FALLBACK_BY_EMPTY_EVIDENCE, DEFER_BY_BUSINESS_CONFLICT, REDRIVE_ALLOWED, BLOCKED_BY_ATTEMPT_CAP, BLOCKED_BY_CHAIN_BUDGET, BLOCKED_BY_RETRYABLE_ON] |
+| `ApprovalFlowPolicy#decide` | 同上 | 事件 [REJECT_CLOSED, DENIED_FORBIDDEN, WINDOW_LAPSED, DUPLICATE_REPLAYED] |
+| `WorkflowStateTransitions` | `WorkflowEvalSuite#reachableStates`（BFS） | 可达 8 态、合法边 20 条 |
+| `KnowledgeCorpus` | `EvalCorpus#fromClasspath` | 3 文档／8 分块（零第二语料副本） |
+
+## 5. 未验证项与边界
+
+1. 真库臂（`EvalReplayBootTest`，门控 `D71_BOOT_RUN=true`）：本轮已开启，结论见测试报告同批行。
+2. 本件为<b>静态判定面</b>回放结果，不含模型生成质量评测；话术→分支的判定全部由在册打分件现算，零 LLM 参与（DEC-04 甲）。
+3. 数据集预期值由取地探针在真件上现算后回填（`docs/temp_docs/D71/D71GroundProbe*.java`），故首轮全绿的含义是"在册行为与业务标准一致"，不是"标准写成永真"。
+4. run-1 型 `target` 被外部清空的异常根因未定位（已登记遗留，非业务缺陷）；本轮所有基线数字取自 `target` 完整轮。

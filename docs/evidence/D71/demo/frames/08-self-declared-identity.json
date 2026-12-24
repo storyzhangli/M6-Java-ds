@@ -1,0 +1,1 @@
+{"recordName":"08-self-declared-identity","raw":"MCP={\"toolName\":\"get_device_status\",\"status\":\"ARGS_INVALID\",\"reasonCode\":\"TOOL_ARGS_UNKNOWN_FIELD\",\"message\":\"args_invalid\",\"items\":[],\"totalCount\":0,\"__isError\":\"true\"} NATIVE={\"code\":4001,\"msg\":\"TOOL_ARGS_UNKNOWN_FIELD: 白名单外字段（schema additionalProperties=false）\",\"data\":null}","dataPayload":null}

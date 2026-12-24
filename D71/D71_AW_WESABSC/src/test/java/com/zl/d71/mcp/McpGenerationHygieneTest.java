@@ -284,12 +284,13 @@ class McpGenerationHygieneTest {
                 }
             }
         }
-        // 臂 2｜仓根（cwd/../.. = M6-Java-ds）：枚举在册代际目录，判据是「恰为 D64＋D65＋D66＋D67＋D68＋D69＋D71」。
-        // 在册事实纠偏（DEC-15 甲，本代随在册代际更新）：本仓根按设计存在六枚已 commit 的前代目录
+        // 臂 2｜仓根（cwd/../.. = M6-Java-ds）：枚举在册代际目录，判据是「恰为 D64＋D65＋D66＋D67＋D68＋D69＋D70＋D71」。
+        // 在册事实纠偏（D71 DEC-09 甲，本代随在册代际更新）：本仓根按设计存在七枚已 commit 的前代目录
         // ——D64「D64 项目迭代」／D65「D65 项目迭代 R1」／D66「D66 项目迭代 R1」
-        // ／D67「D67 项目迭代 R2」／D68「D68 项目迭代 R1」／D69「D69 项目迭代 R1＋R2」（本代骨架的直接来源），
-        // D71 为本代。迁移脚本把本判据字面量里的上一代目录名统一替换成 D71，于是 D69 目录在册却不在
-        // 期望集内，D71 落仓即判红（基线四枚红项之一 R-1，见 logs/D71/D71-run-1-baseline-boot.log）：
+        // ／D67「D67 项目迭代 R2」／D68「D68 项目迭代 R1」／D69「D69 项目迭代 R1＋R2」
+        // ／D70「D70 项目迭代 R1」（本代骨架的直接来源），D71 为本代。迁移脚本把本判据字面量里的上一代目录名
+        // 统一替换成 D71，于是 D70 目录在册却不在期望集内，D71 落仓即判红（基线四枚红项之一 R-1，
+        // 见 logs/D71/D71-run-2-baseline-probe.log 与 docs/temp_docs/D71/D71-scan-01-基线迁移与红项.md §4）：
         // 红的是「判据未随在册代际更新」，不是「整代夹带」。判定仍是封闭集合——
         // D60~D63 一旦出现即红，禁止改成「包含即绿」。
         try (var s = Files.list(Paths.get("..", ".."))) {
@@ -301,14 +302,14 @@ class McpGenerationHygieneTest {
             }
         }
         java.util.Collections.sort(generations);
-        assertEquals(List.of("D64", "D65", "D66", "D67", "D68", "D69", "D71"), generations,
-                "本仓在册代际目录应恰为 [D64, D65, D66, D67, D68, D69, D71]（D64～D69＝已 commit 的前代，"
+        assertEquals(List.of("D64", "D65", "D66", "D67", "D68", "D69", "D70", "D71"), generations,
+                "本仓在册代际目录应恰为 [D64, D65, D66, D67, D68, D69, D70, D71]（D64～D70＝已 commit 的前代，"
                         + "D71＝本代；D60~D63 属跨仓迁移来源，按设计不得出现在 M6-Java-ds 内），实=" + generations);
         assertEquals(List.of(), copies,
                 "代际根 D71 内不得出现非本代模块目录副本（本代迁移的落件面以 docs/temp_docs/D71/"
-                        + "D71-scan-migration-diff-raw.txt 现算为准：路径与内容双侧归一后 D69＝686／D71＝686，"
-                        + "独有 0／0；等价 629 件，差异 57 件＝46 件仅 import 面／10 件仅代际署名文案"
-                        + "／1 件仅缩进（WorkflowStateMachine 前导空格，Trim 后全等），"
+                        + "D71-scan-migration-diff-raw.txt 现算为准：路径与内容双侧归一后 D70＝698／D71＝698，"
+                        + "独有 0／0；等价 660 件，差异 38 件＝30 件仅 import 面／8 件仅代际引用注释清理"
+                        + "（逐行移位无关比对：删 D70 扫描/日志路径引用、全限定名改 import 短名，判定式逐字同值），"
                         + "零业务语义新增），实=" + copies);
     }
     @Test
