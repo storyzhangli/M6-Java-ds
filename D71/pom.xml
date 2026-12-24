@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <packaging>pom</packaging>
+    <modules>
+        <module>D71_AW_WESABSC</module>
+    </modules>
+
+    <groupId>org.ai.m6ds.qw</groupId>
+    <artifactId>D71</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.16</version>
+        <relativePath/>
+    </parent>
+
+    <properties>
+        <dashscope.sdk.version>2.23.6</dashscope.sdk.version>
+        <opanai.java.verison>4.107.0</opanai.java.verison>
+        <java.version>21</java.version>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <maven.compiler.release>21</maven.compiler.release>
+        <mybatis-plus.version>3.5.17</mybatis-plus.version>
+        <!-- D55-R02（DEF-03 收口）：构建闸门插件版本纳入属性治理，不在插件块内散落硬编码 -->
+        <maven-enforcer-plugin.version>3.3.0</maven-enforcer-plugin.version>
+        <!-- 阈值提为属性：使闸门可在不改 pom 的前提下被 -D 覆盖，从而支持负向验证（证明确实会拒绝） -->
+        <enforce.java.range>[21,)</enforce.java.range>
+        <enforce.maven.range>[3.9,)</enforce.maven.range>
+        <!--
+            Spring Cloud / Spring Cloud Alibaba 版本红线（与 Spring Boot 3.5.16 严格对应）：
+            - Spring Cloud 2025.0.0       ↔ Spring Boot 3.5.x
+            - Spring Cloud Alibaba 2025.0.0.0 ↔ Spring Cloud 2025.0.x
+        -->
+        <spring-cloud.version>2025.0.0</spring-cloud.version>
+        <spring-cloud-alibaba.version>2025.0.0.0</spring-cloud-alibaba.version>
+        <!--
+            Spring AI 版本红线（D01 引入）：
+            - 锁定 1.1.x 线最终补丁版 1.1.8，与 Spring Boot 3.5.x 兼容；
+            - 通过 spring-ai-bom 统一治理全系构件版本，子模块不得散落硬编码版本；
+            - 禁止升级到 Spring AI 2.x，禁止使用动态版本（LATEST/RELEASE/区间版本）。
+        -->
+        <spring-ai.version>1.1.8</spring-ai.version>
+        <!-- D27：与 spring-ai-pdf-document-reader 1.1.8 实际传递版本保持一致。 -->
+        <pdfbox.version>3.0.7</pdfbox.version>
+    </properties>
+    <!--
+    依赖版本统一管理：继承父 POM 后，通过 import 引入两个 BOM，
+    保证 spring-cloud / spring-cloud-alibaba 组件版本互相兼容，避免手动指定版本冲突。
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- D46/D-01(A1)：victools 三件 pin=4.38.0，解 dashscope 传递 4.31.1 nearest-wins 冲突（F01，零联网） -->
+            <dependency><groupId>com.github.victools</groupId><artifactId>jsonschema-generator</artifactId><version>4.38.0</version></dependency>
+            <dependency><groupId>com.github.victools</groupId><artifactId>jsonschema-module-jackson</artifactId><version>4.38.0</version></dependency>
+            <dependency><groupId>com.github.victools</groupId><artifactId>jsonschema-module-swagger-2</artifactId><version>4.38.0</version></dependency>
+            <!--
+                D01 新增：Spring AI BOM（import 范围）。
+                统一约束 spring-ai-starter-model-deepseek 及其传递的 spring-ai-* 构件版本为 1.1.8；
+                1.1.x 为 GA 制品，Maven Central（本机经阿里云公共仓库代理）直接提供，无需额外 <repositories>。
+            -->
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.pdfbox</groupId>
+                <artifactId>pdfbox</artifactId>
+                <version>${pdfbox.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!--mybatis plus extension-->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-generator</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <!--分页插件扩展-->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-jsqlparser</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <!-- ========== SpringBoot3 专用MP starter ========== -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <!-- 编译插件：必须3.11.0+，完美支持JDK21 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <source>21</source>
+                    <target>21</target>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+
+            <!-- Spring Boot 打包插件：和Spring Boot版本一致 -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>3.5.16</version>
+            </plugin>
+
+            <!--
+                D55-R02 新增（DEF-03 收口，主流方案）：构建前置闸门。
+                原先本仓版本约束只靠 properties 声明，属"软约束"——用 JDK 17 或 Maven 3.6
+                一样能编译到一半才炸。这里在 validate 阶段硬失败，使不合规环境在
+                依赖解析与编译之前即被拒绝。
+                规则集刻意保守：只锁 JDK 与 Maven 版本，不加 requireUpperBoundDeps /
+                dependencyConvergence，因为本仓 compile 树内 mcp-core 等传递依赖存在
+                上抬与收敛差异（见 docs/evidence/D55/dependency/transitive-risk.md），
+                加收敛规则会把可接受的现状直接判死，超出本轮需求边界。
+                插件版本 3.3.0 = 本机离线仓内最新在场版本（非 3.5.0），见
+                docs/evidence/D55/scan/r02-localrepo-evidence.md。
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>${maven-enforcer-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>enforce-build-baseline</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <fail>true</fail>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>${enforce.java.range}</version>
+                                    <message>本仓基线 JDK 21：编译已开 release=21，低版本 JDK 会在编译期产生误导性错误，请在 validate 阶段即拒绝。</message>
+                                </requireJavaVersion>
+                                <requireMavenVersion>
+                                    <version>${enforce.maven.range}</version>
+                                    <message>本仓基线 Maven 3.9.16：低于 3.9 的解析器对 spring-ai-bom 的导入行为不一致。</message>
+                                </requireMavenVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

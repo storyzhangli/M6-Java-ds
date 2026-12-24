@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-catalog/schema/get_ticket_detail.schema.json",
+  "name": "get_ticket_detail",
+  "description": "按派生标识回读工单候选详情，与 query_ticket 返回的 CAND- 引用闭环。候选 11 字段白名单视图：症状逐条截断、缺项仅条数与类别、candidateOnly 恒 true；本阶段无工单主数据，详情来自当前身份会话重算，跨身份引用与不存在响应同型。何时用：查看候选完整症状与缺项。何时不该用：查他人会话派生的引用（必被拒）或期待工单流转信息。",
+  "x-tool-risk": "R2_READONLY_SCOPED",
+  "x-side-effect": "NONE",
+  "x-timeout-millis": 3000,
+  "x-permission-rule": "不加 requireAdmin（D-05：会话自有资源，加门则用户查不到自己的候选）；归属轴=G1 schema pattern（^CAND-[0-9a-f]{12}$）→adapter ownerTag（sha256(actorUserId) 前 4 位）比较→非本人派生 namespace 抛与 requireOwnedSession 同型异常（F10）→桥 AUTH_FORBIDDEN→mapAuthDeniedCode default 分支→TOOL_DENIED_SCOPE（H3：query_ticket 硬编码名单未扩，新工具天然 default）；ownerTag 属本人而无候选→TOOL_EMPTY；两态响应数据面同型（items=[]、totalCount=0，KP3 不泄露存在性）",
+  "x-data-availability": "SESSION_DERIVED",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ticketRef"],
+  "properties": {
+    "ticketRef": {
+      "type": "string",
+      "description": "query_ticket 返回的派生引用：CAND- + ownerTag(4hex) + contentTag(8hex)。非业务工单号，跨身份使用必被拒且与不存在同型。",
+      "pattern": "^CAND-[0-9a-f]{12}$",
+      "minLength": 17,
+      "maxLength": 17
+    }
+  }
+}
