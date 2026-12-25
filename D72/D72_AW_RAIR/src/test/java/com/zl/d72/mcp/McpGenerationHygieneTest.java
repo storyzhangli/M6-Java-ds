@@ -284,13 +284,13 @@ class McpGenerationHygieneTest {
                 }
             }
         }
-        // 臂 2｜仓根（cwd/../.. = M6-Java-ds）：枚举在册代际目录，判据是「恰为 D64＋D65＋D66＋D67＋D68＋D69＋D70＋D72」。
-        // 在册事实纠偏（DEC-09 甲，本代随在册代际更新）：本仓根按设计存在七枚已 commit 的前代目录
+        // 臂 2｜仓根（cwd/../.. = M6-Java-ds）：枚举在册代际目录，判据是「恰为 D64＋D65＋D66＋D67＋D68＋D69＋D70＋D71＋D72」。
+        // 在册事实纠偏（DEC-09 甲，本代随在册代际更新）：本仓根按设计存在八枚已 commit 的前代目录
         // ——D64「D64 项目迭代」／D65「D65 项目迭代 R1」／D66「D66 项目迭代 R1」
         // ／D67「D67 项目迭代 R2」／D68「D68 项目迭代 R1」／D69「D69 项目迭代 R1＋R2」
-        // ／D70「D70 项目迭代 R1」（本代骨架的直接来源），D72 为本代。迁移脚本把本判据字面量里的上一代目录名
-        // 统一替换成 D72，于是 D70 目录在册却不在期望集内，D72 落仓即判红（基线四枚红项之一 R-1，
-        // 见 logs/D72/D72-run-2-baseline-probe.log 与 docs/temp_docs/D72/D72-scan-01-基线迁移与红项.md §4）：
+        // ／D70「D70 项目迭代 R1」／D71「D71 项目迭代」（本代骨架的直接来源），D72 为本代。迁移脚本把本判据字面量里的上一代目录名
+        // 统一替换成 D72，于是 D71 目录在册却不在期望集内，D72 落仓即判红（基线四枚红项之一 R-1，
+        // 见 logs/D72/D72-run-1-baseline-full.log 与 docs/temp_docs/D72/D72-scan-01-骨架基线与既有面.md §4）：
         // 红的是「判据未随在册代际更新」，不是「整代夹带」。判定仍是封闭集合——
         // D60~D63 一旦出现即红，禁止改成「包含即绿」。
         try (var s = Files.list(Paths.get("..", ".."))) {
@@ -302,8 +302,8 @@ class McpGenerationHygieneTest {
             }
         }
         java.util.Collections.sort(generations);
-        assertEquals(List.of("D64", "D65", "D66", "D67", "D68", "D69", "D70", "D72"), generations,
-                "本仓在册代际目录应恰为 [D64, D65, D66, D67, D68, D69, D70, D72]（D64～D70＝已 commit 的前代，"
+        assertEquals(List.of("D64", "D65", "D66", "D67", "D68", "D69", "D70", "D71", "D72"), generations,
+                "本仓在册代际目录应恰为 [D64, D65, D66, D67, D68, D69, D70, D71, D72]（D64～D71＝已 commit 的前代，"
                         + "D72＝本代；D60~D63 属跨仓迁移来源，按设计不得出现在 M6-Java-ds 内），实=" + generations);
         assertEquals(List.of(), copies,
                 "代际根 D72 内不得出现非本代模块目录副本（本代迁移的落件面以 docs/temp_docs/D72/"

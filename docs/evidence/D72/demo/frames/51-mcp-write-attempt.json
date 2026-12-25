@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":"63","error":{"code":-32602,"message":"Unknown tool: invalid_tool_name","data":"Tool not found: create_ticket_draft"}}
