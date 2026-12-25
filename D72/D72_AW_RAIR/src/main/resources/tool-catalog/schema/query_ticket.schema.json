@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-catalog/schema/query_ticket.schema.json",
+  "name": "query_ticket",
+  "description": "查询设备故障工单候选。本阶段无工单主数据：返回为服务端按当前身份会话历史重算的对话候选（SESSION_DERIVED，candidateOnly 恒 true），非正式工单、不可用于进度承诺。ticketId 为派生标识（CAND- 前缀），非业务工单号。何时用：用户询问某设备是否已整理出待提交工单候选。何时不该用：需要创建、关闭或催办正式工单（写面被结构性禁止）。",
+  "x-tool-risk": "R2_READONLY_SCOPED",
+  "x-side-effect": "NONE",
+  "x-timeout-millis": 3000,
+  "x-permission-rule": "AccessGuard.require + requireAdmin 先于数据门（非管理员→TOOL_DENIED_ROLE，D-05 断言端口调用计数=0）；通过后走会话派生（SessionDerivedTicketAdapter，零权限码）：历史层不可达→TOOL_DATA_UNAVAILABLE（禁写 EMPTY，KP4）、同型归属异常→AUTH_FORBIDDEN→TOOL_DENIED_SCOPE、无派生线索→TOOL_EMPTY；candidateOnly 恒 true 外显，禁业务工单号与伪造时间（KP2/D-02）",
+  "x-data-availability": "SESSION_DERIVED",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "oneOf": [
+    { "required": ["deviceIdentifier"] },
+    { "required": ["faultCode"] }
+  ],
+  "properties": {
+    "deviceIdentifier": {
+      "type": "string",
+      "description": "设备标识（与 faultCode 二选一）。安全字符集，最长 128。",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    },
+    "faultCode": {
+      "type": "string",
+      "description": "故障码（与 deviceIdentifier 二选一）。大写字母数字与 . _ -，最长 32。",
+      "pattern": "^[A-Z0-9._-]{1,32}$"
+    },
+    "category": {
+      "type": "string",
+      "description": "可选工单候选类别，取值域=TicketCategory 实测 6 值。",
+      "enum": ["SAFETY_RISK", "THERMAL_COOLING", "MECHANICAL", "ELECTRICAL", "CONTROL_SENSOR", "UNCLASSIFIED"]
+    }
+  }
+}
