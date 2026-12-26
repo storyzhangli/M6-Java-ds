@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-catalog/schema/query_workflow_mainline.schema.json",
+  "name": "query_workflow_mainline",
+  "description": "只读查询确定性主流程（Workflow 主链）的步骤台账：按链标识回显每一步的节点码、阶段码、对外结论码、裁决码、失败码、入参字符数与耗时。何时用：核对一条链是否按在册步序执行、某步为何判为拒答或超时。何时不该用：本工具不触发执行、不推进状态轴、不写台账，也不返回任何提示词原文或输入正文（输入只回显字符数）；未登记的链只回显 stepCount=0。",
+  "x-tool-risk": "R1_READONLY_STATIC",
+  "x-side-effect": "NONE",
+  "x-timeout-millis": 3000,
+  "x-permission-rule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT）＋ tenant 硬边界（账上 tenant_id 与服务端 ctx.tenantId 不一致→TOOL_DENIED_SCOPE，且不与「不存在」同型）；入参 sessionId 仅对账、不参与鉴权",
+  "x-data-availability": "TABLE_READ",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["runId"],
+  "properties": {
+    "runId": {
+      "type": "string",
+      "description": "链标识（必填）。在册形态为 WFS- 前缀加 32 位十六进制（MainlineRequest.newRunId）。未登记时返回 stepCount=0 的空视图，不报错。",
+      "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+    },
+    "sessionId": {
+      "type": "string",
+      "description": "可选：调用方所报会话号，仅用于与账上 session_id 对账（不一致返回空视图），不参与鉴权。",
+      "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+    },
+    "limit": {
+      "type": "integer",
+      "description": "可选：返回步数上限。取值 1 至 8（在册上限＝主链最大步数），越界取上限。",
+      "minimum": 1,
+      "maximum": 8
+    }
+  }
+}

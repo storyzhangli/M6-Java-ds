@@ -1,0 +1,71 @@
+# 工具轨 profile（D-07/A3 授权）：仅 app.tool 链，pgvector/two/hybrid/rerank 全 false 避 O-07（F17 继承缺陷组合）。
+# 用途：mvn test -Dsurefire.spring.profile=tool 触发；禁改 e2e profile 语义（任务书 D-07）。
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/ai_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: ${MYSQL_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      timeout: 3s
+  # ==== R01（A11）：工具轨开 MCP servlet 装配面。其余 spring.ai.mcp.* 键沿用主 yml
+  # 基线值（stdio=false/protocol=STREAMABLE/tool-callback-converter=false——I7 锁定键
+  # 本轨一律不覆盖）。正向臂取证态 = 本轨双 true + server.enabled=true（裁决五）。 ====
+  ai:
+    mcp:
+      server:
+        enabled: true
+
+app:
+  ai:
+    mode: mock
+    knowledge:
+      # D-03(A1)：来源数上限 3→5——语料实测 3 篇，5=不截断，消除"topK5 实际最多 3 条"口径歧义
+      max-sources: 5
+  vectorstore:
+    pgvector:
+      enabled: false
+  two:
+    pgvector:
+      enabled: false
+  hybrid:
+    enabled: false
+  rerank:
+    enabled: false
+    remote:
+      enabled: false
+  access:
+    enabled: true
+  tool:
+    enabled: true
+    timeout-millis: 3000
+    timeout-max-millis: 10000
+    chain-budget-millis: 10000
+    max-items: 5
+    ledger-path: docs/temp_docs/D73/tool-ledger.jsonl
+    allow-write: false
+    # P1（A3）：备件新鲜度阈值（天）——主 resources 不加 app.tool 段（ToolProperties
+    # javadoc 冻结口径：默认值即口径），此显式声明仅为测试可读性；@Value 默认 30 同值。
+    spare:
+      stale-after-days: 30
+
+  # ==== 新增（§5.2/§7.2-⑤ + §11 A7）：超时、限次与失败恢复键 ====
+  # 唯一阈值源仍是 Java 侧 ToolRetryPolicy / ToolBudgetPolicy；本段显式写出只为
+  # 让"工具轨 profile 启动臂"与生产主配置同一键集（防"测试轨没配、生产配了却读不到"）。
+  # max-attempts 默认 1＝不重试，与在册契约 matrix「不重试」/catalog retryPolicy=NONE 一致；
+  # 写面（create_ticket_draft）不受本键影响——DB_WRITE 尝试数硬顶恒 1（I1）。
+  # 统一不等式（ToolBudgetPolicy.validate → ToolRetryPolicy.validateBudgetInequality）：
+  #   acquire-wait + n×timeout + Σbackoff(1..n-1) <= chain-budget
+  #   本轨取值：250 + 1×3000 + 0 = 3250 <= 10000  ✓（n=1 默认态）
+    max-attempts: ${APP_TOOL_MAX_ATTEMPTS:1}
+    retry-initial-backoff-millis: ${APP_TOOL_RETRY_INITIAL_BACKOFF_MILLIS:500}
+    retry-max-backoff-millis: ${APP_TOOL_RETRY_MAX_BACKOFF_MILLIS:2000}
+    exec-record-path: docs/temp_docs/D73/tool-exec-record.jsonl
+    # 预算三轴（D50 既有键，本轨此前靠默认值；显式写出便于不等式核对）
+    max-concurrent-invocations: 3
+    max-invocations-per-window: 20
+    invocation-window-millis: 60000
+    invocation-acquire-wait-millis: 250

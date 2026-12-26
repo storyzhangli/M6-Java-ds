@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-catalog/schema/query_route_decision.schema.json",
+  "name": "query_route_decision",
+  "description": "只读查询路由层的分支判定台账：按追踪轴回显被判到的分支码、置信档、裁决码、失败码、主名分、领先幅度、命中锚枚数与入参字符数。何时用：核对一句话为何走澄清或被判拒绝。何时不该用：本工具不触发判定、不写台账，也不返回任何用户原文（输入只回显字符数）；未登记的追踪轴只回显 found=false。",
+  "x-tool-risk": "R1_READONLY_STATIC",
+  "x-side-effect": "NONE",
+  "x-timeout-millis": 3000,
+  "x-permission-rule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT）＋ tenant 硬边界（账上 tenant_id 与服务端 ctx.tenantId 不一致→TOOL_DENIED_SCOPE，且不与「不存在」同型）；入参 sessionId 仅对账、不参与鉴权",
+  "x-data-availability": "TABLE_READ",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["traceId"],
+  "properties": {
+    "traceId": {
+      "type": "string",
+      "description": "追踪轴标识（必填）。与工具台账 trace_id、two_mainline_step.trace_id 同轴，是「判定→执行」两本账的唯一对齐键。未登记时返回 found=false 的空视图，不报错。",
+      "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+    },
+    "sessionId": {
+      "type": "string",
+      "description": "可选：调用方所报会话号，仅用于与账上 session_id 对账（不一致返回空视图），不参与鉴权。",
+      "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+    }
+  }
+}
