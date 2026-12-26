@@ -203,7 +203,12 @@ public final class RegressReplayRunner {
         }
         a.add(RegressAssertion.of("R05-本包零调度注解", "NONE",
                 hits.isEmpty() ? "NONE" : String.join(",", hits), "RegressReplayRunner#scanScheduling"));
-        a.add(RegressAssertion.of("R05-在册恢复入口可反射定位（dispatchDue＋reclaimStale）", "2",
+        /* R1 在册刷新（DEC-R1-15）：恢复入口由「dispatchDue＋reclaimStale」两法扩为三法——
+           新增租户收敛重载 dispatchDue(limit, operator, trustedTenantId)。计数口径同步 2→3，
+           并把重载名逐枚写进标签，避免"数目对但面不对"：本探针只证显式入口存在且无静默调度，
+           不证重载语义（语义由 ObservRuntimeBootTest／RecoveryRegressionR1Test 的 RR-06 承载）。 */
+        a.add(RegressAssertion.of("R05-在册恢复入口可反射定位"
+                + "（dispatchDue 两重载＋reclaimStale＝3 法）", "3",
                 String.valueOf(countNamedMethods("com.zl.d73.workflow.resume.ResumeDispatcher",
                         "dispatchDue", "reclaimStale")), "ResumeDispatcher#dispatchDue"));
         a.add(RegressAssertion.of("R05-状态轨收口入口可反射定位", "2",

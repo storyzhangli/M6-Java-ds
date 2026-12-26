@@ -1,7 +1,7 @@
 # D73 幂等回归报告｜八枚键轴 × 五类故障（现算件）
 
 - 本代模块：`D73_AW_RAIR`（主题：可恢复性与幂等回归；骨架来源：D71 迁移，零 DDL、零 MQ）
-- 批次：`D73-F5-final`　生成件：`RegressDeliverablesTest#generateIdempotencyReport`
+- 批次：`D73-R1-F5-final`　生成件：`RegressDeliverablesTest#generateIdempotencyReport`
 - 数字口径：以下全部数字由本件运行时现算（`RegressRound`／`RecoverableNodeCatalog`／`IdempotencyKeyLedger`），零手抄、零历史快照
 - 判定四态：`HELD` 已验成立／`DRIFT` 回归漂移／`NOT_RUN` 未执行／`UNKNOWN` 依据缺失——后两态一律不计通过
 
@@ -10,7 +10,7 @@
 - 在册键轴 8 枚，前缀互斥且互不为前缀（IK-5 现算），逐枚形态串现读在册常量或按在册常量派生（零复刻）
 - 可逐字复现的稳定轴 5 枚、随机号段轴 3 枚；随机轴两次取值必不同值且仍合形态（IK-4）
 - 同输入两次构造同值：五枚稳定轴全部命中（IK-3 逐枚 `matches` 现算）
-- 库面兜底 7 枚 uk 名在 DDL 现扫集中（RS-4a 逐字对账）；真库冲突行为 已执行（证据件批次 `D73-F5-final`，RB 实测行 13 条，含 RB-9 清理对账）
+- 库面兜底 7 枚 uk 名在 DDL 现扫集中（RS-4a 逐字对账）；真库冲突行为 已执行（证据件批次 `D73-R1-F5-final`，RB 实测行 13 条，含 RB-9 清理对账）
 
 ## 2. 键轴册
 
@@ -29,9 +29,9 @@
 
 | 轴 | 样本键 | 合形态 | 两次同值 |
 |---|---|---|---|
-| `CANDIDATE_REF` | `CAND-26f51fd8a582` | 是 | 是 |
 | `RESUME_TASK` | `ART-f77dd98e7093e8fb6341b9347cbe4b57` | 是 | 是 |
 | `TICKET_APPROVAL` | `AP-7cf4a9a55a8858382a9d1ce86a420669` | 是 | 是 |
+| `CANDIDATE_REF` | `CAND-26f51fd8a582` | 是 | 是 |
 | `STATE_EVENT` | `WS-090a636bb338377a4e929c5941f85e4e` | 是 | 是 |
 | `TICKET_DRAFT` | `DR-72486d596b532becdd09bf4158a82882` | 是 | 是 |
 
@@ -39,9 +39,9 @@
 
 | 轴 | 第一次 | 第二次 | 不同值 | 合形态 |
 |---|---|---|---|---|
-| `RUN` | `WFS-d9ee94253fcd44a8ad65d096fc45b4b3` | `WFS-f889709b1c2941af857ad8d76ca0a52a` | 是 | 是 |
-| `CHAIN_ATTEMPT` | `WFC-8753db3f64e548e082d8c52c7de608fe` | `WFC-f778af36f084415b97b2bc7cc5a4d4df` | 是 | 是 |
-| `ROUTE_DECISION` | `RTD-46ad7e1ee9894080b81ec26f6015e98d` | `RTD-98bfaf04fb2d4c9d80aa5f6b7e12e96d` | 是 | 是 |
+| `RUN` | `WFS-cdef11d830624ec99c5d32a6ce63ee05` | `WFS-405715da180b4bbb8b9c13db57f319d1` | 是 | 是 |
+| `CHAIN_ATTEMPT` | `WFC-a8ac957927444eec8b246a6b977d3e51` | `WFC-20c1fef325094e848285b2a6497f1869` | 是 | 是 |
+| `ROUTE_DECISION` | `RTD-54053b341ac743eb8028d6eb3ac58794` | `RTD-20b695cb93444f61a08236a442b1c05e` | 是 | 是 |
 
 ## 5. 五类故障的幂等判据回放
 
@@ -81,5 +81,5 @@
 
 ## 7. 未验证项
 
-- 已执行（证据件批次 `D73-F5-final`，RB 实测行 13 条，含 RB-9 清理对账）
+- 已执行（证据件批次 `D73-R1-F5-final`，RB 实测行 13 条，含 RB-9 清理对账）
 - 跨进程（真 JVM 重启）幂等：真重启臂仍为 NOT RUN（需容器重建门禁位）；已跑的是 RB-2 的「第二个账册实例重读同链」等价替代，同库同表不同装配——据此不得外推为「真重启已验」

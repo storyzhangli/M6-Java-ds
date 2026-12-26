@@ -1,7 +1,7 @@
 # D73 交付物｜人工审批操作审计矩阵（现算）
 
 - 生成器：`ApprovalFlowDeliverablesTest#DL-02`；单元臂替身＝`ApprovalFlowFixtures`（只替库访问，判定全经在册闸）
-- 批次 ID：`D73-F5-final`（P2-01 第 4 条；未注入即 UNKNOWN）
+- 批次 ID：`D73-R1-F5-final`（P2-01 第 4 条；未注入即 UNKNOWN）
 - 三载体：`two_ticket_approval`（18 列，审批权威）／`approval-ledger.jsonl`（16 字段，追加审计）／`two_workflow_state` 关联行（16 列，恢复动作留痕）
 - 依据分列：状态轴列＝本族<b>实测</b>；库表与台账列＝在册 `TicketApprovalWriter` 的<b>同方法体 1:1 结构</b>；真库逐臂证据见 `../db/boot-approval-flow.md`
 

@@ -28,6 +28,7 @@ import java.util.regex.Pattern;
  * @param failureCode       失败机读码；无失败为空串（对齐在册 {@code NO_FAILURE} 口径）
  * @param identityFromServer 身份是否来自服务端可信凭据（{@code AuthContext} 侧），false 即判红
  * @param summaryMasked     该轨摘要是否已经过脱敏口；有失败码却未脱敏即判红
+ * @param source            数据来源（R1 新增，任务书 P1-2）；真实与夹具禁同轨混桶
  */
 public record ObservRecord(ObservTrack track,
                            String traceId,
@@ -41,7 +42,8 @@ public record ObservRecord(ObservTrack track,
                            String statusCode,
                            String failureCode,
                            boolean identityFromServer,
-                           boolean summaryMasked) {
+                           boolean summaryMasked,
+                           ObservSource source) {
 
     /** 无耗时轴占位（与「耗时为 0」严格区分，禁以 0 冒充缺失）。 */
     public static final long NO_DURATION = -1L;
@@ -71,6 +73,7 @@ public record ObservRecord(ObservTrack track,
     public ObservRecord {
         Objects.requireNonNull(track, "WF_OBS_REJECT_TRACK: track 不可为 null");
         Objects.requireNonNull(axis, "WF_OBS_REJECT_AXIS: axis 不可为 null");
+        Objects.requireNonNull(source, "WF_OBS_REJECT_SOURCE: source 不可为 null");
         if (axis != track.traceAxis()) {
             throw new IllegalArgumentException("WF_OBS_REJECT_AXIS: 轨 " + track.name()
                     + " 的在册关联轴为 " + track.traceAxis().name() + "，实=" + axis.name());
@@ -119,6 +122,39 @@ public record ObservRecord(ObservTrack track,
             throw new IllegalArgumentException("WF_OBS_REJECT_STATUS_BLANK: 状态码不可为空，轨=" + track.name());
         }
         failureCode = failureCode == null ? NO_FAILURE : failureCode;
+    }
+
+    /**
+     * 十三参便利构造器（R1 保留）。现存调用点全部位于测试夹具与内存链，
+     * 故缺省来源为 {@link ObservSource#FIXTURE}；真实臂一律走 {@link #runtime} 工厂，
+     * 禁经本口把夹具数据标成真实数据（OS 结构闸族逐枚断言）。
+     */
+    public ObservRecord(ObservTrack track, String traceId, ObservTraceAxis axis, String runId,
+                        String tenantId, String userId, String stepName, long elapsedMillis,
+                        int sequence, String statusCode, String failureCode,
+                        boolean identityFromServer, boolean summaryMasked) {
+        this(track, traceId, axis, runId, tenantId, userId, stepName, elapsedMillis, sequence,
+                statusCode, failureCode, identityFromServer, summaryMasked, ObservSource.FIXTURE);
+    }
+
+    /**
+     * 真实来源工厂（{@code RuntimeObservationAdapter} 的唯一出数口）。
+     *
+     * <p>与规范构造器的差异只有两处：关联轴由轨册单点决定（调用方无从填错形态），
+     * 以及来源必须是 {@link ObservSource#RUNTIME}／{@link ObservSource#MOCK}。
+     * 填 {@link ObservSource#FIXTURE} 直接拒——"夹具冒充真实"在本代是构造期不可达状态，
+     * 而不是靠测试事后追认。</p>
+     */
+    public static ObservRecord runtime(ObservTrack track, String traceId, String runId, String tenantId,
+                                       String userId, String stepName, long elapsedMillis, int sequence,
+                                       String statusCode, String failureCode, boolean identityFromServer,
+                                       boolean summaryMasked, ObservSource source) {
+        if (source == null || !source.fromRealPipeline()) {
+            throw new IllegalArgumentException("WF_OBS_REJECT_SOURCE_RUNTIME: 真实臂工厂禁填夹具来源，实="
+                    + (source == null ? "null" : source.name()));
+        }
+        return new ObservRecord(track, traceId, track.traceAxis(), runId, tenantId, userId, stepName,
+                elapsedMillis, sequence, statusCode, failureCode, identityFromServer, summaryMasked, source);
     }
 
     /** TraceId 形态四态（封闭集，供跨轨关联判定与交付物分栏）。 */
@@ -175,9 +211,14 @@ public record ObservRecord(ObservTrack track,
         return !NO_ID.equals(userId);
     }
 
+    /** 来源是否出自真实链路（真库／真实台账／容器桩落库），夹具返回 false。 */
+    public boolean fromRealPipeline() {
+        return source.fromRealPipeline();
+    }
+
     /**
-     * 单行渲染（交付物用）。顺序＝轨｜TraceId｜run｜步骤名｜耗时｜序号｜状态｜失败码｜身份｜脱敏，
-     * 与 {@code observability-sample.md} 表头逐字同序。
+     * 单行渲染（交付物用）。顺序＝轨｜TraceId｜run｜步骤名｜耗时｜序号｜状态｜失败码｜身份｜脱敏｜租户｜用户｜来源，
+     * 与 {@code observability-sample.md} 表头逐字同序（R1 末列增"来源"）。
      */
     public String toRow() {
         return "| " + track.cnLabel()
@@ -190,6 +231,7 @@ public record ObservRecord(ObservTrack track,
                 + " | " + (failed() ? "`" + failureCode + "`" : "—")
                 + " | " + (identityFromServer ? "服务端可信" : "客户端自报")
                 + " | " + (summaryMasked ? "已脱敏" : "未脱敏")
-                + " | " + tenantId + " | " + (userId.isEmpty() ? "—" : userId) + " |";
+                + " | " + tenantId + " | " + (userId.isEmpty() ? "—" : userId)
+                + " | " + source.cnLabel() + " |";
     }
 }

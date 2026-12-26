@@ -190,23 +190,58 @@ public class LogMaskingUtils {
         }
     }
 
-    /** 名称小写后做“包含匹配”，兼容 apiKey / x-api-key / userPassword 等变体。 */
+    /**
+     * 名称小写后做“包含匹配”，兼容 apiKey / x-api-key / userPassword 等变体。
+     *
+     * <p><b>R1 整改（任务书 P0-2“覆盖大小写、连字符、下划线及异常输入”）</b>：旧实现只小写化，
+     * 于是 {@code api_key} 不含关键字 {@code api-key}、{@code Api-Key} 与 {@code APIKEY}
+     * 各自成一套判定，头侧清单必须穷举写法才能盖住——实测盖不住（scan-01 §6）。
+     * 本代把“名称”与“关键字”两侧同时过 {@link #normalizeName}，写法差异在比较前消失，
+     * 掩码只由“是否属于敏感语义名”决定。该改动只增强脱敏（命中集单调扩大），
+     * 不改变任何业务返回。</p>
+     */
     private boolean isSensitive(String name, List<String> keywords) {
         if (name == null) {
             return false;
         }
-        String lower = name.toLowerCase();
-        return keywords.stream().anyMatch(lower::contains);
+        String normalized = normalizeName(name);
+        return keywords.stream().anyMatch(keyword -> normalized.contains(normalizeName(keyword)));
     }
 
+    /**
+     * 敏感名归一口（公开以便测试逐字断言，禁在业务侧用作其它用途）。
+     *
+     * <p>规则：小写化＋剔除 {@code -}／{@code _}／空白。刻意<b>不</b>做驼峰拆词——
+     * 拆词会让 {@code contentType} 一类安全元数据被误判，破坏既有精确字段清单的设计前提。</p>
+     */
+    public static String normalizeName(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String lower = raw.toLowerCase(java.util.Locale.ROOT);
+        StringBuilder out = new StringBuilder(lower.length());
+        for (int i = 0; i < lower.length(); i++) {
+            char c = lower.charAt(i);
+            if (c == '-' || c == '_' || Character.isWhitespace(c)) {
+                continue;
+            }
+            out.append(c);
+        }
+        return out.toString();
+    }
+
+    /**
+     * 字段名敏感判定：先走精确清单（两侧同过 {@link #normalizeName}，故
+     * {@code Reasoning_Content} 与 {@code reasoningcontent} 同判），再走包含匹配。
+     */
     private boolean isSensitiveField(String name) {
         if (name == null) {
             return false;
         }
-        String lower = name.toLowerCase();
+        String normalized = normalizeName(name);
         return properties.getSensitiveExactFields().stream()
-                .map(String::toLowerCase)
-                .anyMatch(lower::equals)
+                .map(LogMaskingUtils::normalizeName)
+                .anyMatch(normalized::equals)
                 || isSensitive(name, properties.getSensitiveFields());
     }
 

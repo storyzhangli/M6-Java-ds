@@ -254,7 +254,7 @@ class ObservDeliverablesTest {
 
     @Test
     @Order(12)
-    @DisplayName("OD-12 样例件：12 列同宽、覆盖描述含未覆盖轨、未知 TraceId 禁产出空样例")
+    @DisplayName("OD-12 样例件：13 列同宽、覆盖描述含未覆盖轨、未知 TraceId 禁产出空样例")
     void sampleBlockRendersCoverageAndVerdicts() {
         assertThrows(IllegalArgumentException.class,
                 () -> ObservationSample.of("no-such-trace", LEDGER), "空样例必须拒收");
@@ -262,16 +262,16 @@ class ObservDeliverablesTest {
         ObservationSample sample = ObservationSample.of(ObservFixtures.TRACE_B, LEDGER);
         String block = sample.renderBlock("OD-12");
 
-        assertEquals(13, ObservationSample.headerRow().chars().filter(c -> c == '|').count(),
-                "统计口径：样例表 12 列＝13 竖线");
-        assertEquals(13, ObservationSample.separatorRow().chars().filter(c -> c == '|').count());
+        assertEquals(14, ObservationSample.headerRow().chars().filter(c -> c == '|').count(),
+                "统计口径：样例表 13 列＝14 竖线（R1 末列增“来源”）");
+        assertEquals(14, ObservationSample.separatorRow().chars().filter(c -> c == '|').count());
         assertEquals(7, sample.indexRow().chars().filter(c -> c == '|').count(),
                 "统计口径：索引行 6 列＝7 竖线");
         assertTrue(block.contains(ObservationSample.headerRow()));
         assertTrue(block.contains("（全覆盖 9／9）"), block);
         assertTrue(block.contains("阻断级发现：无"), block);
         for (ObservRecord r : sample.records()) {
-            assertEquals(13, r.toRow().chars().filter(c -> c == '|').count(), r.stepName() + " 行列宽失配");
+            assertEquals(14, r.toRow().chars().filter(c -> c == '|').count(), r.stepName() + " 行列宽失配");
         }
         assertEquals(0, sample.blockFindings().size(), "恢复实例无阻断级发现");
         assertTrue(sample.renderVerdicts().contains("CROSS_TRACK_OWNER=OK"), sample.renderVerdicts());
@@ -317,15 +317,24 @@ class ObservDeliverablesTest {
     @Order(14)
     @DisplayName("OD-14 幂等对账：同输入二次渲染与已落盘文件逐字节相等（同批次连跑两轮的前置）")
     void renderingIsIdempotentAgainstDisk() throws IOException {
+        /* 对账基准＝「本臂渲染串＋从盘上搬来的真实执行段」，与 writeAndReadBack 实际写出的载荷同式。
+           若拿裸渲染串去比盘，boot 臂先跑的批次里本臂必假红（盘上多一段 RUNTIME 证据）。 */
         assertLinesMatch(List.of(Files.readString(SAMPLE_FILE, StandardCharsets.UTF_8).split("\n")),
-                List.of(renderSampleFile().split("\n")));
+                List.of(withCarried(SAMPLE_FILE, renderSampleFile()).split("\n")));
         assertLinesMatch(List.of(Files.readString(TRACE_FILE, StandardCharsets.UTF_8).split("\n")),
-                List.of(renderTraceFile().split("\n")));
+                List.of(withCarried(TRACE_FILE, renderTraceFile()).split("\n")));
         assertLinesMatch(List.of(Files.readString(AUDIT_FILE, StandardCharsets.UTF_8).split("\n")),
-                List.of(renderAuditFile().split("\n")));
+                List.of(withCarried(AUDIT_FILE, renderAuditFile()).split("\n")));
 
         assertEquals(Files.readAllBytes(AUDIT_FILE).length,
-                renderAuditFile().getBytes(StandardCharsets.UTF_8).length, "字节数必须逐轮同值");
+                withCarried(AUDIT_FILE, renderAuditFile()).getBytes(StandardCharsets.UTF_8).length,
+                "字节数必须逐轮同值");
+    }
+
+    /** 写出载荷＝渲染串＋保留段（与 {@link #writeAndReadBack} 同一拼法，两处必须同步改）。 */
+    private static String withCarried(Path target, String content) throws IOException {
+        String carried = carryRuntimeBlock(target);
+        return carried.isEmpty() ? content : content + carried;
     }
 
     // ==================== 渲染（正文全部现算） ====================
@@ -481,10 +490,41 @@ class ObservDeliverablesTest {
     }
 
     /** 落盘并回读：核字节同值、无 BOM、零 CR、首字节、行数与判定枚数锚点。 */
+    /** 标记段边界串（与 {@code ObservRuntimeBootTest} 同字面，boot 臂为写入方）。 */
+    private static final String RT_MARK_BEGIN = "<!-- D73-R1-RUNTIME-BEGIN -->";
+
+    private static final String RT_MARK_END = "<!-- D73-R1-RUNTIME-END -->";
+
+    /**
+     * 从既有文件里搬出真实执行段（含标记本身）；不存在标记即返回空串（boot 臂未跑，禁造假段）。
+     *
+     * @param target 目标交付件路径
+     * @return 以换行收尾的段落串，或空串
+     * @throws IOException 读盘失败
+     */
+    private static String carryRuntimeBlock(Path target) throws IOException {
+        if (!Files.exists(target)) {
+            return "";
+        }
+        String old = Files.readString(target, StandardCharsets.UTF_8);
+        int begin = old.indexOf(RT_MARK_BEGIN);
+        int end = old.indexOf(RT_MARK_END);
+        if (begin < 0 || end < 0 || end < begin) {
+            return "";
+        }
+        return "\n" + old.substring(begin, end + RT_MARK_END.length()).stripTrailing() + "\n";
+    }
+
     private static void writeAndReadBack(Path target, String content, String anchor) throws IOException {
         assertFalse(content.indexOf('\r') >= 0, "写出串禁含 CR：" + target);
+        /* R1 保留段：真实执行段由 boot 臂（ObservRuntimeBootTest）按标记块写入。
+           本臂重写整件时必须原样搬运该块——同一次 mvn 里两类先后顺序不作保证，
+           谁后跑谁就会把对方证据抹掉，终轮连跑两轮还会出现「有段／没段」抖动。 */
+        String carried = carryRuntimeBlock(target);
+        String payload = carried.isEmpty() ? content : content + carried;
+        assertFalse(payload.indexOf('\r') >= 0, "合并串禁含 CR：" + target);
         Files.createDirectories(target.getParent());
-        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
         Files.write(target, bytes);
 
         byte[] back = Files.readAllBytes(target);

@@ -1,7 +1,7 @@
 # D73 交付物③｜迁移与配置说明（现扫）
 
 - 生成器：`ExecutionDeliverablesTest#EX-03`
-- 批次 ID：`D73-F5-final`
+- 批次 ID：`D73-R1-F5-final`
 - 一句话结论：**本代零 DDL、零迁移脚本、零队列、零启动钩子**；执行记录全部复用既有三轨表与既有数据源，唯一新增运行期开关是一个默认关的属性键。
 
 ## 一、数据库面：需要执行什么？
@@ -10,9 +10,9 @@
 
 | 表 | 在册 DDL 文件 | 归属代（文件头现扫） | 列数（现扫） | 本代动作 |
 |---|---|---|---|---|
+| `two_workflow_run` | `schema-two-workflow-run.sql` | D64 | 15 | 只读＋既有 CAS |
 | `two_mainline_step` | `schema-two-mainline-step.sql` | D66 | 14 | 只读＋既有 CAS |
 | `two_workflow_state` | `schema-two-workflow-state.sql` | D65 | 16 | 只读＋既有 CAS |
-| `two_workflow_run` | `schema-two-workflow-run.sql` | D64 | 15 | 只读＋既有 CAS |
 
 - 为什么不需要新表（现扫依据）：当日需求四项「工作流实例／步骤状态／关联业务 ID／错误摘要」在 `two_workflow_state` 的 16 列上已逐一有槽位；`idx_two_workflow_state_tenant (tenant_id, state)` 已被本代只读探针 EXPLAIN 实测为 `Index range scan`（见 `docs/temp_docs/D73/D73-scan-03-db-raw.txt`），未完成扫描不需要第二张待办表。
 - 为什么不复用 `two_workflow_recovery`：该表在册为**只追加判定台账**（无 `status`／无 `version`／无 `next_attempt_at`），不能充当可推进的待办位；再写一份即造出「哪张是真的」的第二权威（D69 R2 实测结论，本代沿引用）。

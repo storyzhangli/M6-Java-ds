@@ -29,15 +29,16 @@ import java.util.TreeSet;
  * → 逐组跑 12 类判定 → {@link #findings()} 与 {@link #verdicts()} 双输出。全程不可变、
  * 无副作用、同输入必同输出（{@code OS 结构闸族} 断言确定性）。</p>
  *
- * <p><b>核心约束</b>：判定键集合 {@link #VERDICT_KEYS} 封闭为 10 枚，新增键必须同步改测试与文档，
- * 禁在运行时自增键（否则交付物与断言会各自漂移）。</p>
+ * <p><b>核心约束</b>：判定键集合 {@link #VERDICT_KEYS} 封闭为 11 枚（R1 增 {@code SOURCE_SEPARATION}），
+ * 新增键必须同步改测试与文档，禁在运行时自增键（否则交付物与断言会各自漂移）。</p>
  */
 public final class WorkflowObservationLedger {
 
-    /** 判定键封闭集（声明序即输出序，10 枚）。 */
+    /** 判定键封闭集（声明序即输出序，R1 增"来源分离"后为 11 枚）。 */
     public static final List<String> VERDICT_KEYS = List.of(
             "CROSS_TRACK_OWNER", "RUN_BINDING", "BRIDGE_RESOLUTION", "STEP_SEQUENCE", "ROUND_CAP",
-            "DURATION_AXIS", "IDENTITY_TRUST", "MASKING", "TRACE_COVERAGE", "TRACE_FORM");
+            "DURATION_AXIS", "IDENTITY_TRUST", "MASKING", "TRACE_COVERAGE", "TRACE_FORM",
+            "SOURCE_SEPARATION");
 
     /** 二跳未解析出 TraceId 的记录归入该桶（禁丢弃，否则漏判）。 */
     public static final String UNRESOLVED = "（二跳未解析）";
@@ -50,19 +51,41 @@ public final class WorkflowObservationLedger {
     private final List<ObservFinding> findings;
     private final Map<ObservFinding.Code, Integer> codeHits;
     private final Map<ObservRecord.TraceShape, Integer> shapeHits;
+    /** 来源分布（R1）：三态各自条数，禁由正文措辞代替。 */
+    private final Map<ObservSource, Integer> sourceHits;
+    /** 本账是否声明为真实臂（经 {@link #runtimeLedger} 建账时为真）。 */
+    private final boolean runtimeArm;
 
-    private WorkflowObservationLedger(List<ObservRecord> input) {
+    private WorkflowObservationLedger(List<ObservRecord> input, boolean runtimeArm) {
         this.records = List.copyOf(input);
         this.byTrace = group(input);
         this.codeHits = new LinkedHashMap<>();
         this.shapeHits = new LinkedHashMap<>();
+        this.sourceHits = new java.util.EnumMap<>(ObservSource.class);
+        for (ObservSource s : ObservSource.values()) {
+            this.sourceHits.put(s, 0);
+        }
+        for (ObservRecord r : input) {
+            this.sourceHits.merge(r.source(), 1, Integer::sum);
+        }
+        this.runtimeArm = runtimeArm;
         this.findings = judge(this.byTrace);
     }
 
     /** 由一批记录建账（空集合法，表示零观测）。 */
     public static WorkflowObservationLedger of(List<ObservRecord> records) {
         return new WorkflowObservationLedger(new ArrayList<>(
-                Objects.requireNonNull(records, "WF_OBS_REJECT_RECORDS: records 不可为 null")));
+                Objects.requireNonNull(records, "WF_OBS_REJECT_RECORDS: records 不可为 null")), false);
+    }
+
+    /**
+     * 声明为<b>真实臂</b>建账（R1）：账本除常规判定外，还对"某轨只有夹具来源"出
+     * {@link ObservFinding.Code#SOURCE_FIXTURE_ONLY} 告警——真实臂里夹具顶位是真问题，
+     * 而在内存夹具族里它是常态，故该判定只在真实臂开启，避免把 {@code of()} 的既有口径打红。
+     */
+    public static WorkflowObservationLedger runtimeLedger(List<ObservRecord> records) {
+        return new WorkflowObservationLedger(new ArrayList<>(
+                Objects.requireNonNull(records, "WF_OBS_REJECT_RECORDS: records 不可为 null")), true);
     }
 
     /** 空账。 */
@@ -129,6 +152,7 @@ public final class WorkflowObservationLedger {
             judgeIdentity(trace, rs, out);
             judgeMasking(trace, rs, out);
             judgeCoverage(trace, rs, out);
+            judgeSource(trace, rs, out);
             for (ObservRecord r : rs) {
                 if (!r.traceId().isEmpty()) {
                     shapeHits.merge(r.traceShape(), 1, Integer::sum);
@@ -139,6 +163,44 @@ public final class WorkflowObservationLedger {
             codeHits.merge(f.code(), 1, Integer::sum);
         }
         return Collections.unmodifiableList(out);
+    }
+
+    /**
+     * 来源分离判定（R1／任务书 P1-2）。
+     *
+     * <p><b>为什么判混装而不判"来源值合法性"</b>：来源值的合法域已由
+     * {@link ObservRecord#runtime} 工厂在构造期锁死（夹具来源禁进真实臂工厂），
+     * 运行时唯一还能发生的破坏是「同一个 TraceId×同一轨里，真实记录和夹具记录被塞进同一桶」——
+     * 这正是"用夹具补齐真实缺失数据"在账面上的可观测形态，故判红。</p>
+     *
+     * <p>{@code SOURCE_FIXTURE_ONLY} 只在 {@link #runtimeLedger} 建账时出，
+     * 内存夹具族里夹具顶位是常态，开该判定会把既有 10 键口径打红。</p>
+     */
+    private void judgeSource(String trace, List<ObservRecord> rs, List<ObservFinding> out) {
+        Map<ObservTrack, int[]> perTrack = new LinkedHashMap<>();
+        for (ObservRecord r : rs) {
+            int[] counter = perTrack.computeIfAbsent(r.track(), k -> new int[2]);
+            if (r.fromRealPipeline()) {
+                counter[0]++;
+            } else {
+                counter[1]++;
+            }
+        }
+        for (Map.Entry<ObservTrack, int[]> e : perTrack.entrySet()) {
+            int real = e.getValue()[0];
+            int fixture = e.getValue()[1];
+            if (real > 0 && fixture > 0) {
+                out.add(new ObservFinding(ObservFinding.Code.SOURCE_MIXED,
+                        ObservFinding.Code.SOURCE_MIXED.severity(), trace, e.getKey(),
+                        "轨 " + e.getKey().name() + " 同桶混装真实来源 " + real + " 条与夹具来源 " + fixture
+                                + " 条（口径：ObservRecord.source 计数，夹具禁补齐真实缺失数据）"));
+            }
+            if (runtimeArm && real == 0 && fixture > 0) {
+                out.add(new ObservFinding(ObservFinding.Code.SOURCE_FIXTURE_ONLY,
+                        ObservFinding.Code.SOURCE_FIXTURE_ONLY.severity(), trace, e.getKey(),
+                        "真实臂内轨 " + e.getKey().name() + " 只有夹具来源 " + fixture + " 条，真实面缺席须登记缺失原因"));
+            }
+        }
     }
 
     /** 跨轨属主一致性：租户唯一、用户唯一、用户轴不得落在无该列的轨上。 */
@@ -387,6 +449,19 @@ public final class WorkflowObservationLedger {
         return Collections.unmodifiableMap(new LinkedHashMap<>(shapeHits));
     }
 
+    /**
+     * 来源分布（R1）：三态恒建行（缺位记 {@code 0}），使"真实面零数据"与"未统计"
+     * 在账面上可区分——本仓纪律：空结果不等于失败，也不等于通过。
+     */
+    public Map<ObservSource, Integer> sourceHits() {
+        return Collections.unmodifiableMap(new LinkedHashMap<>(sourceHits));
+    }
+
+    /** 本账是否由 {@link #runtimeLedger} 建账（真实臂声明）。 */
+    public boolean isRuntimeArm() {
+        return runtimeArm;
+    }
+
     /** 无任何 BLOCK 级发现即为一致。 */
     public boolean consistent() {
         return findings(ObservFinding.Severity.BLOCK).isEmpty();
@@ -456,16 +531,21 @@ public final class WorkflowObservationLedger {
             case "TRACE_COVERAGE" -> List.of(ObservFinding.Code.COVERAGE_PARTIAL,
                     ObservFinding.Code.USER_AXIS_ABSENT);
             case "TRACE_FORM" -> List.of();
+            case "SOURCE_SEPARATION" -> List.of(ObservFinding.Code.SOURCE_MIXED,
+                    ObservFinding.Code.SOURCE_FIXTURE_ONLY);
             default -> throw new IllegalArgumentException("WF_OBS_REJECT_VERDICT_KEY: 未在册判定键 " + verdictKey);
         };
     }
 
-    /** 汇总行（交付物头部用，含账大小／trace 桶数／三级发现计数）。 */
+    /** 汇总行（交付物头部用，含账大小／trace 桶数／三级发现计数／来源分布）。 */
     public String summary() {
         return "记录 " + records.size() + " 条／TraceId 桶 " + byTrace.size() + " 个（含二跳未解析桶）"
                 + "／发现 " + findings.size() + " 条（阻断 " + findings(ObservFinding.Severity.BLOCK).size()
                 + "、告警 " + findings(ObservFinding.Severity.WARN).size()
                 + "、事实 " + findings(ObservFinding.Severity.INFO).size() + "）"
+                + "／来源 真实 " + sourceHits.get(ObservSource.RUNTIME)
+                + "、桩 " + sourceHits.get(ObservSource.MOCK)
+                + "、夹具 " + sourceHits.get(ObservSource.FIXTURE)
                 + "；一致性=" + (consistent() ? "HELD" : "DRIFT");
     }
 }

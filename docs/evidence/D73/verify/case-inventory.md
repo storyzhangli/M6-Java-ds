@@ -1,7 +1,7 @@
 # R2｜新增与修改用例清单（源码现算）
 
 - 生成器：`ApprovalResumeDeliverablesTest#DR-03`
-- 批次 ID：`D73-F5-final`（P2-01 第 4 条）
+- 批次 ID：`D73-R1-F5-final`（P2-01 第 4 条）
 - 扫描根：`src/test/java/com/zl/d73/workflow/approval`
 - 统计口径：裸 `@Test` = 独占一行的注解行（排除 `@TestInstance`／`@TestPropertySource`）；`@DisplayName` = 类级 + 方法级合计，故恒等于 裸 @Test 枚数 + 文件数（本代 9 个文件各 1 枚类级名）
 - 汇总：9 个测试文件共 <b>89</b> 枚方法级 `@Test`、98</b> 枚 `@DisplayName`

@@ -5,6 +5,7 @@ import com.zl.d73.access.AccessPolicyService;
 import com.zl.d73.access.AuthContext;
 import com.zl.d73.access.AuthContextHolder;
 import com.zl.d73.knowledge.retrieval.RetrievalException;
+import com.zl.d73.logging.TraceIdFilter;
 import com.zl.d73.tool.audit.ToolCallLedger;
 import com.zl.d73.tool.audit.ToolCallLedgerEntry;
 import com.zl.d73.tool.audit.ToolExecutionRecord;
@@ -191,7 +192,14 @@ public final class ToolInvokeService {
     public ToolExecutionResult invoke(ToolInvocationRequest request) {
         long started = System.currentTimeMillis();
         String toolName = request.toolName() == null ? "" : request.toolName();
-        String traceId = newId();
+        /* R1（P1-1，DEC-R1-03）：基线此处两次 newId() 各自自造，使工具台账的 trace_id
+           与触发它的那次对话/流程永远不同轴——「工具调用是否属于这条链」在账面上不可答。
+           改为入站可信 TraceId 优先（{@code TraceIdFilter} 已过形制闸），无过滤器上下文
+           才自 mint。{@code ToolInvocationRequest} 是四分量冻结契约，本轮不扩轴（DEC-R1-08），
+           故关联号只经线程上下文传递。requestId 保持独立一枚：它标「本次工具调用」，
+           traceId 标「本次用户请求」，两轴互不替代。 */
+        String inboundTrace = TraceIdFilter.currentTraceId();
+        String traceId = inboundTrace == null || inboundTrace.isBlank() ? newId() : inboundTrace;
         String requestId = newId();
 
         // G0：目录查找（未知名：写语义启发式 → SIDE_EFFECT_FORBIDDEN，T-P09 双分支）

@@ -1,7 +1,7 @@
 # D73 交付物｜人工审批端到端判据件（现算）
 
 - 生成器：`ApprovalFlowDeliverablesTest#DL-03`
-- 批次 ID：`D73-F5-final`（P2-01 第 4 条；未注入即 UNKNOWN）
+- 批次 ID：`D73-R1-F5-final`（P2-01 第 4 条；未注入即 UNKNOWN）
 - 判据来源：`ApprovalFlowBootTest` 源码扫描（@Test 枚数与 E2E 编号为在册事实，非手写）
 - 门控变量：`D73_BOOT_RUN=true`；夹具租户：`two-fixture-d73-approval` 的 e2e 变体 `two-fixture-d73-e2e`
 - 统计口径：@Test 枚数 = 6（只数独占一行的裸 `@Test`，排除 `@TestInstance`／`@TestPropertySource`）；E2E 编号枚数 = 6（现算自源码，非手写）
@@ -21,8 +21,8 @@
 
 - 状态：<b>PASS</b>
 - 门控 `D73_BOOT_RUN` 当前值 = true
-- 本轮批次 `D73_BATCH_ID` = D73-F5-final
-- 证据件内批次 ID = D73-F5-final
+- 本轮批次 `D73_BATCH_ID` = D73-R1-F5-final
+- 证据件内批次 ID = D73-R1-F5-final
 - 批次可归属（本轮批次 == 证据件批次） = true
 - boot 证据件存在 = true（路径 `docs/evidence/D73/db/boot-approval-flow.md`）
 - 证据件 E2E 留痕条数 = 6/6

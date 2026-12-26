@@ -1,7 +1,7 @@
 # D73 交付物①｜工作流记录结构（现算）
 
 - 生成器：`ExecutionDeliverablesTest#EX-01`（本件不得手工誊写，重跑即覆盖）
-- 批次 ID：`D73-F5-final`
+- 批次 ID：`D73-R1-F5-final`
 - 主题：执行记录与持久化状态——把「一条工作流执行」的四轴合成一个可判定、可重放、可跨轨对账的不可变聚合
 - 承载面：三轨在册表（零新表，DEC-01 甲）＋ 新子包 `com.zl.d73.workflow.execution`（DEC-02 甲）
 
@@ -20,7 +20,7 @@
 
 ## 二、端口方法面（反射现算）
 
-- `ExecutionRecordRepository#METHOD_SURFACE` = [countOpen, scanOpen, readStateRow, findByRunId, staleMillis]（5 法，封闭集）
+- `ExecutionRecordRepository#METHOD_SURFACE` = [staleMillis, countOpen, scanOpen, readStateRow, findByRunId]（5 法，封闭集）
 - 写面：端口与实现件均无 `insert*／update*／delete*／save*`（唯一写入口仍是 D65 冻结端口 `WorkflowStateRepository#advanceCas`，DEC-03 甲）
 - 实现件三轨取数＝**3 次查询**（状态谓词扫 1 次＋步序轴 `IN` 批补 1 次＋运行台账轴 `IN` 批补 1 次），禁逐行 N+1
 

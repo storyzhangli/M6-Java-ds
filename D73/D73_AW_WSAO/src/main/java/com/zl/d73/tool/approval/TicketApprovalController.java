@@ -6,6 +6,7 @@ import com.zl.d73.common.Result;
 import com.zl.d73.common.ResultCode;
 
 import com.zl.d73.knowledge.retrieval.RetrievalException;
+import com.zl.d73.logging.TraceIdFilter;
 import com.zl.d73.tool.approval.TicketApprovalResult;
 import com.zl.d73.tool.approval.TicketApprovalService;
 import com.zl.d73.tool.draft.TicketApprovalIdempotencyPolicy;
@@ -70,7 +71,7 @@ public class TicketApprovalController {
     @PostMapping("/{draftId}/approval")
     public Result<Map<String, Object>> approve(@PathVariable String draftId,
                                                @RequestBody Map<String, Object> body) {
-        String traceId = newTrace();
+        String traceId = approvalTraceId();
         String requestId = newTrace();
         // ① 鉴权先于一切业务读（含 path 形态校验——无权者连「形态是否合法」都探不到）
         AuthContext actor = requireAdminOrFail();
@@ -107,7 +108,7 @@ public class TicketApprovalController {
     /** 当前态视图：stored + view + deadline + 生效审批（§5.3 三字段齐，禁只返视图态）。 */
     @GetMapping("/{draftId}/approval")
     public Result<Map<String, Object>> view(@PathVariable String draftId) {
-        String traceId = newTrace();
+        String traceId = approvalTraceId();
         String requestId = newTrace();
         AuthContext actor = requireAdminOrFail();
         if (actor == null) {
@@ -124,7 +125,7 @@ public class TicketApprovalController {
     /** 审批链全量（只追加审计视图；跨租户与不存在同型 4042）。 */
     @GetMapping("/{draftId}/audit-trail")
     public Result<List<Map<String, Object>>> trail(@PathVariable String draftId) {
-        String traceId = newTrace();
+        String traceId = approvalTraceId();
         AuthContext actor = requireAdminOrFail();
         if (actor == null) {
             return Result.fail(ResultCode.APPROVAL_FORBIDDEN.getCode(),
@@ -193,6 +194,21 @@ public class TicketApprovalController {
         ResultCode code = outcome.code();
         // 201 重放位走构造器直填（Result.success 硬编码 200；不改公共 Result 件）
         return new Result<>(code.getCode(), code.getMsg(), data);
+    }
+
+    /**
+     * 审批轨关联号取号（R1／P1-1，DEC-R1-03）。
+     *
+     * <p>基线三端点各自 {@code newTrace()} 自 mint，使审批单 {@code two_ticket_approval.trace_id}
+     * 与被审批流程的 trace 天然断轴——「这条审批属于哪条链」只能靠 draftId 反查。
+     * 本口取入站可信 TraceId（{@code TraceIdFilter} 已过形制闸），取不到才自 mint：
+     * 调用方若在同一 HTTP 轴上带 {@code X-Request-Id} 贯穿「首问→审批→恢复」，
+     * 三轨即同桶（TP 跨请求族逐臂断言）。{@code requestId} 仍独立自 mint——
+     * 它标「本次审批请求」，与 traceId（本次用户请求）互不替代。</p>
+     */
+    private static String approvalTraceId() {
+        String inbound = TraceIdFilter.currentTraceId();
+        return inbound == null || inbound.isBlank() ? newTrace() : inbound;
     }
 
     private static String newTrace() {

@@ -1,7 +1,7 @@
 # R2｜恢复任务状态机、重试策略与可靠性流程（现算）
 
 - 生成器：`ApprovalResumeDeliverablesTest#DR-02`
-- 批次 ID：`D73-F5-final`（P2-01 第 4 条）
+- 批次 ID：`D73-R1-F5-final`（P2-01 第 4 条）
 - 数据源：`ResumeTaskStatus`／`ResumeTaskPolicy`／`ResumeFailureKind` 运行时枚举 + `MybatisResumeTaskRepository` 源码 + `schema-two-approval-resume-task.sql`
 - 统计口径：任务态枚数 = 5；合法边 = 7；终态 = 2；失败种 = 5（可重试 2）；DDL 列数 = 20（唯一键 1 + 普通索引 3）
 
@@ -16,14 +16,14 @@ graph TD
   TERMINAL["TERMINAL seq=5 终态"]
   PENDING --> PROCESSING
   PENDING --> TERMINAL
-  PROCESSING --> TERMINAL
   PROCESSING --> SUCCEEDED
   PROCESSING --> FAILED
+  PROCESSING --> TERMINAL
   FAILED --> PROCESSING
   FAILED --> TERMINAL
 ```
 
-边集（现算，禁手写）：`PENDING→PROCESSING` `PENDING→TERMINAL` `PROCESSING→TERMINAL` `PROCESSING→SUCCEEDED` `PROCESSING→FAILED` `FAILED→PROCESSING` `FAILED→TERMINAL` 
+边集（现算，禁手写）：`PENDING→PROCESSING` `PENDING→TERMINAL` `PROCESSING→SUCCEEDED` `PROCESSING→FAILED` `PROCESSING→TERMINAL` `FAILED→PROCESSING` `FAILED→TERMINAL` 
 
 ## 二、重试与租约策略（全部读自在册常量）
 

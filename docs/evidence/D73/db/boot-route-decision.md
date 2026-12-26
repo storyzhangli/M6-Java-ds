@@ -1,4 +1,4 @@
-# RT-B 族 boot 证据（DEC-08 乙 ＋ DEC-10 乙 ＋ DEC-12 甲 只读臂）　生成时刻=2026-12-26 13:29:32
+# RT-B 族 boot 证据（DEC-08 乙 ＋ DEC-10 乙 ＋ DEC-12 甲 只读臂）　生成时刻=2026-12-26 23:33:04
 # 门控：D73_BOOT_RUN=true；本族零库面写入（DEC-12 甲），只读臂取证件
 
 容器已启动（profile=tool、app.tool.enabled=true、mcp.server.enabled=false、app.ai.mode=mock、app.access.enabled=false、台账文件面重定向至 boot 子目录）

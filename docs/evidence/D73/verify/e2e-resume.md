@@ -1,7 +1,7 @@
 # R2｜恢复可靠性端到端判据件（现算）
 
 - 生成器：`ApprovalResumeDeliverablesTest#DR-04`
-- 批次 ID：`D73-F5-final`（P2-01 第 4 条）
+- 批次 ID：`D73-R1-F5-final`（P2-01 第 4 条）
 - 判据来源：`ApprovalResumeReliabilityBootTest` 源码扫描 + `docs/evidence/D73/db/boot-resume-reliability.md` 回读
 - <b>同轮次序声明</b>：本族（DR）在同一次 mvn 内<b>先于</b> boot 族执行（surefire 报告时间戳可查），故本件回读到的 boot 件内容属<b>上一完成轮</b>。同批次连跑两轮即可自洽（第二轮读到第一轮的 boot 件＝本轮批次）；本轮 boot 件的权威对账位是 mvn 日志与 `verify/test-report.md` §3（报告脚本在 mvn 结束后现算，不受类序影响）
 - 统计口径：裸 `@Test` 枚数 = 8；现算臂编号集合 = [E2E-07, E2E-08, E2E-09, E2E-10, E2E-11, E2E-12, E2E-13, E2E-14, E2E-07A, E2E-07B]（10 枚）
@@ -10,9 +10,9 @@
 
 - 状态：<b>PASS</b>
 - 本轮门控 `D73_BOOT_RUN` = true
-- 本轮批次 `D73_BATCH_ID` = D73-F5-final
-- R2 证据件批次 = D73-F5-final；可归属 = true
-- R1 证据件批次 = D73-F5-final
+- 本轮批次 `D73_BATCH_ID` = D73-R1-F5-final
+- R2 证据件批次 = D73-R1-F5-final；可归属 = true
+- R1 证据件批次 = D73-R1-F5-final
 - 臂收口登记 8/8 = true
 - 判据规则（四档，无「证据件在＝通过」路径）：门未开→NOT RUN；门开且证据缺失→FAIL；门开但批次不可归属→NOT RUN；批次可归属且臂账齐→PASS。
 

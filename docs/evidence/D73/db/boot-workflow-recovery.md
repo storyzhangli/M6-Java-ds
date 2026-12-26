@@ -20,4 +20,4 @@
 - 夹具清理 DELETE 影响行数 = 4（口径：tenant_id LIKE 'two-fixture-%'）
 - 清理后本表行数 = 0
 - 其余 two_ 表行数漂移集 = []（必须空集）
-- 本族写入过的链 = [WFC-13f75604c63048a4aeb79b4527fea801, WFC-297ad211633b47fdb26eedd4093cd49b, WFC-fc39c688162347d88bfd07cd62e8f705]
+- 本族写入过的链 = [WFC-38ab5a476c044755b4dbef5e431615c6, WFC-1db5d63f32b644eb8509ee75592749f3, WFC-99e38f7a6d6044dc8670a95402551b34]

@@ -78,7 +78,14 @@ public record ObservFinding(ObservFinding.Code code,
         /** 该轨库面无 {@code user_id} 列，用户轴按事实缺席登记。 */
         USER_AXIS_ABSENT("WF_OBS_USER_AXIS_ABSENT", Severity.INFO),
         /** 该轨库面无 {@code user_id} 列却落了非空用户值——不可持久化，判红。 */
-        USER_COLUMN_FOREIGN("WF_OBS_USER_COLUMN_FOREIGN", Severity.BLOCK);
+        USER_COLUMN_FOREIGN("WF_OBS_USER_COLUMN_FOREIGN", Severity.BLOCK),
+        /**
+         * 同一 TraceId 的同一轨同时出现真实来源（{@code RUNTIME}／{@code MOCK}）与夹具来源
+         * （{@code FIXTURE}）——这是"夹具补齐真实缺失数据"的唯一可观测形态，判红（R1／任务书 P1-2）。
+         */
+        SOURCE_MIXED("WF_OBS_SOURCE_MIXED", Severity.BLOCK),
+        /** 声明为真实臂的账本里某轨只有夹具来源：真实面缺席，须按缺失原因登记而非默认通过。 */
+        SOURCE_FIXTURE_ONLY("WF_OBS_SOURCE_FIXTURE_ONLY", Severity.WARN);
 
         private final String machineCode;
         private final Severity severity;

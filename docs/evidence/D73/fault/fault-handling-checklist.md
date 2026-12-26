@@ -1,7 +1,7 @@
 # D73 故障处理清单｜五类故障的恢复面与终止面（现算件）
 
 - 本代模块：`D73_AW_RAIR`（主题：可恢复性与幂等回归；骨架来源：D71 迁移，零 DDL、零 MQ）
-- 批次：`D73-F5-final`　生成件：`RegressDeliverablesTest#generateFaultChecklist`
+- 批次：`D73-R1-F5-final`　生成件：`RegressDeliverablesTest#generateFaultChecklist`
 - 数字口径：以下全部数字由本件运行时现算（`RegressRound`／`RecoverableNodeCatalog`／`IdempotencyKeyLedger`），零手抄、零历史快照
 - 判定四态：`HELD` 已验成立／`DRIFT` 回归漂移／`NOT_RUN` 未执行／`UNKNOWN` 依据缺失——后两态一律不计通过
 
@@ -79,4 +79,4 @@
 
 - 零新增调度器：在册显式入口已覆盖三类恢复面（状态轨收口、链级重驱、审批续链派发）。若后续确需后台扫，最小形制是「显式入口＋租约」而非 `@Scheduled`——本仓 `@Scheduled` 相关键实测为 false，加了不跑即假绿。
 - 本包不复用 D71 `EvalVerdict`（DEC-04 甲）：本代四态是回归判定语义，与评测判定分桶不同，跨代复用会把上一代分桶带进本代。
-- 已执行（证据件批次 `D73-F5-final`，RB 实测行 13 条，含 RB-9 清理对账）
+- 已执行（证据件批次 `D73-R1-F5-final`，RB 实测行 13 条，含 RB-9 清理对账）

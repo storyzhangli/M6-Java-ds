@@ -116,9 +116,10 @@ class ObservStructureTest {
     // ---------- OS-04 ----------
 
     @Test
-    @DisplayName("OS-04 判定键封闭集 10 枚，且 codesOf 把 16 枚机读码全数归属、无重无漏")
+    @DisplayName("OS-04 判定键封闭集 11 枚，且 codesOf 把 18 枚机读码全数归属、无重无漏")
     void verdictKeysOwnEveryFindingCode() {
-        assertEquals(10, WorkflowObservationLedger.VERDICT_KEYS.size(), "统计口径：VERDICT_KEYS 枚数");
+        assertEquals(11, WorkflowObservationLedger.VERDICT_KEYS.size(),
+                "统计口径：VERDICT_KEYS 枚数（基线 10 ＋ R1 增 SOURCE_SEPARATION）");
         Set<ObservFinding.Code> owned = new LinkedHashSet<>();
         for (String key : WorkflowObservationLedger.VERDICT_KEYS) {
             List<ObservFinding.Code> codes = WorkflowObservationLedger.codesOf(key);
@@ -138,7 +139,7 @@ class ObservStructureTest {
     // ---------- OS-05 ----------
 
     @Test
-    @DisplayName("OS-05 机读码 16 枚：前缀统一 WF_OBS_、码名唯一、严重级三级皆有")
+    @DisplayName("OS-05 机读码 18 枚：前缀统一 WF_OBS_、码名唯一、严重级三级皆有")
     void findingCodesAreMachineReadable() {
         Set<String> codes = new LinkedHashSet<>();
         int block = 0;
@@ -158,11 +159,17 @@ class ObservStructureTest {
                 case INFO -> info++;
             }
         }
-        assertEquals(16, ObservFinding.Code.values().length, "统计口径：ObservFinding.Code 枚数");
-        assertEquals(10, block, "统计口径：BLOCK 级码枚数（现算枚举声明序逐枚计数）");
-        assertEquals(4, warn, "统计口径：WARN 级码枚数");
+        assertEquals(18, ObservFinding.Code.values().length,
+                "统计口径：ObservFinding.Code 枚数（基线 16 ＋ R1 来源分离 2 枚）");
+        assertEquals(11, block, "统计口径：BLOCK 级码枚数（现算枚举声明序逐枚计数，基线 10＋SOURCE_MIXED）");
+        assertEquals(5, warn, "统计口径：WARN 级码枚数（基线 4＋SOURCE_FIXTURE_ONLY）");
         assertEquals(2, info, "统计口径：INFO 级码枚数");
         assertEquals(3, ObservFinding.Severity.values().length, "统计口径：严重级枚数");
+        // R1：真实/夹具分离码必须一硬一软——混装会误判真实面，仅夹具是口径问题而非安全破口。
+        assertEquals(ObservFinding.Severity.BLOCK, ObservFinding.Code.SOURCE_MIXED.severity(),
+                "同轨混装真实与夹具记录必须打红，否则 AC-R1-5 的'分栏统计'可被夹具冒充蒙过");
+        assertEquals(ObservFinding.Severity.WARN, ObservFinding.Code.SOURCE_FIXTURE_ONLY.severity(),
+                "真实臂内某轨仅有夹具只打黄，避免把历史夹具口径整面打红");
     }
 
     // ---------- OS-06 ----------
@@ -271,7 +278,11 @@ class ObservStructureTest {
         try (var s = Files.list(OBS_SRC)) {
             files = s.filter(p -> p.toString().endsWith(".java")).sorted().toList();
         }
-        assertEquals(10, files.size(), "统计口径：本代 main 新增件数（workflow.observ 包 10 件，现扫非引用历史数字）");
+        assertEquals(16, files.size(),
+                "统计口径：本代 main 新增件数（workflow.observ 包基线 10 件＋R1 新增 6 件："
+                        + "ObservSource／ObservationFailureLedger／RuntimeObservationAdapter／"
+                        + "WorkflowObservationQueryService／WorkflowObservationConfiguration／"
+                        + "WorkflowObservationController；现扫非引用历史数字）");
         for (Path p : files) {
             String code = stripNonCode(Files.readString(p, StandardCharsets.UTF_8));
             for (String forbidden : List.of("@Scheduled", "@EnableScheduling", "ScheduledExecutorService",
@@ -289,10 +300,14 @@ class ObservStructureTest {
     // ---------- OS-09 ----------
 
     @Test
-    @DisplayName("OS-09 在册脱敏配置枚数锁定：敏感头 7／敏感字段 15／精确字段 6，占位符与截断上界同轴")
+    @DisplayName("OS-09 在册脱敏配置枚数锁定：敏感头 11（R1 扩列）／敏感字段 15／精确字段 6，占位符与截断上界同轴")
     void maskingDefaultsAreLockedToInBookValues() {
         AccessLogProperties props = new AccessLogProperties();
-        assertEquals(7, props.getSensitiveHeaders().size(), "统计口径：sensitiveHeaders 枚数（现读在册默认值）");
+        assertEquals(11, props.getSensitiveHeaders().size(),
+                "统计口径：sensitiveHeaders 枚数（基线 7 ＋ R1 按任务书 P0-2 补入 apikey／api-key／password／token 四枚）");
+        assertTrue(props.getSensitiveHeaders().containsAll(
+                        List.of("apikey", "api-key", "password", "token")),
+                "R1 扩列成员逐项在场，缺一即视为脱敏面回退：" + props.getSensitiveHeaders());
         assertEquals(15, props.getSensitiveFields().size(), "统计口径：sensitiveFields 枚数（现读源码清单）");
         assertEquals(6, props.getSensitiveExactFields().size(), "统计口径：sensitiveExactFields 枚数");
         assertEquals("*****", props.getMaskText());
@@ -305,7 +320,7 @@ class ObservStructureTest {
                 "在册开箱值：访问日志与正文记录默认开启（脱敏与截断由 LogMaskingUtils 兜底）");
         assertEquals(List.of("/error", "/favicon.ico"), props.getExcludePaths());
         MaskingProbe probe = MaskingProbe.onDefaults();
-        assertEquals(Map.of("sensitiveHeaders", 7, "sensitiveFields", 15, "sensitiveExactFields", 6),
+        assertEquals(Map.of("sensitiveHeaders", 11, "sensitiveFields", 15, "sensitiveExactFields", 6),
                 probe.listSizes(), "探针报告的枚数必须与在册配置同值（禁两处各自硬编码）");
     }
 
@@ -338,14 +353,15 @@ class ObservStructureTest {
     // ---------- OS-12 ----------
 
     @Test
-    @DisplayName("OS-12 交付物表头与记录渲染列数一致（样例 12 列／轨迹 8 列／审计 6 列／脱敏 6 列）")
+    @DisplayName("OS-12 交付物表头与记录渲染列数一致（样例 13 列／轨迹 8 列／审计 6 列／脱敏 6 列）")
     void renderHeadersAlignWithRowWidth() {
-        assertEquals(12, ObservationSample.COLUMNS.size(), "统计口径：样例表头列数");
-        assertEquals(13, ObservationSample.headerRow().chars().filter(ch -> ch == '|').count(),
-                "统计口径：表头竖线数＝列数＋1");
-        assertEquals(13, ObservationSample.separatorRow().chars().filter(ch -> ch == '|').count(),
+        assertEquals(13, ObservationSample.COLUMNS.size(),
+                "统计口径：样例表头列数（基线 12 列＋R1 末列“来源”）");
+        assertEquals(14, ObservationSample.headerRow().chars().filter(ch -> ch == '|').count(),
+                "统计口径：表头竖线数＝列数＋1（13 列＝14 竖线）");
+        assertEquals(14, ObservationSample.separatorRow().chars().filter(ch -> ch == '|').count(),
                 "统计口径：分隔行竖线数须与表头同值");
-        assertEquals(13, ObservFixtures.traceA().get(0).toRow().chars().filter(ch -> ch == '|').count(),
+        assertEquals(14, ObservFixtures.traceA().get(0).toRow().chars().filter(ch -> ch == '|').count(),
                 "统计口径：单行渲染竖线数＝列数＋1（表头与行不同构即交付物错列）");
         assertEquals(9, EventStateTrace.headerRow().chars().filter(ch -> ch == '|').count(),
                 "统计口径：轨迹表头列数（seq／事件／步骤／前态／后态／耗时／结论／失败＝8 列）");

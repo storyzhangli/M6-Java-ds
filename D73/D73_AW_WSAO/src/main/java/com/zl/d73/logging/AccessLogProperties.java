@@ -55,10 +55,20 @@ public class AccessLogProperties {
     /** 不记录访问日志的路径（Ant 风格），但 requestId 仍会正常生成与透传。 */
     private List<String> excludePaths = new ArrayList<>(List.of("/error", "/favicon.ico"));
 
-    /** 敏感请求头（小写匹配、包含即命中），命中后值整体脱敏。 */
+    /**
+     * 敏感请求头（命中判据见 {@code LogMaskingUtils#isSensitive}：名称归一后按“包含即命中”，
+     * 归一含小写化与去 {@code -}／{@code _}／空白），命中后值整体脱敏。
+     *
+     * <p><b>R1 整改（任务书 P0-2）</b>：原清单只覆盖 {@code x-api-key}／{@code x-auth-token}
+     * 这类带前缀形态，裸名 {@code apikey}／{@code api-key}／{@code password}／{@code token}
+     * 会把凭据原值写进访问日志（D73 scan-01 §6 实证）。本代补入这四枚，并把
+     * {@code api_key} 这类下划线变体交由归一口覆盖，而非继续堆字面量
+     * （清单从 7 枚扩到 11 枚，扩列即红：{@code ObservMaskingTest} 逐枚断言）。</p>
+     */
     private List<String> sensitiveHeaders = new ArrayList<>(List.of(
             "authorization", "proxy-authorization", "cookie", "set-cookie",
-            "x-api-key", "x-auth-token", "x-access-token"));
+            "x-api-key", "x-auth-token", "x-access-token",
+            "apikey", "api-key", "password", "token"));
 
     /** 敏感 JSON 字段 / Query 参数名（小写匹配、包含即命中），命中后值整体脱敏。 */
     private List<String> sensitiveFields = new ArrayList<>(List.of(

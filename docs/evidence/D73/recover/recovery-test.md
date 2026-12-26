@@ -1,15 +1,15 @@
 # D73 恢复测试｜可恢复节点与重启等价（现算件）
 
 - 本代模块：`D73_AW_RAIR`（主题：可恢复性与幂等回归；骨架来源：D71 迁移，零 DDL、零 MQ）
-- 批次：`D73-F5-final`　生成件：`RegressDeliverablesTest#generateRecoveryTest`
+- 批次：`D73-R1-F5-final`　生成件：`RegressDeliverablesTest#generateRecoveryTest`
 - 数字口径：以下全部数字由本件运行时现算（`RegressRound`／`RecoverableNodeCatalog`／`IdempotencyKeyLedger`），零手抄、零历史快照
 - 判定四态：`HELD` 已验成立／`DRIFT` 回归漂移／`NOT_RUN` 未执行／`UNKNOWN` 依据缺失——后两态一律不计通过
 
 ## 1. 结论
 
-- 用例 24 例、断言 88 条全部现算执行：本代模块=D73_AW_RAIR 批次=D73-F5-final-recover 用例=24 断言=88 HELD=24 DRIFT=0 NOT_RUN=0 UNKNOWN=0
+- 用例 24 例、断言 88 条全部现算执行：本代模块=D73_AW_RAIR 批次=D73-R1-F5-final-recover 用例=24 断言=88 HELD=24 DRIFT=0 NOT_RUN=0 UNKNOWN=0
 - 两轮独立回放（同进程内二次装配）摘要串逐字相同：`R01=HELD=3/R02=HELD=3/R03=HELD=3/R04=HELD=4/R05=HELD=3/R06=HELD=3/R07=HELD=3/R08=HELD=3/R09=HELD=4/R10=HELD=3/R11=HELD=3/R12=HELD=4/R13=HELD=3/R14=HELD=4/R15=HELD=5/R16=HELD=4/R17=HELD=4/R18=HELD=4/R19=HELD=5/R20=HELD=5/R21=HELD=4/R22=HELD=4/R23=HELD=3/R24=HELD=4/`
-- 重启等价口径：本代以<b>再次装配判定件与账册</b>为新进程语义（判定无内存态）。两条轴分开外显，不得互相冒充——① 真库臂（uk 真拦、重放返零、跨实例读同形）：已执行（证据件批次 `D73-F5-final`，RB 实测行 13 条，含 RB-9 清理对账）；② 真 JVM 重启臂（容器重建）：NOT RUN，仅以 ① 的 RB-2 等价替代，据此不得写「真重启已验」
+- 重启等价口径：本代以<b>再次装配判定件与账册</b>为新进程语义（判定无内存态）。两条轴分开外显，不得互相冒充——① 真库臂（uk 真拦、重放返零、跨实例读同形）：已执行（证据件批次 `D73-R1-F5-final`，RB 实测行 13 条，含 RB-9 清理对账）；② 真 JVM 重启臂（容器重建）：NOT RUN，仅以 ① 的 RB-2 等价替代，据此不得写「真重启已验」
 - 零新增调度器与零消息队列：本包源码剥注释后零 `@Scheduled`／`@Async`／`amqp`／`kafka`／手工线程命中（RS-3b 现扫）
 
 ## 2. 可恢复节点目录（现读契约，逐枚有恢复入口与库面兜底）
@@ -86,7 +86,7 @@
 | R04 | `R04-越界取末档不抛` | HELD | 600000 | 600000 | ResumeTaskPolicy#backoffMillis |
 | R04 | `R04-租约回收排程不叠加阶梯` | HELD | 30000 | 30000 | ResumeTaskPolicy#reclaimNextAttemptAt |
 | R05 | `R05-本包零调度注解` | HELD | NONE | NONE | RegressReplayRunner#scanScheduling |
-| R05 | `R05-在册恢复入口可反射定位（dispatchDue＋reclaimStale）` | HELD | 2 | 2 | ResumeDispatcher#dispatchDue |
+| R05 | `R05-在册恢复入口可反射定位（dispatchDue 两重载＋reclaimStale＝3 法）` | HELD | 3 | 3 | ResumeDispatcher#dispatchDue |
 | R05 | `R05-状态轨收口入口可反射定位` | HELD | 2 | 2 | ExecutionRecoveryService#recoverStale |
 | R06 | `R06-理由为 NO_FAILURE` | HELD | NO_FAILURE | NO_FAILURE | RecoveryPolicy#decide |
 | R06 | `R06-处置为以既有产出收口` | HELD | CLOSE_WITH_ANSWER | CLOSE_WITH_ANSWER | RecoveryDisposition#name |
@@ -169,6 +169,6 @@
 ## 7. 未验证项
 
 - 真 JVM 重启臂（容器重建）：NOT RUN——本代只做「第二次装配同一批在册判定件与账册」的等价替代，同库同表不同装配，不等于跨进程状态真的被重建过
-- 真库臂（库面唯一键冲突行为、跨实例读同形、跳号与上限双闸、零 DDL 对账）：已执行（证据件批次 `D73-F5-final`，RB 实测行 13 条，含 RB-9 清理对账）
+- 真库臂（库面唯一键冲突行为、跨实例读同形、跳号与上限双闸、零 DDL 对账）：已执行（证据件批次 `D73-R1-F5-final`，RB 实测行 13 条，含 RB-9 清理对账）
 - 库面唯一键的实际冲突行为：见 `db/boot-regress-replay.md`（门控同件）
 - 本代零 DDL：目录与轴册登记的 uk 名全部来自 DDL 现扫（RS-4a），未新增任何库对象

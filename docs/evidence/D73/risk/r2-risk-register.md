@@ -1,7 +1,7 @@
 # R2｜风险与未验证清单
 
 - 生成器：`ApprovalResumeDeliverablesTest#DR-05`（可现算项已现算，登记项注明来源为「本轮实测」或「在册 javadoc」）
-- 批次 ID：`D73-F5-final`（P2-01 第 4 条）
+- 批次 ID：`D73-R1-F5-final`（P2-01 第 4 条）
 - 统计口径：`workflow/resume` main 件数 = 14；`workflow/approval` main 件数 = 7；启动期初始化引用新表的配置文件枚数 = 0（扫描范围 `src/main/resources` 的 .yml/.yaml，不含 DDL 自身；现算非手写）
 
 ## 一、本轮实测暴露的风险（每条附证据位）

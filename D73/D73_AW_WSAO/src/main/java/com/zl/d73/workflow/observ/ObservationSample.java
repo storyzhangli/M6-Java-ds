@@ -18,9 +18,9 @@ import java.util.Objects;
  */
 public final class ObservationSample {
 
-    /** 样例表头（与 {@link ObservRecord#toRow()} 列序逐字同序，结构闸族断言）。 */
+    /** 样例表头（与 {@link ObservRecord#toRow()} 列序逐字同序，结构闸族断言；R1 末列增"来源"）。 */
     public static final List<String> COLUMNS = List.of("轨", "TraceId", "run", "步骤名称",
-            "耗时", "序号", "状态", "失败码", "身份来源", "脱敏", "租户", "用户");
+            "耗时", "序号", "状态", "失败码", "身份来源", "脱敏", "租户", "用户", "来源");
 
     private final String traceId;
     private final WorkflowObservationLedger ledger;
@@ -60,8 +60,32 @@ public final class ObservationSample {
         return out;
     }
 
-    /** 该实例的阻断级发现（空表＝一致）。 */
-    public List<ObservFinding> blockFindings() {
+    /**
+     * 该实例的来源分布（枚举全列在场，缺位记 {@code 0}）。R1 交付物据此分栏，
+     * 使"真实面到底有没有数据"成为可核对事实，而非靠正文措辞担保。
+     */
+    public java.util.Map<ObservSource, Integer> sourceBreakdown() {
+        java.util.Map<ObservSource, Integer> out = new java.util.EnumMap<>(ObservSource.class);
+        for (ObservSource s : ObservSource.values()) {
+            out.put(s, 0);
+        }
+        for (ObservRecord r : records) {
+            out.merge(r.source(), 1, Integer::sum);
+        }
+        return java.util.Collections.unmodifiableMap(out);
+    }
+
+    /** 该实例是否全部出自真实链路（夹具混入即为假，返 false 而不抛）。 */
+    public boolean runtimeOnly() {
+        for (ObservRecord r : records) {
+            if (!r.fromRealPipeline()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 该实例的阻断级发现（空表＝一致）。 */    public List<ObservFinding> blockFindings() {
         List<ObservFinding> out = new ArrayList<>();
         for (ObservFinding f : ledger.findings()) {
             if (f.severity() == ObservFinding.Severity.BLOCK && traceId.equals(f.traceId())) {

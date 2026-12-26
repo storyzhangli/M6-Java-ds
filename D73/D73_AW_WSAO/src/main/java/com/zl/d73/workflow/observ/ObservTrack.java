@@ -35,10 +35,20 @@ public enum ObservTrack {
     STATE("状态机", "two_workflow_state", ObservTraceAxis.DIRECT, "",
             true, true, "current_node", "WorkflowRunState / WorkflowFailureCode"),
 
-    /** 工具调用台账轨：内存 JSONL 台账（库面无表），{@code attempt_count} 与 {@code elapsedMillis} 的权威源。 */
-    TOOL("工具台账", "docs/temp_docs/D73/boot/tool-exec-record.jsonl（21 列含 trace_id／request_id）",
+    /**
+     * 工具调用台账轨：库面无表，落 JSONL 台账。
+     *
+     * <p><b>R1 纠偏（DEC-R1-06）</b>：权威源为 {@code app.tool.ledger-path} 指向的
+     * {@code tool-ledger.jsonl}（{@link com.zl.d73.tool.audit.ToolCallLedgerEntry} 21 列，
+     * 含 {@code traceId}/{@code requestId}/{@code tenantId}/{@code actorUserId}/{@code elapsedMillis}）；
+     * 基线本册误记为 {@code boot/tool-exec-record.jsonl}，该文件实为
+     * {@link com.zl.d73.tool.audit.ToolExecutionRecord}（15 分量、<b>无 tenantId/userId</b>），
+     * 只能作补充源，不能充当身份与租户轴。</p>
+     */
+    TOOL("工具台账", "docs/temp_docs/D73/tool-ledger.jsonl（ToolCallLedgerEntry 21 列，权威源）"
+            + "＋tool-exec-record.jsonl（ToolExecutionRecord 15 分量，仅补 attempt_count）",
             ObservTraceAxis.DIRECT, "",
-            true, true, "tool_name", "final_status / fault_kind（ToolExecutionRecord 分量）"),
+            true, true, "tool_name", "status / reasonCode（权威源）＋finalStatus / faultKind（补充源）"),
 
     /** 路由决策轨：带 {@code uk_two_route_decision_trace} 唯一键，同 trace 复投的权威源。 */
     ROUTE("路由决策", "two_route_decision", ObservTraceAxis.DIRECT, "",
@@ -145,7 +155,7 @@ public enum ObservTrack {
         return switch (this) {
             case RUN, STEP -> "started_at→finished_at";
             case STATE -> "started_at→updated_at（跨度）";
-            case TOOL -> "elapsedMillis（台账分量）";
+            case TOOL -> "elapsedMillis（tool-ledger.jsonl 的 ToolCallLedgerEntry.elapsedMillis，R1 改权威源）";
             case RESUME -> "claimed_at→finished_at";
             case ROUTE, APPROVAL, DRAFT, RECOVERY -> "";
         };
@@ -155,7 +165,7 @@ public enum ObservTrack {
     public String sequenceSource() {
         return switch (this) {
             case STEP, STATE -> "step_seq";
-            case TOOL -> "attempt_count";
+            case TOOL -> "attemptCount（补充源 tool-exec-record.jsonl，权威源 21 列无重试计数）";
             case RESUME, RECOVERY -> "attempt_no";
             case RUN, ROUTE, APPROVAL, DRAFT -> "";
         };

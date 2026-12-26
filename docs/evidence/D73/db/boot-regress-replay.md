@@ -1,12 +1,12 @@
 # D73 RB 族｜幂等回归真库臂证据
 
-- 批次：`D73-F5-final`　门控：`D73_BOOT_RUN=true`
+- 批次：`D73-R1-F5-final`　门控：`D73_BOOT_RUN=true`
 - 夹具租户：`two-fixture-d73-regress`（two-fixture- 打头）　夹具表：`two_workflow_recovery`（零 DDL，只写夹具行，按 chain_id 清理）
 - 统计口径：以下数字全部来自 MySQL 现查回读或 {@code MybatisChainAttemptLedger} 返值，非日志文本摘录
 
 ## 逐臂实测结论
 
-- RB-0 基线：two_ 表枚数=12（含夹具表），two_workflow_recovery 基线行数=0，容器链＝471 个 bean 定义
+- RB-0 基线：two_ 表枚数=12（含夹具表），two_workflow_recovery 基线行数=0，容器链＝475 个 bean 定义
 - RB-1a chain=WFC-39f68ec5c657ab76e53ed5eb83dea4e4 首写=1 库面行数=1
 - RB-1b 重放返值=0 库面行数=1（uk_two_workflow_recovery_attempt 命中，走返零分支而非抛错）
 - RB-1c 异结论重放被拒：WF_ATTEMPT_REJECT_REROLL: chain=WFC-39f68ec5c657ab76e53ed5eb83dea4e4 attempt=1 已存在且结论不同——账面上同一次尝试出现两种判定，说明恢复层有隐藏可变态

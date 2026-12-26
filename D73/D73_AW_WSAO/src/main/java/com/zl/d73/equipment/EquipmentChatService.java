@@ -8,6 +8,7 @@ import com.zl.d73.history.ChatHistoryService;
 import com.zl.d73.history.model.ChatSession;
 import com.zl.d73.history.model.HistoryMessage;
 import com.zl.d73.knowledge.retrieval.RetrievalException;
+import com.zl.d73.logging.TraceIdFilter;
 import com.zl.d73.prompt.model.PromptTemplateEntity;
 import com.zl.d73.workflow.failure.LoopGuard;
 import com.zl.d73.workflow.failure.WorkflowRecoveryController;
@@ -147,17 +148,37 @@ public class EquipmentChatService {
         }
     }
 
+    /**
+     * 关联号取号（R1／DEC-R1-03）：入站可信 TraceId 优先，无过滤器上下文才回落 {@code fallback}。
+     *
+     * <p>{@link TraceIdFilter#currentTraceId()} 的值已由在册
+     * {@code sanitizeInboundRequestId} 过形制闸（含空白与控制符剔除），故本处无需二次校验；
+     * 取不到值只说明当前线程不在 HTTP 过滤器作用域内（如 MCP stdio 直调、单测直调服务），
+     * 此时回落位仍给一枚合法形制的关联号，禁落空串——空串会让路由台账与主链步序断轴。</p>
+     */
+    private static String inboundTraceId(String fallback) {
+        String inbound = TraceIdFilter.currentTraceId();
+        return inbound == null || inbound.isBlank() ? fallback : inbound;
+    }
+
     /** 固定主链驱动的一次设备对话（本方法内零业务判定，除响应组装外无分支）。 */
     private EquipmentChatResponse chatLocked(ChatRequest request, String owner) {
         List<String> previous = loadPreviousUserMessages(request, owner);
         String runId = MainlineRequest.newRunId();
+        /* R1（P1-1，DEC-R1-03）：关联号取号改为「入站可信 TraceId 优先、缺失才回落 runId」。
+           基线口径是 traceId 直接复用 runId，导致 HTTP 侧 X-Request-Id 与库面 trace_id
+           两轴不同名——跨请求（首问→审批→恢复）无法归同一桶。回落位保留 runId 形态
+           是为了非 HTTP 入口（无过滤器上下文）仍持合法形制关联号，不产生空轴。
+           traceId 与 runId 依旧是两枚互不替代的轴：重驱换新 runId、traceId 不变
+           （同 WorkflowRecoveryController#deriveRedriveRequest 的在册纪律）。 */
+        String traceId = inboundTraceId(runId);
 
         /* R2（DEC-02 甲 的接管位在本代实施）：先路由，再决定本轮由谁执行。
            返回 null＝仍走既有主链（派发到本入口自身分支，或在册面内低置信交既有澄清轨）；
            非 null＝结论已是受控出口（跨分支派发成功，或拒绝／不支持／执行体异常）。
-           traceId 直接复用 runId：路由台账与主链步序因此同轴可对账
-           （query_route_decision 按 trace_id 读、query_workflow_mainline 按 run_id 读）。 */
-        EquipmentChatResponse dispatched = routeAtEntry(request, previous, runId);
+           路由台账与主链步序共用同一 traceId：query_route_decision 按 trace_id 读、
+           query_workflow_mainline 按 run_id 读，两轴在此处由同一关联号串起。 */
+        EquipmentChatResponse dispatched = routeAtEntry(request, previous, traceId);
         if (dispatched != null) {
             return dispatched;
         }
@@ -165,7 +186,7 @@ public class EquipmentChatService {
         MainlineRequest mainlineRequest = new MainlineRequest(runId, "", "",
                 owner == null ? "" : owner,
                 request.getSessionId() == null ? MainlineRequest.NO_SESSION : request.getSessionId(),
-                runId, request.getScene(), request.getMessage(), previous,
+                traceId, request.getScene(), request.getMessage(), previous,
                 Boolean.TRUE.equals(request.getRetrieveEnabled()), false);
 
         /* （DEC-09 甲）：恢复件在位时以「链」的语义执行，缺席时逐字回落 D67R2 行为。
@@ -213,13 +234,13 @@ public class EquipmentChatService {
      *
      * @return {@code null}＝本轮仍由既有主链推进
      */
-    private EquipmentChatResponse routeAtEntry(ChatRequest request, List<String> previous, String runId) {
+    private EquipmentChatResponse routeAtEntry(ChatRequest request, List<String> previous, String traceId) {
         if (routeEntryDispatcher == null) {
             return null;
         }
         RouteEntryDispatcher.EntryResult entry = routeEntryDispatcher.routeAtEntry(
                 request.getMessage(), previous, false, null,
-                RouteBranch.DEVICE_STATUS, true, runId, request.getSessionId());
+                RouteBranch.DEVICE_STATUS, true, traceId, request.getSessionId());
         switch (entry.outcome()) {
             case DENIED -> throw new RetrievalException(ResultCode.PARAM_INVALID,
                     "本轮请求未获放行（路由预判闸拒绝），请确认登录身份与授权范围后重试",

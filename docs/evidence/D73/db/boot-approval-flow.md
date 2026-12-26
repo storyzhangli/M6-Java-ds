@@ -1,6 +1,6 @@
 # D73 E2E 族｜人工审批与暂停恢复真库端到端证据
 
-- 批次 ID：`D73-F5-final`
+- 批次 ID：`D73-R1-F5-final`
 - 门控：`D73_BOOT_RUN=true`（本件仅在门为 true 时生成）
 - 生成方式：`ApprovalFlowBootTest`（门控 `D73_BOOT_RUN=true`）
 - 环境：OS Windows／JDK 21.0.7／MySQL 9.7.0（本机 127.0.0.1:3306，库 ai_db）
@@ -14,15 +14,15 @@
 - 前态全部 two_ 表行数基线 = {two_approval_resume_task=0, two_auth_principal=0, two_mainline_step=0, two_route_decision=0, two_spare_part_stock=0, two_ticket_approval=0, two_ticket_draft=0, two_vector_chunk_index=8, two_vector_index_task=3, two_workflow_recovery=0, two_workflow_run=0, two_workflow_state=0}
 - E2E-02 驳回：AP-OUT|event=REJECT_CLOSED|released=true|to=CANCELLED|writes=2|resume=false|replay=false|terminal=REJECT_CLOSED|task=-|taskStatus=-|try=0|reason=AP_FLOW_REJECTED_REASON_KEPT|dispatch=AP_FLOW_RESUME_NOT_REQUIRED；comment 列长度=24，状态轴 error_summary 长度=0
 - E2E-06 写前即拒（终态挂起行）：AP-OUT|event=RESUME_FAILED|released=false|to=-|writes=0|resume=false|replay=false|terminal=RESUME_FAILED|task=-|taskStatus=-|try=0|reason=AP_FLOW_STATE_NOT_PAUSED|dispatch=-；审批行增=0（R1→R2 翻转项）
-- E2E-04 越权：guard 拒后库面零增；补做批准后关联行 run=WFS-a152277c01d8fd81b41547718bbccb58
+- E2E-04 越权：guard 拒后库面零增；补做批准后关联行 run=WFS-b445d7919286e9f834ceb490c05a2845
 - E2E-05 过期：AP-OUT|event=WINDOW_LAPSED|released=false|to=-|writes=0|resume=false|replay=false|terminal=WINDOW_LAPSED|task=-|taskStatus=-|try=0|reason=AP_FLOW_WINDOW_LAPSED|dispatch=-；视图态=EXPIRED
 - E2E-03 重复：AP-OUT|event=DUPLICATE_REPLAYED|released=false|to=-|writes=0|resume=false|replay=false|terminal=DUPLICATE_REPLAYED|task=-|taskStatus=-|try=0|reason=AP_FLOW_IDEMPOTENT_REPLAY|dispatch=-；关联行版本保持 2
-- E2E-01 批准：AP-OUT|event=APPROVE_RELEASED|released=true|to=SUCCEEDED|writes=2|resume=true|replay=false|terminal=RESUME_SUCCEEDED|task=-|taskStatus=-|try=0|reason=AP_FLOW_APPROVED|dispatch=AP_FLOW_TASK_NOT_PERSISTED；关联行 run=WFS-346929172838a5f18d7c1b54142bb0c2 draft=DR-a41c9f30d44da1a2153961c57555ff97
+- E2E-01 批准：AP-OUT|event=APPROVE_RELEASED|released=true|to=SUCCEEDED|writes=2|resume=true|replay=false|terminal=RESUME_SUCCEEDED|task=-|taskStatus=-|try=0|reason=AP_FLOW_APPROVED|dispatch=AP_FLOW_TASK_NOT_PERSISTED；关联行 run=WFS-077de6c8239cbba3c821a13b288a95e9 draft=DR-77446732b353559a48a612ca99ef979f
 
 ## 收尾与清理
 
-- 本代写过的草稿 = [DR-42408a46dbfa992cc2053ad0582cb69a, DR-f81106013656efa071f908d769098c42, DR-858f42ba3f5f4356073a3f84474dc105, DR-8e420fbbf71efc94eedcc10b70d7b16b, DR-93a069ef02a100c04d57294a852f46a7, DR-a41c9f30d44da1a2153961c57555ff97]
-- 本代写过的状态行 run = [WFS-0000000000000000000000007791772e, WFS-0000000000000000000000007791772f, WFS-00000000000000000000000077917730, WFS-00000000000000000000000077917731, WFS-00000000000000000000000077917732, WFS-00000000000000000000000077917733]
+- 本代写过的草稿 = [DR-35ed3e2d65eb76f26aa53e9ccb8077e8, DR-ed0ba6a87bafc8c696c63fe6c27b2fb5, DR-4c3831ae1f7bd661ad60a7de6f139eaf, DR-6e05b81ad3acd6da4b308140ec9dac8a, DR-80013562cf8aedbb43277607e6fa07cc, DR-77446732b353559a48a612ca99ef979f]
+- 本代写过的状态行 run = [WFS-0000000000000000000000007af3979b, WFS-0000000000000000000000007af3979c, WFS-0000000000000000000000007af3979d, WFS-0000000000000000000000007af3979e, WFS-0000000000000000000000007af3979f, WFS-0000000000000000000000007af397a0]
 - 夹具清理 DELETE 影响行数：approval=5，draft=6，state=10（口径：tenant_id = 'two-fixture-d73-e2e'）
 - 清理后本夹具租户三表行数 = 0/0/0
 - 其余 two_ 表行数漂移集 = []（必须空集；非空即本族串了别家的表）

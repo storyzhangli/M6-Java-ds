@@ -2,8 +2,8 @@
 
 > 由 `EvalReplayBootTest` 现算落盘。门控 `D73_BOOT_RUN=true`；缺位时整类跳过并在测试报告记 `NOT RUN`。
 
-- 批次标识：D73-F5-final
-- 批次时刻：2026-12-26 13:29:04
+- 批次标识：D73-R1-F5-final
+- 批次时刻：2026-12-26 23:32:31
 - 夹具租户：`two-fixture-d73-eval`（合成前缀，跑完即清）
 - 写入表：仅 `two_workflow_state`（零 DDL、零新表）
 - 数据集规模：24 例；声明终态 7 个

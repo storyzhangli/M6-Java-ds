@@ -122,8 +122,8 @@ class ObservMaskingTest {
     }
 
     @Test
-    @DisplayName("OM-06 头侧清单与字段侧清单不等价：头按 sensitiveHeaders 命中，apikey／password 作头名不在册（本代只登记不擅改）")
-    void headerListDiffersFromFieldList() {
+    @DisplayName("OM-06 头侧清单 R1 扩列后：裸名 apikey／api-key／api_key／password／token 全部落掩码，非敏感名逐字保留")
+    void headerListCoversBareNamesAfterR1Fix() {
         Map<String, String> in = new LinkedHashMap<>();
         in.put("Authorization", "Bearer " + SECRET);
         in.put("PROXY-AUTHORIZATION", SECRET);
@@ -132,20 +132,33 @@ class ObservMaskingTest {
         in.put("Set-Cookie", "SESSION=" + SECRET);
         in.put("apikey", SECRET);
         in.put("api-key", SECRET);
+        in.put("api_key", SECRET);
+        in.put("API_KEY", SECRET);
+        in.put("Api-Key ", SECRET);
         in.put("userPassword", SECRET);
         in.put("token", SECRET);
+        in.put("access-token", SECRET);
         in.put("note", "plain-text-ok");
+        in.put("Content-Type", "application/json");
         Map<String, String> out = UTILS.sanitizeHeaders(in);
 
         for (String key : List.of("Authorization", "PROXY-AUTHORIZATION", "X-Api-Key", "x-access-token",
                 "Set-Cookie")) {
             assertEquals(PROPS.getMaskText(), out.get(key), key + " 命中头侧清单（小写包含匹配，大小写无关）");
         }
-        for (String key : List.of("apikey", "api-key", "userPassword", "token", "note")) {
-            assertEquals(in.get(key), out.get(key),
-                    key + " 不在 sensitiveHeaders 内 → 头侧原值保留（在册边界，见结项汇报已知边界）");
+        // R1（任务书 P0-2）：裸名与写法变体必须在头侧一并掩掉——旧口径断言其"原值保留"，
+        // 属已修复缺陷，断言反转（DEC-R1-12），并逐枚写失败信息，禁合并成一枚大断言。
+        for (String key : List.of("apikey", "api-key", "api_key", "API_KEY", "Api-Key ",
+                "userPassword", "token", "access-token")) {
+            assertEquals(PROPS.getMaskText(), out.get(key),
+                    key + " 在 R1 后必须落掩码（口径：归一后与 sensitiveHeaders 包含命中）");
         }
-        // 同一批名字作为 JSON 字段名时全部命中字段侧清单，证两侧清单互不覆盖
+        for (String key : List.of("note", "Content-Type")) {
+            assertEquals(in.get(key), out.get(key),
+                    key + " 非敏感名，必须逐字保留（验负面，禁过度掩码）");
+        }
+        assertEquals(in.get("apikey"), SECRET, "夹具自身完整性：负面用例与敏感用例不得共用变量");
+        // 同一批名字作为 JSON 字段名时全部命中字段侧清单，证两侧清单各自独立生效
         String body = UTILS.prepareJsonBody("{\"apikey\":\"" + SECRET + "\",\"password\":\"" + SECRET
                 + "\",\"token\":\"" + SECRET + "\",\"note\":\"plain-text-ok\"}").text();
         assertFalse(body.contains(SECRET), "字段侧必须全部掩掉");

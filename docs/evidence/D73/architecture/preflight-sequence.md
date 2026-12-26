@@ -1,7 +1,7 @@
 # R2｜审批前置校验时序与写前闸表（现算）
 
 - 生成器：`ApprovalResumeDeliverablesTest#DR-01`（本文件由测试生成，禁手写回填）
-- 批次 ID：`D73-F5-final`（P2-01 第 4 条）
+- 批次 ID：`D73-R1-F5-final`（P2-01 第 4 条）
 - 闸序数据源：`ApprovalFlowPolicy#decidePreflight` 源码扫描 + `ApprovalFlowPolicy.PREFLIGHT_STAGES` 对账
 - 统计口径：闸数 = 8（现算自源码 `// 闸 N` 注释块，与 PREFLIGHT_STAGES=8 逐字一致）；reason 码枚数 = 8；`Preflight.AXIS_WIDTH` = 12（判定输入轴数）
 - 「写调用数＝0」的在册断言处数（本族源码 + 服务源码内 `assertEquals(0,`）= 15

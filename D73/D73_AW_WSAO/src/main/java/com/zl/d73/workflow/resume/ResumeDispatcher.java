@@ -157,6 +157,56 @@ public final class ResumeDispatcher {
     }
 
     /**
+     * 租户内批量派发（R1／P0-3 新增重载，任务书"后台恢复扫描按租户"）。
+     *
+     * <p><b>为什么不改端口加租户谓词</b>：{@code ResumeTaskRepository} 与 D65 冻结端口同形制，
+     * 其谓词面被 {@code ApprovalResumeReliabilityTest.FakeTasks}（四条谓词逐条镜像）与
+     * {@code ApprovalResumeDeliverablesTest} 的形制对账断言共同锁住，加一法即同时破两处契约。
+     * 故本代把租户边界落在<b>派发侧</b>：{@code findDue} 取回的行按
+     * {@code task.tenantId()} 与可信租户逐行比对，异租户行<b>不入派发、不改状态、不认领</b>，
+     * 只累计并 WARN。库面无 {@code tenant_id} 谓词的 {@code reclaimStale} 仍属跨租户写，
+     * 已登记为待授权项（见交付物"已知边界"）。</p>
+     *
+     * @param trustedTenantId 服务端可信租户（空值即拒，禁匿名扫描）
+     * @return 收口成功的任务数（跨租户让位数另由日志给出，不计入）
+     */
+    public int dispatchDue(int limit, String operatorUserId, String trustedTenantId) {
+        if (trustedTenantId == null || trustedTenantId.isBlank()) {
+            throw new IllegalArgumentException("RS_REJECT_IDENTITY_BLANK: 租户内派发必须带可信租户");
+        }
+        /* 与两参重载同一身份闸：调度方身份缺失即拒——租户收敛只解决"能扫谁的行"，
+           不解决"谁来扫"。审计轴上出现空操作者的恢复推进，等同于伪造触发身份（P1-03 第 4 条）。 */
+        if (operatorUserId == null || operatorUserId.isBlank()) {
+            throw new IllegalArgumentException("RS_REJECT_IDENTITY_BLANK: 重试必须带调度方身份");
+        }
+        if (limit < 1 || limit > RECLAIM_LIMIT) {
+            throw new IllegalArgumentException("RS_REJECT_LIMIT_RANGE: 批量应属 1.." + RECLAIM_LIMIT
+                    + "（实测=" + limit + "）");
+        }
+        List<ResumeTaskRecord> due = tasks.findDue(clock.now(), limit);
+        int foreign = 0;
+        int succeeded = 0;
+        for (ResumeTaskRecord task : due) {
+            if (!trustedTenantId.equals(task.tenantId())) {
+                foreign++;
+                continue;
+            }
+            ResumeDispatchResult result = dispatch(jobOf(task, operatorUserId));
+            if (result.status() == ResumeTaskStatus.SUCCEEDED) {
+                succeeded++;
+            }
+        }
+        if (foreign > 0) {
+            LOG.warn("到期批量扫描按租户收敛：可信租户={} 跳过异租户行={}（未认领、未改态）",
+                    trustedTenantId, foreign);
+        }
+        if (!due.isEmpty()) {
+            LOG.info("租户内恢复派发：候选={} 收口成功={} 异租户跳过={}", due.size(), succeeded, foreign);
+        }
+        return succeeded;
+    }
+
+    /**
      * 回收「认领后进程退出」留下的 PROCESSING 行（P1-02 重点场景第 3 条）。
      *
      * @return 实际回置为 FAILED 的行数（候选≠成功，逐行 CAS）

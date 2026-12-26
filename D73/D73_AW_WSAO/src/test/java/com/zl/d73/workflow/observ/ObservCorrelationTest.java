@@ -313,16 +313,16 @@ class ObservCorrelationTest {
         assertEquals(0, empty.size());
         assertTrue(empty.consistent(), "空账零观测，不得凭空判红");
         assertEquals(WorkflowObservationLedger.VERDICT_KEYS, List.copyOf(empty.verdicts().keySet()),
-                "统计口径：判定键恒为 10 枚，不随输入变化");
+                "统计口径：判定键恒为 11 枚，不随输入变化");
         assertTrue(empty.findings().isEmpty());
         assertLinesMatch(List.of("记录 0 条／TraceId 桶 0 个（含二跳未解析桶）／发现 0 条（阻断 0、告警 0、事实 0）"
-                + "；一致性=HELD"), List.of(empty.summary()));
+                + "／来源 真实 0、桩 0、夹具 0；一致性=HELD"), List.of(empty.summary()));
 
         assertTrue(WorkflowObservationLedger.codesOf("TRACE_FORM").isEmpty(),
                 "TRACE_FORM 键为形态分布轴，不挂任何机读码");
-        assertEquals(16, WorkflowObservationLedger.VERDICT_KEYS.stream()
+        assertEquals(18, WorkflowObservationLedger.VERDICT_KEYS.stream()
                 .mapToInt(k -> WorkflowObservationLedger.codesOf(k).size()).sum(),
-                "统计口径：10 键归属的码总数必须等于枚数 16（无重无漏由 OS 族断言）");
+                "统计口径：11 键归属的码总数必须等于枚数 18（无重无漏由 OS 族断言）");
         assertThrows(IllegalArgumentException.class, () -> WorkflowObservationLedger.codesOf("NOT_A_KEY"),
                 "未知判定键必须抛 WF_OBS_REJECT_VERDICT_KEY，不得静默给空集");
     }
