@@ -2,7 +2,7 @@
 
 - 代际：`M6-Java-ds/D73`　子模块：`D73_AW_WSAO`　本轮主题：可观测性真实运行接入与安全整改（R1）
 - 被测基线 commit：`130c85a0678b35db6fe76af56bb38a041c4da464`（上轮「D73 项目迭代」交付件，116 件）　分支：`master`
-- 本轮增量 commit：报告生成时 HEAD＝`130c85a0678b35db6fe76af56bb38a041c4da464`；工作区非空改动条目数＝70
+- 本轮增量 commit：报告生成时 HEAD＝`e0a7eb6d9e63f125439ed2027918f57d5f7df0bd`；工作区非空改动条目数＝33
   （本轮唯一增量提交在报告落盘之后完成，可现查：`git log -1 --format=%H -- docs/evidence/D73/verify/test-report.md`；禁在此手填未生成的哈希）
 - 生成件：`docs/temp_docs/D73/D73TestReport-R1.ps1`（读 `target/surefire-reports` 与盘上交付件现算，零手抄）
 - 统计口径：用例数＝`<testcase>` 节点枚数；报告文件数＝`TEST-*.xml` 枚数（含 `@Nested` 内部类独立件，故 ≥ `@Test` 类数）；`Skipped`＝JUnit assumption 中止，按 NOT RUN 计，不计通过也不计失败
@@ -13,9 +13,9 @@
 | 轴 | 值 | 判定 |
 |---|---|---|
 | 报告文件数 | 92 | 现算 |
-| 用例总数 | 1087 | PASS（Failures=0, Errors=0） |
+| 用例总数 | 1091 | PASS（Failures=0, Errors=0） |
 | 跳过（NOT RUN） | 1 | assumption 中止，逐条见 §6 |
-| 测试总耗时 | 107.47s | 现算（各类 time 之和） |
+| 测试总耗时 | 90.21s | 现算（各类 time 之和） |
 
 ## 2. R1 九族（上轮六族不退化＋本轮三族新增）
 
@@ -29,9 +29,9 @@
 | OB 观测真库臂族（上轮·门控） | `ObBootTest` | 8 | 0 | 0 | 0 | PASS |
 | OH 真实 HTTP 出口族（R1 新增） | `ObservHttpOutletTest` | 9 | 0 | 0 | 0 | PASS |
 | RI 真链路 boot 族（R1 新增） | `ObservRuntimeBootTest` | 13 | 0 | 0 | 0 | PASS |
-| RR 恢复与幂等回归族（R1 新增） | `RecoveryRegressionR1Test` | 6 | 0 | 0 | 0 | PASS |
+| RR 恢复与幂等回归族（R1 新增） | `RecoveryRegressionR1Test` | 10 | 0 | 0 | 0 | PASS |
 
-- 上轮六族合计用例＝80；R1 三族新增合计＝28（口径：上表逐类 Tests 现加，非估算）
+- 上轮六族合计用例＝80；R1 三族新增合计＝32（口径：上表逐类 Tests 现加，非估算）
 - OH 族从零建立的能力：全仓此前 MockMvc／ListAppender 命中 0 件，故本族不得称「前代已覆盖」；其控制器为测试桩，来源记 `MOCK`。
 - RI 族为真库＋真 HTTP 链路（`app.ai.mode=mock` 只关模型外呼，库面与过滤器链为真），来源记 `RUNTIME`。
 - RR 族为内存镜像假件，逐条镜像在册 `MybatisResumeTaskRepository` 的 CAS 与扫描谓词；真库恢复面由 §4 的 boot 类覆盖。
@@ -84,10 +84,10 @@
 
 | 件 | 字节 | 行 | 编码轴 | 标记段 | 批次串 | 判定 |
 |---|---|---|---|---|---|---|
-| `docs\evidence\D73\observability\observability-sample.md` | 28656 | 204 | BOM=False／CR=0 | 标记段=1 | `D73-R1-F5-final` | PASS |
-| `docs\evidence\D73\trace\event-state-trace.md` | 10970 | 217 | BOM=False／CR=0 | 标记段=1 | `D73-R1-F5-final` | PASS |
+| `docs\evidence\D73\observability\observability-sample.md` | 28856 | 205 | BOM=False／CR=0 | 标记段=1 | `D73-R1-F5-final` | PASS |
+| `docs\evidence\D73\trace\event-state-trace.md` | 11039 | 218 | BOM=False／CR=0 | 标记段=1 | `D73-R1-F5-final` | PASS |
 | `docs\evidence\D73\audit\security-audit-cases.md` | 9774 | 101 | BOM=False／CR=0 | 标记段=1 | `D73-R1-F5-final` | PASS |
-| `docs\evidence\D73\verify\test-report.md` | 21953 | 291 | BOM=False／CR=0 | 标记段=1 | `未声明` | PASS |
+| `docs\evidence\D73\verify\test-report.md` | 22390 | 296 | BOM=False／CR=0 | 标记段=1 | `未声明` | PASS |
 | `docs\evidence\D73\observability\runtime-observability-integration.md` | 4664 | 45 | BOM=False／CR=0 | 标记段=0 | `D73-R1-F5-final` | PASS |
 | `docs\evidence\D73\audit\cross-tenant-isolation-report.md` | 3601 | 37 | BOM=False／CR=0 | 标记段=0 | `D73-R1-F5-final` | PASS |
 | `docs\evidence\D73\observability\log-masking-report.md` | 7516 | 79 | BOM=False／CR=0 | 标记段=0 | `D73-R1-F5-final` | PASS |
@@ -112,7 +112,7 @@
 | `com.zl.d73.workflow.model` | 1 | 3 | 0 | 0 | 0 |
 | `com.zl.d73.workflow.observ` | 8 | 102 | 0 | 0 | 0 |
 | `com.zl.d73.workflow.regress` | 6 | 43 | 0 | 0 | 0 |
-| `com.zl.d73.workflow.resume` | 1 | 6 | 0 | 0 | 0 |
+| `com.zl.d73.workflow.resume` | 1 | 10 | 0 | 0 | 0 |
 | `com.zl.d73.workflow.route` | 9 | 92 | 0 | 0 | 0 |
 | `com.zl.d73.workflow.route.entry` | 5 | 80 | 0 | 0 | 0 |
 | `com.zl.d73.workflow.run` | 2 | 11 | 0 | 0 | 0 |
@@ -135,7 +135,7 @@
 - docs\evidence\D73\recover\recovery-test.md -> D73-R1-F5-final
 - docs\evidence\D73\trace\event-state-trace.md -> D73-R1-F5-final
 
-### 9.2 日志件登记（枚数=124，落笔时间即该轮执行时刻）
+### 9.2 日志件登记（枚数=126，落笔时间即该轮执行时刻）
 
 - [任务书落点(仓库级)] D73-run-1-baseline-full.log  254796B  2026-12-26 12:18:21
 - [任务书落点(仓库级)] D73-run-10-ob.log  5200B  2026-12-26 13:10:27
@@ -173,12 +173,13 @@
 - [任务书落点(仓库级)] R1-F3-obs-01.log  46753B  2026-12-26 23:20:30
 - [任务书落点(仓库级)] R1-F3-obs-02.log  46492B  2026-12-26 23:22:28
 - [任务书落点(仓库级)] R1-F3-rr-01.log  5147B  2026-12-26 23:12:54
+- [任务书落点(仓库级)] R1-F3-rr-02.log  5799B  2026-12-26 23:43:19
 - [任务书落点(仓库级)] R1-F3-rrobs-01.log  7213B  2026-12-26 23:08:54
 - [任务书落点(仓库级)] R1-F3-rrobs-02.log  48731B  2026-12-26 23:10:29
 - [任务书落点(仓库级)] R1-F5-evidence-refresh.log  47628B  2026-12-26 23:36:42
-- [任务书落点(仓库级)] R1-F5-final-round1.log  310076B  2026-12-26 23:31:28
-- [任务书落点(仓库级)] R1-F5-final-round2.log  310646B  2026-12-26 23:33:41
-- [任务书落点(仓库级)] R1-F5-testcompile.log  5083B  2026-12-26 23:29:15
+- [任务书落点(仓库级)] R1-F5-final-round1.log  311730B  2026-12-26 23:46:27
+- [任务书落点(仓库级)] R1-F5-final-round2.log  311727B  2026-12-26 23:48:41
+- [任务书落点(仓库级)] R1-F5-testcompile.log  1633B  2026-12-26 23:44:14
 - [任务书落点(仓库级)] R1-RI-boot-01.log  168291B  2026-12-26 22:29:23
 - [任务书落点(仓库级)] R1-RI-boot-02.log  27158B  2026-12-26 22:32:54
 - [任务书落点(仓库级)] R1-RI-boot-03.log  4649B  2026-12-26 22:34:47
@@ -235,12 +236,13 @@
 - [模块级(mvn 工作目录)] R1-F3-obs-01.log  46753B  2026-12-26 23:20:30
 - [模块级(mvn 工作目录)] R1-F3-obs-02.log  46492B  2026-12-26 23:22:28
 - [模块级(mvn 工作目录)] R1-F3-rr-01.log  5147B  2026-12-26 23:12:54
+- [模块级(mvn 工作目录)] R1-F3-rr-02.log  5799B  2026-12-26 23:43:19
 - [模块级(mvn 工作目录)] R1-F3-rrobs-01.log  7213B  2026-12-26 23:08:54
 - [模块级(mvn 工作目录)] R1-F3-rrobs-02.log  48731B  2026-12-26 23:10:29
 - [模块级(mvn 工作目录)] R1-F5-evidence-refresh.log  47628B  2026-12-26 23:36:42
-- [模块级(mvn 工作目录)] R1-F5-final-round1.log  310076B  2026-12-26 23:31:28
-- [模块级(mvn 工作目录)] R1-F5-final-round2.log  310646B  2026-12-26 23:33:41
-- [模块级(mvn 工作目录)] R1-F5-testcompile.log  5083B  2026-12-26 23:29:15
+- [模块级(mvn 工作目录)] R1-F5-final-round1.log  311730B  2026-12-26 23:46:27
+- [模块级(mvn 工作目录)] R1-F5-final-round2.log  311727B  2026-12-26 23:48:41
+- [模块级(mvn 工作目录)] R1-F5-testcompile.log  1633B  2026-12-26 23:44:14
 - [模块级(mvn 工作目录)] R1-RI-boot-01.log  168291B  2026-12-26 22:29:23
 - [模块级(mvn 工作目录)] R1-RI-boot-02.log  27158B  2026-12-26 22:32:54
 - [模块级(mvn 工作目录)] R1-RI-boot-03.log  4649B  2026-12-26 22:34:47
@@ -264,7 +266,7 @@
 
 ## 10. 结论三态
 
-- PASS：全量 1087 例，Failures=0、Errors=0；其中 R1 三族 28 例、上轮六族 80 例不退化。
+- PASS：全量 1091 例，Failures=0、Errors=0；其中 R1 三族 32 例、上轮六族 80 例不退化。
 - FAIL：0 例（本轮无）。
 - NOT RUN：门控未开时的库面臂（本件生成时 `D73_BOOT_RUN=true`，故 RI／OB 等为 PASS 而非 NOT RUN）；另有在册边界按 §11 登记，不得读成通过。
 

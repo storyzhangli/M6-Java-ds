@@ -20,7 +20,7 @@
 
 ## 二、端口方法面（反射现算）
 
-- `ExecutionRecordRepository#METHOD_SURFACE` = [staleMillis, countOpen, scanOpen, readStateRow, findByRunId]（5 法，封闭集）
+- `ExecutionRecordRepository#METHOD_SURFACE` = [countOpen, scanOpen, readStateRow, findByRunId, staleMillis]（5 法，封闭集）
 - 写面：端口与实现件均无 `insert*／update*／delete*／save*`（唯一写入口仍是 D65 冻结端口 `WorkflowStateRepository#advanceCas`，DEC-03 甲）
 - 实现件三轨取数＝**3 次查询**（状态谓词扫 1 次＋步序轴 `IN` 批补 1 次＋运行台账轴 `IN` 批补 1 次），禁逐行 N+1
 

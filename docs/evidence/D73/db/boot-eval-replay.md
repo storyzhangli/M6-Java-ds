@@ -3,7 +3,7 @@
 > 由 `EvalReplayBootTest` 现算落盘。门控 `D73_BOOT_RUN=true`；缺位时整类跳过并在测试报告记 `NOT RUN`。
 
 - 批次标识：D73-R1-F5-final
-- 批次时刻：2026-12-26 23:32:31
+- 批次时刻：2026-12-26 23:47:31
 - 夹具租户：`two-fixture-d73-eval`（合成前缀，跑完即清）
 - 写入表：仅 `two_workflow_state`（零 DDL、零新表）
 - 数据集规模：24 例；声明终态 7 个
@@ -20,7 +20,7 @@
 - EB-2a CANCELLED｜样例 [WWE-21]｜路径 1 步｜回读 CANCELLED｜节点 EMIT｜版本 1｜步序 2
 - EB-2a EXPIRED｜样例 [WWE-19]｜路径 1 步｜回读 EXPIRED｜节点 EMIT｜版本 1｜步序 2
 - EB-2b 终态闸：SUCCEEDED 行再推进被拒，回读仍 SUCCEEDED，版本保持 2
-- EB-3a CAS 冲突：生效 1 笔／版本 1→2／落态 SUCCEEDED
+- EB-3a CAS 冲突：生效 1 笔／版本 1→2／落态 FAILED
 - EB-3b 并发同态：生效 1 笔／版本 1→2／落态 SUCCEEDED
 - EB-4a 终态集对账：[CANCELLED, EXPIRED, FAILED, RUNNING, SUCCEEDED, WAITING_APPROVAL, WAITING_INPUT]（7 态）
 - EB-4b 语料同源：bean=KnowledgeCorpus，评测视图 3 文档／8 分块

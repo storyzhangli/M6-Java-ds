@@ -26,12 +26,12 @@
 - EB-1a bean：端口=[executionRecordRepository]，服务=[executionRecoveryService]，生效阈值=900000ms
 - EB-1b 灰度键现值=true（来源＝本类 @TestPropertySource；主配置缺键即关，见 EG-3a／EG-3c 闸）
 - EB-2a scanOpen 行数=2（陈旧=1，在途=1），countOpen=2，只读臂动作合计=0，version 前后=0（未变）
-- EB-2b 点读判定=STALE_UNFINISHED，version=0，龄期=7200069ms，漂移清单=0 条
+- EB-2b 点读判定=STALE_UNFINISHED，version=0，龄期=7200067ms，漂移清单=0 条
 - EB-3a 新实例重扫行数=2，生效收口=1，分桶={IN_FLIGHT=1, STALE_UNFINISHED=1, ASSOCIATION_INCOMPLETE=0, NODE_AXIS_DRIFT=0, TERMINAL_CONSISTENT=0, TERMINAL_WITHOUT_STEPS=0}（本臂即「重启后恢复未完成流程」的等价形态：无调度、无启动钩子、须显式调用）
 - EB-3b 库面回读 state=EXPIRED，version=1，step_seq=2，事件键形态＝WS-前缀＋32 位十六进制合规，摘要长度=33，推进与建线跨度=120 分钟
 - EB-4a 第二轮 scanned=1，closed=0，version 前后=1（未变）
 - EB-4b 终态行单行收口结局=REPLAYED，version 仍=1
-- EB-5a 并发结局集=[CLOSED, YIELDED]，baseVersion=0 → 收口后 version=1（增量恰 1）
+- EB-5a 并发结局集=[YIELDED, CLOSED]，baseVersion=0 → 收口后 version=1（增量恰 1）
 - EB-5b 首轮 closed=1 scanned=2，次轮 closed=0 scanned=1，version 两轮同值=1
 - EB-6a two_ 表枚数=12（与基线同值，零新增），三轨列数=16/14/15，本代零 DDL 零改列
 - 夹具清理 DELETE 影响行数=4（口径：tenant_id = 'two-fixture-d73-exec'；本轮夹具 run 枚数=4）

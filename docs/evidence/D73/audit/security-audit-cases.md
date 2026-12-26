@@ -78,7 +78,7 @@
 ## 真实执行段（R1·真库与真 HTTP 出口的审计用例）
 
 - 身份链为真实过滤器链：`AuthContextFilter` ＋ `AccessGuard`，凭据表 `two_auth_principal` 现插两枚合成 principal（token 明文只在测试进程内存，库面存 SHA-256，本件零凭据明文与零摘要）。
-- 观测口真链路记录行数（统计口径：`RuntimeObservationAdapter#observe` 实返）=19；异租户被拒读行数=0。
+- 观测口真链路记录行数（统计口径：`RuntimeObservationAdapter#observe` 实返）=20；异租户被拒读行数=0。
 
 | 用例 | 动作 | 期望（在册口径） | 本臂实测来源 |
 | --- | --- | --- | --- |

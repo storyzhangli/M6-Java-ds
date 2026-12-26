@@ -177,12 +177,12 @@
 
 | 轨 | TraceId | run | 步骤名称 | 耗时 | 序号 | 状态 | 失败码 | 身份来源 | 脱敏 | 租户 | 用户 | 来源 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 主链步骤 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-6840510dcc2b43d8a1aaaef0a14f33cb` | AUTHZ/INPUT_VALIDATE | 1 ms | 1 | ANSWER | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
-| 主链步骤 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-6840510dcc2b43d8a1aaaef0a14f33cb` | CLASSIFY/INTENT_CLASSIFY | 3 ms | 2 | CLARIFY | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
-| 主链步骤 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-6840510dcc2b43d8a1aaaef0a14f33cb` | CONTEXT_LOAD/EVIDENCE_RETRIEVAL | 140 ms | 3 | CLARIFY | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
-| 主链步骤 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-6840510dcc2b43d8a1aaaef0a14f33cb` | EMIT/ANSWER_GENERATION | 0 ms | 4 | CLARIFY | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
-| 主链步骤 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-6840510dcc2b43d8a1aaaef0a14f33cb` | AUDIT/GOVERNANCE | 26 ms | 5 | ANSWER | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
-| 状态机 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-6840510dcc2b43d8a1aaaef0a14f33cb` | AUDIT | 251 ms | 6 | SUCCEEDED | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | two-fixture-d73-ri-user-a | 真实运行 |
+| 主链步骤 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-868182e3a7e94b4885c8ee464f9648b9` | AUTHZ/INPUT_VALIDATE | 0 ms | 1 | ANSWER | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
+| 主链步骤 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-868182e3a7e94b4885c8ee464f9648b9` | CLASSIFY/INTENT_CLASSIFY | 0 ms | 2 | CLARIFY | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
+| 主链步骤 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-868182e3a7e94b4885c8ee464f9648b9` | CONTEXT_LOAD/EVIDENCE_RETRIEVAL | 51 ms | 3 | CLARIFY | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
+| 主链步骤 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-868182e3a7e94b4885c8ee464f9648b9` | EMIT/ANSWER_GENERATION | 0 ms | 4 | CLARIFY | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
+| 主链步骤 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-868182e3a7e94b4885c8ee464f9648b9` | AUDIT/GOVERNANCE | 16 ms | 5 | ANSWER | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
+| 状态机 | `c090256a565cf7972df8ee33bc46a9fb` | `WFS-868182e3a7e94b4885c8ee464f9648b9` | AUDIT | 142 ms | 6 | SUCCEEDED | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | two-fixture-d73-ri-user-a | 真实运行 |
 | 路由决策 | `c090256a565cf7972df8ee33bc46a9fb` | — | KNOWLEDGE_QA／ANSWER | 无耗时轴 | 无序数轴 | ANSWER | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
 | 工具台账 | `c090256a565cf7972df8ee33bc46a9fb` | — | search_fault_manual | 51 ms | 1 | OK | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | two-fixture-d73-ri-user-a | 真实运行 |
 | 工具台账 | `c090256a565cf7972df8ee33bc46a9fb` | — | search_fault_manual | 53 ms | 1 | OK | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | two-fixture-d73-ri-user-a | 真实运行 |
@@ -195,10 +195,11 @@
 | 工具台账 | `c090256a565cf7972df8ee33bc46a9fb` | — | search_fault_manual | 72 ms | 1 | OK | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | two-fixture-d73-ri-user-a | 真实运行 |
 | 工具台账 | `c090256a565cf7972df8ee33bc46a9fb` | — | search_fault_manual | 83 ms | 1 | OK | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | two-fixture-d73-ri-user-a | 真实运行 |
 | 工具台账 | `c090256a565cf7972df8ee33bc46a9fb` | — | search_fault_manual | 58 ms | 1 | OK | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | two-fixture-d73-ri-user-a | 真实运行 |
+| 工具台账 | `c090256a565cf7972df8ee33bc46a9fb` | — | search_fault_manual | 6 ms | 1 | OK | — | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | two-fixture-d73-ri-user-a | 真实运行 |
 | 恢复尝试 | `（经 run_id 二跳）` | `WFS-0aeaecc746a2a47356fd51439be4495b` | EVIDENCE_EMPTY／RETRIEVE | 无耗时轴 | 1 | FAILED | `NO_EVIDENCE` | 服务端可信 | 已脱敏 | two-fixture-d73-ri-a | — | 真实运行 |
 
-- 记录行数（统计口径：本臂 `RuntimeObservationAdapter#observe` 实返行数）=19。
-- 缺数轨原因（逐轨取自降级台账，禁把缺数读成零命中即通过）：降级 9 条（关联键零行 4、关联轴不符 5）。
+- 记录行数（统计口径：本臂 `RuntimeObservationAdapter#observe` 实返行数）=20。
+- 缺数轨原因（逐轨取自降级台账，禁把缺数读成零命中即通过）：降级 10 条（关联键零行 4、关联轴不符 6）。
 - 在册边界：`two_workflow_run` 在产线无写入方（DEC-R1-16），故 RUN 轨缺数属预期；TOOL 轨需两份 JSONL 同 traceId 成行，本臂未驱动真实工具调用即落缺数原因。
 
 <!-- D73-R1-RUNTIME-END -->

@@ -34,8 +34,8 @@ requestBody: {"password":"pwd-R3AL-5d2e8a40f3a1c7b5","access_token":"Sk-RE4L-TOK
 出口行（采自 `ACCESS_LOG`，本臂实采 2 行；掩码占位出现 7 次）：
 
 ```json
-{"event":"HTTP_REQUEST","traceId":"f6c787ed13a84a38bcdceb4b0e13e011","requestId":"f6c787ed13a84a38bcdceb4b0e13e011","method":"POST","uri":"/api/v1/oh/echo","query":null,"clientIp":"127.0.0.1","headers":{"Content-Type":"application/json","Authorization":"*****","X-Api-Key":"*****","cookie":"*****","password":"*****","Content-Length":"180"},"requestBody":{"contentType":"application/json","size":180,"body":"{\"password\":\"*****\",\"access_token\":\"*****\",\"message\":\"*****\",\"deviceId\":\"DEV-R1-07\",\"tenantId\":\"T-R1-visible\"}","truncated":false}}
-{"event":"HTTP_RESPONSE","traceId":"f6c787ed13a84a38bcdceb4b0e13e011","requestId":"f6c787ed13a84a38bcdceb4b0e13e011","method":"POST","uri":"/api/v1/oh/echo","httpStatus":200,"elapsedMs":1,"responseBody":{"contentType":"text/plain;charset=ISO-8859-1","size":8,"body":"<unparseable body, length=8>","truncated":false}}
+{"event":"HTTP_REQUEST","traceId":"b61b81510c604ed68f846bf8104573c4","requestId":"b61b81510c604ed68f846bf8104573c4","method":"POST","uri":"/api/v1/oh/echo","query":null,"clientIp":"127.0.0.1","headers":{"Content-Type":"application/json","Authorization":"*****","X-Api-Key":"*****","cookie":"*****","password":"*****","Content-Length":"180"},"requestBody":{"contentType":"application/json","size":180,"body":"{\"password\":\"*****\",\"access_token\":\"*****\",\"message\":\"*****\",\"deviceId\":\"DEV-R1-07\",\"tenantId\":\"T-R1-visible\"}","truncated":false}}
+{"event":"HTTP_RESPONSE","traceId":"b61b81510c604ed68f846bf8104573c4","requestId":"b61b81510c604ed68f846bf8104573c4","method":"POST","uri":"/api/v1/oh/echo","httpStatus":200,"elapsedMs":0,"responseBody":{"contentType":"text/plain;charset=ISO-8859-1","size":8,"body":"<unparseable body, length=8>","truncated":false}}
 ```
 
 ### 帧 B：超长体（截断态）
@@ -43,7 +43,7 @@ requestBody: {"password":"pwd-R3AL-5d2e8a40f3a1c7b5","access_token":"Sk-RE4L-TOK
 入站体长度=2458（`blob` 字段 2448 字符）；出口行节选：
 
 ```json
-{"event":"HTTP_REQUEST","traceId":"6a865913e54444d69b074f90ad3ea6d6","requestId":"6a865913e54444d69b074f90ad3ea6d6","method":"POST","uri":"/api/v1/oh/echo","query":null,"clientIp":"127.0.0.1","headers":{"Content-Type":"application/json","Content-Length":"2459"},"requestBody":{"contentType":"application/json","size":2459,"body":"{\"blob\":\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+{"event":"HTTP_REQUEST","traceId":"7e922423adb740649e6f4bf48717dc63","requestId":"7e922423adb740649e6f4bf48717dc63","method":"POST","uri":"/api/v1/oh/echo","query":null,"clientIp":"127.0.0.1","headers":{"Content-Type":"application/json","Content-Length":"2459"},"requestBody":{"contentType":"application/json","size":2459,"body":"{\"blob\":\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
 …（本臂仅节选，全文见该次运行出口）
 ```
 
@@ -52,8 +52,8 @@ requestBody: {"password":"pwd-R3AL-5d2e8a40f3a1c7b5","access_token":"Sk-RE4L-TOK
 出口行节选：
 
 ```json
-{"event":"HTTP_REQUEST","traceId":"f6c787ed13a84a38bcdceb4b0e13e011","requestId":"f6c787ed13a84a38bcdceb4b0e13e011","method":"POST","uri":"/api/v1/oh/echo","query":null,"clientIp":"127.0.0.1","headers":{"Content-Type":"application/json","Authorization":"*****","X-Api-Key":"*****","cookie":"*****","password":"*****","Content-Length":"180"},"requestBody":{"contentType":"application/json","size":180,"body":"{\"password\":\"*****\",\"access_token\":\"*****\",\"message\":\"*****\",\"deviceId\":\"DEV-R1-07\",\"tenantId\":\"T-R1-visible\"}","truncated":false}}
-{"event":"HTTP_RESPONSE","traceId":"f6c787ed13a84a38bcdceb4b0e13e011","requestId":"f6c787ed13a84a38bcdceb4b0e13e011","method":"POST","uri":"/api/v1/oh/echo","httpStatus":200,"elapsedMs":1,"responseBody":{"contentType":"text/plain;charset=ISO-8859-1","size":8,"body":"<unparseable body, length=8>","truncated":false}}
+{"event":"HTTP_REQUEST","traceId":"b61b81510c604ed68f846bf8104573c4","requestId":"b61b81510c604ed68f846bf8104573c4","method":"POST","uri":"/api/v1/oh/echo","query":null,"clientIp":"127.0.0.1","headers":{"Content-Type":"application/json","Authorization":"*****","X-Api-Key":"*****","cookie":"*****","password":"*****","Content-Length":"180"},"requestBody":{"contentType":"application/json","size":180,"body":"{\"password\":\"*****\",\"access_token\":\"*****\",\"message\":\"*****\",\"deviceId\":\"DEV-R1-07\",\"tenantId\":\"T-R1-visible\"}","truncated":false}}
+{"event":"HTTP_RESPONSE","traceId":"b61b81510c604ed68f846bf8104573c4","requestId":"b61b81510c604ed68f846bf8104573c4","method":"POST","uri":"/api/v1/oh/echo","httpStatus":200,"elapsedMs":0,"responseBody":{"contentType":"text/plain;charset=ISO-8859-1","size":8,"body":"<unparseable body, length=8>","truncated":false}}
 {"event":"HTTP_REQUEST"
 …（本臂仅节选，全文见该次运行出口）
 ```

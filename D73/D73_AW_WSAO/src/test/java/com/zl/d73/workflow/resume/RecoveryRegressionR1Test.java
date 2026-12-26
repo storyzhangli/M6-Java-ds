@@ -29,7 +29,8 @@ import org.junit.jupiter.api.TestMethodOrder;
  * （{@code dispatchDue(limit, operator, trustedTenantId)}），并且改动了三处取号轴
  * （{@code EquipmentChatService}／{@code ToolInvokeService}／{@code TicketApprovalController}），
  * 所以必须按任务书点名的六个场景<b>在改动后的基线上重证一次</b>，否则「改动没打挂恢复」
- * 只是推断。六臂＝重启恢复、重复事件、数据库超时、审批回写、工具重复响应、租户内扫描。</p>
+ * 只是推断。首轮六臂＝重启恢复、重复事件、数据库超时、审批回写、工具重复响应、租户内扫描；
+ * 补齐任务书 P1-3 第 2／3／6 条后再加四臂（并发认领、旧响应迟到、轮数上限、恢复 TraceId 一致）。</p>
  *
  * <p><b>夹具口径</b>：仓储是内存假件，但<b>逐条镜像在册 {@code MybatisResumeTaskRepository}
  * 的谓词</b>（认领 CAS 绑 {@code version}＋{@code attemptNo}＋态属 {PENDING,FAILED}＋
@@ -37,6 +38,12 @@ import org.junit.jupiter.api.TestMethodOrder;
  * 到期集＝PENDING 或（FAILED 且 {@code next_attempt_at<=now}）；租约回收＝PROCESSING 且
  * {@code claimed_at<deadline}）。镜像而非简化，是为了让「假绿」无处藏：
  * 若假件放宽了谓词，六臂照样绿，那才是任务书 §13 说的自证陷阱。</p>
+ *
+ * <p><b>臂数说明（R1 定版）</b>：本族共 <b>10 臂</b>＝任务书 P1-3 点名的六条场景
+ * （重复提交 RR-02、并发认领 RR-07、旧响应迟到 RR-08、终态重复 RR-01／RR-08、
+ * 审批恢复后 TraceId 一致 RR-10、轮数上限受控终止 RR-09）＋本轮改动直接派生的四条
+ * （重启复活 RR-01、库超时退避 RR-03、审批零回写 RR-04、租户内扫描 RR-06）。
+ * 任务书 §二 P1-3 的第 2／3／6 条在上一代并无对应用例，属本轮补齐而非重跑。</p>
  *
  * <p><b>零库面副作用</b>：本族非 boot 臂，不连库、不建表、不清数据；
  * 真库面的恢复链路仍由 {@code ExecutionRecoveryBootTest}／{@code ApprovalResumeReliabilityBootTest}
@@ -294,6 +301,187 @@ class RecoveryRegressionR1Test {
         assertThrowsIllegal(() -> dispatcher.dispatchDue(10, " ", TENANT_A));
     }
 
+    // ---------- RR-07 两个恢复执行者并发认领（任务书 P1-3 第 2 条） ----------
+
+    @Test
+    @Order(7)
+    @DisplayName("RR-07 双执行者并发认领：同版本快照第二次认领必判负，只有一个执行者推进")
+    void concurrentClaimersOnlyOneWins() {
+        FakeTasks tasks = new FakeTasks();
+        MutableClock clock = new MutableClock(T0);
+        CounterExecution exec = new CounterExecution();
+        exec.next = new ResumeExecution.ResumeRunResult(1, "WFS-continuation-0007", false);
+        ResumeDispatcher worker1 = new ResumeDispatcher(tasks, exec, clock);
+        ResumeDispatcher worker2 = new ResumeDispatcher(tasks, exec, clock);
+
+        String draft = draft("g1");
+        String approval = approval("g1");
+        tasks.insertIfAbsent(newTask(TENANT_A, draft, approval, 3, clock.now()));
+
+        // 低级对账：两执行者取到同一版本快照后各自认领，第二次必须判负（CAS 绑 version＋attemptNo）
+        ResumeTaskRecord snapshot = tasks.findByKey(key(TENANT_A, draft, approval));
+        assertEquals(0, snapshot.version(), "统计口径：新建行版本轴应为 0");
+        assertTrue(tasks.claim(snapshot.taskKey(), snapshot.version(), snapshot.attemptNo(), clock.now()),
+                "首个认领应成功");
+        assertFalse(tasks.claim(snapshot.taskKey(), snapshot.version(), snapshot.attemptNo(), clock.now()),
+                "同版本快照的第二次认领必须判负——否则两执行者同时推进恢复（业务副作用翻倍）");
+
+        // 高级对账：第二个执行者经派发口进来，只能显形为让位，不得再跑执行口
+        ResumeDispatcher.ResumeDispatchResult loser = worker2.dispatch(job(TENANT_A, draft, approval));
+        assertEquals(ResumeTaskStatus.PROCESSING, loser.status(), "行已被第一执行者认领，态应为 PROCESSING");
+        assertEquals(ResumeDispatcher.REASON_CLAIM_LOST, loser.reasonCode(),
+                "并发让位必须显形（禁静默当成功，也禁当失败）");
+        assertFalse(loser.claimed(), "统计口径：让位方不得标记为已认领");
+        assertEquals(0, exec.calls, "让位方一次执行口都不该调用");
+
+        // 持锁方收口（其内存快照仍是认领前版本，故走 find→claim 路径时须重读；此处直接按已建行推进）
+        ResumeTaskRecord claimed = tasks.findByKey(key(TENANT_A, draft, approval));
+        assertTrue(tasks.transition(claimed.taskKey(), ResumeTaskStatus.PROCESSING,
+                        ResumeTaskStatus.SUCCEEDED, claimed.version(), clock.now(), null, "", ""),
+                "持锁方按当前版本收口应成功");
+        assertEquals(ResumeTaskStatus.SUCCEEDED,
+                tasks.findByKey(key(TENANT_A, draft, approval)).status(), "对账：终态只落一次");
+        assertEquals(1, tasks.countByTenantAndStatus(TENANT_A, ResumeTaskStatus.SUCCEEDED),
+                "统计口径：成功态行数（双执行者合计仍为 1）");
+        assertEquals(0L, tasks.countByTenantAndStatus(TENANT_A, ResumeTaskStatus.PROCESSING),
+                "统计口径：遗留 PROCESSING 行数");
+        // 让位方再次经派发口进来：只能读到已成功态，不得二次推进
+        ResumeDispatcher.ResumeDispatchResult late = worker1.dispatch(job(TENANT_A, draft, approval));
+        assertEquals(ResumeDispatcher.REASON_ALREADY_SUCCEEDED, late.reasonCode(), "重复消费不重复推进");
+        assertEquals(0, exec.calls, "统计口径：执行口调用次数（并发面零执行）");
+    }
+
+    // ---------- RR-08 旧工具响应迟到（任务书 P1-3 第 3 条） ----------
+
+    @Test
+    @Order(8)
+    @DisplayName("RR-08 旧响应迟到不得覆盖新结果：收口 CAS 绑版本，过期写必判负")
+    void staleResponseCannotOverwriteNewerResult() {
+        FakeTasks tasks = new FakeTasks();
+        MutableClock clock = new MutableClock(T0);
+        CounterExecution exec = new CounterExecution();
+        exec.next = new ResumeExecution.ResumeRunResult(1, "WFS-continuation-0008", false);
+        ResumeDispatcher current = new ResumeDispatcher(tasks, exec, clock);
+
+        String draft = draft("h1");
+        String approval = approval("h1");
+        tasks.insertIfAbsent(newTask(TENANT_A, draft, approval, 3, clock.now()));
+        ResumeDispatcher.ResumeDispatchResult fresh = current.dispatch(job(TENANT_A, draft, approval));
+        assertTrue(fresh.resumed(), "本轮恢复应先成功");
+        ResumeTaskRecord afterSuccess = tasks.findByKey(key(TENANT_A, draft, approval));
+        assertEquals(2, afterSuccess.version(), "统计口径：成功收口后版本轴（认领＋收口各＋1）");
+        assertNotNull(afterSuccess.finishedAt(), "终态必须落完成时刻");
+
+        // 旧执行者拿着认领时的过期快照回来写失败：版本与态双双不符，CAS 必判负
+        boolean staleWrite = tasks.transition(afterSuccess.taskKey(), ResumeTaskStatus.PROCESSING,
+                ResumeTaskStatus.FAILED, afterSuccess.version() - 1, clock.now().plusMinutes(9),
+                null, "RS_STALE_LATE", "旧响应迟到（应被拒）");
+        assertFalse(staleWrite, "过期版本的成功／失败收口都不得覆盖新执行结果");
+        ResumeTaskRecord unchanged = tasks.findByKey(key(TENANT_A, draft, approval));
+        assertEquals(ResumeTaskStatus.SUCCEEDED, unchanged.status(), "行态必须仍是 SUCCEEDED");
+        assertEquals(2, unchanged.version(), "行版本不得被过期写前移");
+        assertEquals("", unchanged.lastErrorCode(), "行内失败码不得被迟到写污染");
+        assertEquals(afterSuccess.finishedAt(), unchanged.finishedAt(), "终态时刻不得被改写");
+
+        // 旧执行者再走派发口：显形为已成功，不重跑执行口
+        ResumeDispatcher.ResumeDispatchResult again = current.dispatch(job(TENANT_A, draft, approval));
+        assertEquals(ResumeDispatcher.REASON_ALREADY_SUCCEEDED, again.reasonCode());
+        assertEquals(1, exec.calls, "统计口径：执行口调用次数（迟到面零执行）");
+    }
+
+    // ---------- RR-09 恢复轮数超上限受控终止（任务书 P1-3 第 6 条） ----------
+
+    @Test
+    @Order(9)
+    @DisplayName("RR-09 达尝试上限即受控转人工：不自动复活、不再进到期集、执行口零空转")
+    void attemptCapClosesUnderControl() {
+        FakeTasks tasks = new FakeTasks();
+        MutableClock clock = new MutableClock(T0);
+        CounterExecution exec = new CounterExecution();
+        ResumeDispatcher dispatcher = new ResumeDispatcher(tasks, exec, clock);
+
+        String draft = draft("i1");
+        String approval = approval("i1");
+        tasks.insertIfAbsent(newTask(TENANT_A, draft, approval, 2, clock.now()));
+
+        // 第 1 次尝试失败（可重试类，未达上限）
+        exec.throwing = new ResumeExecution.ResumeExecutionException(
+                ResumeFailureKind.RUNTIME_FAILURE, "RS_ATTEMPT_ONE", "首轮失败（零原文）", null, 0);
+        ResumeDispatcher.ResumeDispatchResult first = dispatcher.dispatch(job(TENANT_A, draft, approval));
+        assertEquals(ResumeTaskStatus.FAILED, first.status(), "未达上限应落 FAILED 而非转人工");
+        assertEquals(1, first.attemptNo(), "统计口径：已试次数");
+        ResumeTaskRecord afterFirst = tasks.findByKey(key(TENANT_A, draft, approval));
+        assertNotNull(afterFirst.nextAttemptAt(), "可重试必须留退避排期");
+
+        // 第 2 次尝试失败（达上限 maxAttempts＝2）⇒ 受控转人工
+        clock.moveTo(afterFirst.nextAttemptAt());
+        exec.throwing = new ResumeExecution.ResumeExecutionException(
+                ResumeFailureKind.RUNTIME_FAILURE, "RS_ATTEMPT_CAP", "达上限收口（零原文）", null, 0);
+        ResumeDispatcher.ResumeDispatchResult second = dispatcher.dispatch(job(TENANT_A, draft, approval));
+        assertEquals(ResumeTaskStatus.TERMINAL, second.status(),
+                "达尝试上限必须转人工（禁无界重试），实＝" + second.machineCode());
+        assertEquals("RS_ATTEMPT_CAP", second.reasonCode(), "转人工必须留原因码（终态无码即契约违规）");
+        ResumeTaskRecord capped = tasks.findByKey(key(TENANT_A, draft, approval));
+        assertEquals(2, capped.attemptNo(), "统计口径：终态已试次数＝上限值");
+        assertNotNull(capped.finishedAt(), "终态必须落完成时刻");
+        assertNullGuard(capped.nextAttemptAt(), "转人工不得再留退避排期（否则仍会被到期集捞起）");
+
+        // 受控性三条：不再进到期集、再派发只显形已转人工、执行口不再被调用
+        assertTrue(tasks.findDue(clock.now().plusYears(1), 10).stream()
+                        .noneMatch(r -> r.taskKey().equals(capped.taskKey())),
+                "统计口径：TERMINAL 行不得出现在到期集");
+        ResumeDispatcher.ResumeDispatchResult revived = dispatcher.dispatch(job(TENANT_A, draft, approval));
+        assertEquals(ResumeDispatcher.REASON_ALREADY_TERMINAL, revived.reasonCode(),
+                "已转人工任务禁自动复活");
+        assertFalse(revived.claimed(), "复活尝试不得认领");
+        assertEquals(2, exec.calls, "统计口径：执行口调用次数（仅两轮真实尝试）");
+        assertEquals(1L, tasks.countByTenantAndStatus(TENANT_A, ResumeTaskStatus.TERMINAL),
+                "统计口径：转人工行数");
+        assertEquals(0L, tasks.countByTenantAndStatus(TENANT_A, ResumeTaskStatus.PROCESSING),
+                "统计口径：遗留 PROCESSING 行数");
+    }
+
+    // ---------- RR-10 审批恢复后 TraceId 关联一致（任务书 P1-3 第 5 条） ----------
+
+    @Test
+    @Order(10)
+    @DisplayName("RR-10 恢复续跑沿用原 TraceId 且执行身份为调度方：三轴互不替代")
+    void resumeKeepsTraceAxisAndOperatorIdentity() {
+        FakeTasks tasks = new FakeTasks();
+        MutableClock clock = new MutableClock(T0);
+        CounterExecution exec = new CounterExecution();
+        exec.next = new ResumeExecution.ResumeRunResult(2, "WFS-continuation-0010", false);
+        ResumeDispatcher dispatcher = new ResumeDispatcher(tasks, exec, clock);
+
+        String draft = draft("j1");
+        String approval = approval("j1");
+        tasks.insertIfAbsent(newTask(TENANT_A, draft, approval, 3, clock.now()));
+        String originalTrace = tasks.findByKey(key(TENANT_A, draft, approval)).traceId();
+
+        // 经批量派发口进入（真实重试路径），而非直接 dispatch：验 jobOf 的轴重建
+        assertEquals(1, dispatcher.dispatchDue(10, OPERATOR, TENANT_A), "本租户到期任务应收口 1 个");
+        assertNotNull(exec.lastJob, "执行口应收到作业快照");
+        assertEquals(originalTrace, exec.lastJob.traceId(),
+                "恢复续跑必须沿用原 TraceId（重铸＝跨请求关联断裂，任务书 P1-1／P1-3 第 5 条）");
+        assertEquals(TENANT_A, exec.lastJob.tenantId(), "租户轴取自行，不取作业自报");
+        assertEquals(OPERATOR, exec.lastJob.operatorUserId(),
+                "重试触发身份必须是调度方，禁复用当初审批人（在册身份口径）");
+        assertFalse(OPERATOR.equals(approval("j1")), "夹具自证：调度方与审批人不同值");
+        assertNotSameAxis(exec.lastJob.traceId(), "WFS-continuation-0010");
+    }
+
+    /** 断言两标识不互替（TraceId 轴 vs runId 轴），且都不为空串。 */
+    private static void assertNotSameAxis(String traceId, String runId) {
+        assertFalse(traceId == null || traceId.isBlank(), "TraceId 轴不得为空");
+        assertFalse(runId == null || runId.isBlank(), "续链 runId 轴不得为空");
+        assertFalse(traceId.equals(runId), "TraceId 与 runId 互不替代（同值即两轴坍缩）");
+    }
+
+    /** 空值守卫（本类不引额外断言导入，语义＝assertNull）。 */
+    private static void assertNullGuard(Object value, String message) {
+        assertTrue(value == null, message);
+    }
+
     // ---------- 夹具 ----------
 
     /** 形制闸：draftId＝{@code DR-}＋32 hex；runId＝{@code WFS-}＋32 hex（在册 {@code *_PATTERN}）。 */
@@ -378,16 +566,18 @@ class RecoveryRegressionR1Test {
         }
     }
 
-    /** 执行口假件：计数续链调用与（不存在的）审批写次。 */
+    /** 执行口假件：计数续链调用与（不存在的）审批写次，并留最后一份作业快照供关联对账。 */
     private static final class CounterExecution implements ResumeExecution {
         private int calls;
         private int approvalWrites;
         private ResumeRunResult next;
         private RuntimeException throwing;
+        private ResumeJob lastJob;
 
         @Override
         public ResumeRunResult run(ResumeJob job) {
             calls++;
+            lastJob = job;
             if (throwing != null) {
                 throw throwing;
             }
