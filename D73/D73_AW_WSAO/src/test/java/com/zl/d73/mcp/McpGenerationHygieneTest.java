@@ -284,15 +284,16 @@ class McpGenerationHygieneTest {
                 }
             }
         }
-        // 臂 2｜仓根（cwd/../.. = M6-Java-ds）：枚举在册代际目录，判据是「恰为 D64＋D65＋D66＋D67＋D68＋D69＋D70＋D71＋D73」。
-        // 在册事实纠偏（DEC-09 甲，本代随在册代际更新）：本仓根按设计存在八枚已 commit 的前代目录
+        // 臂 2｜仓根（cwd/../.. = M6-Java-ds）：枚举在册代际目录，判据是「恰为 D64＋D65＋D66＋D67＋D68＋D69＋D70＋D71＋D72＋D73」。
+        // 在册事实纠偏（DEC-10，本代随在册代际更新；线级 §1.2 要求数字现算）：本仓根按设计存在九枚已 commit 的前代目录
         // ——D64「D64 项目迭代」／D65「D65 项目迭代 R1」／D66「D66 项目迭代 R1」
         // ／D67「D67 项目迭代 R2」／D68「D68 项目迭代 R1」／D69「D69 项目迭代 R1＋R2」
-        // ／D70「D70 项目迭代 R1」／D71「D71 项目迭代」（本代骨架的直接来源），D73 为本代。迁移脚本把本判据字面量里的上一代目录名
-        // 统一替换成 D73，于是 D71 目录在册却不在期望集内，D73 落仓即判红（基线四枚红项之一 R-1，
+        // ／D70「D70 项目迭代 R1」／D71「D71 项目迭代」／D72「D72 项目迭代」（本代骨架的直接来源），D73 为本代。
+        // 红项成因（现扫定性，非引用旧数字）：迁移脚本把本判据字面量里的上一代目录名 D72 一并替换成 D73，
+        // 于是已 commit 且真实在册的 D72 从封闭集中丢失，D73 落仓即判红（基线四枚红项之一 R-1，
         // 见 logs/D73/D73-run-1-baseline-full.log 与 docs/temp_docs/D73/D73-scan-01-骨架基线与既有面.md §4）：
         // 红的是「判据未随在册代际更新」，不是「整代夹带」。判定仍是封闭集合——
-        // D60~D63 一旦出现即红，禁止改成「包含即绿」。
+        // D60~D63 一旦出现即红，禁止改成「包含即绿」，也禁止把枚数改少。
         try (var s = Files.list(Paths.get("..", ".."))) {
             for (Path p : s.toList()) {
                 String n = p.getFileName().toString();
@@ -302,14 +303,15 @@ class McpGenerationHygieneTest {
             }
         }
         java.util.Collections.sort(generations);
-        assertEquals(List.of("D64", "D65", "D66", "D67", "D68", "D69", "D70", "D71", "D73"), generations,
-                "本仓在册代际目录应恰为 [D64, D65, D66, D67, D68, D69, D70, D71, D73]（D64～D71＝已 commit 的前代，"
+        assertEquals(List.of("D64", "D65", "D66", "D67", "D68", "D69", "D70", "D71", "D72", "D73"), generations,
+                "本仓在册代际目录应恰为 [D64, D65, D66, D67, D68, D69, D70, D71, D72, D73]（D64～D72＝已 commit 的前代，"
                         + "D73＝本代；D60~D63 属跨仓迁移来源，按设计不得出现在 M6-Java-ds 内），实=" + generations);
         assertEquals(List.of(), copies,
                 "代际根 D73 内不得出现非本代模块目录副本（本代迁移的落件面以 docs/temp_docs/D73/"
-                        + "D73-scan-migration-diff-raw.txt 现算为准：路径与内容双侧归一后 D70＝698／D73＝698，"
-                        + "独有 0／0；等价 660 件，差异 38 件＝30 件仅 import 面／8 件仅代际引用注释清理"
-                        + "（逐行移位无关比对：删 D70 扫描/日志路径引用、全限定名改 import 短名，判定式逐字同值），"
+                        + "D73-scan-migration-diff-raw.txt 现算为准：src 树 D72＝735／D73＝735，路径归一后共有 734，"
+                        + "独有各 1 件＝主类改名 D72SpringAiApplication→D73SpringAiApplication；内容归一后语义等价 686 件，"
+                        + "仅 import 面 39 件，仅代际引用注释 2 件，其余 7 件已逐件定性（FQN 简写 2 件、"
+                        + "用例号代际前缀剥离 D72-Rnn→Rnn 及校验正则同步 4 件、本代 DEC-10 授权修正 1 件），"
                         + "零业务语义新增），实=" + copies);
     }
     @Test

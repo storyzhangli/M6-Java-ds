@@ -1,0 +1,1 @@
+{"recordName":"07-scope-denial","raw":"MCP={\"toolName\":\"get_device_status\",\"status\":\"DENIED\",\"reasonCode\":\"TOOL_DENIED_SCOPE\",\"message\":\"denied\",\"items\":[],\"totalCount\":0,\"__isError\":\"true\"} NATIVE={\"code\":4001,\"msg\":\"TOOL_DENIED_SCOPE: 越权：跨租户或设备轴不命中（与不存在同型，KP4）\",\"data\":null}","dataPayload":null}
