@@ -2,7 +2,7 @@
 
 - 代际：`M6-Java-ds/D73`　子模块：`D73_AW_WSAO`　本轮主题：可观测性真实运行接入与安全整改（R1）
 - 被测基线 commit：`130c85a0678b35db6fe76af56bb38a041c4da464`（上轮「D73 项目迭代」交付件，116 件）　分支：`master`
-- 本轮增量 commit：报告生成时 HEAD＝`e0a7eb6d9e63f125439ed2027918f57d5f7df0bd`；工作区非空改动条目数＝33
+- 本轮增量 commit：报告生成时 HEAD＝`c6bee1871fb81bbf1c8964afb2b649709ca8779d`；工作区非空改动条目数＝0
   （本轮唯一增量提交在报告落盘之后完成，可现查：`git log -1 --format=%H -- docs/evidence/D73/verify/test-report.md`；禁在此手填未生成的哈希）
 - 生成件：`docs/temp_docs/D73/D73TestReport-R1.ps1`（读 `target/surefire-reports` 与盘上交付件现算，零手抄）
 - 统计口径：用例数＝`<testcase>` 节点枚数；报告文件数＝`TEST-*.xml` 枚数（含 `@Nested` 内部类独立件，故 ≥ `@Test` 类数）；`Skipped`＝JUnit assumption 中止，按 NOT RUN 计，不计通过也不计失败
@@ -87,7 +87,7 @@
 | `docs\evidence\D73\observability\observability-sample.md` | 28856 | 205 | BOM=False／CR=0 | 标记段=1 | `D73-R1-F5-final` | PASS |
 | `docs\evidence\D73\trace\event-state-trace.md` | 11039 | 218 | BOM=False／CR=0 | 标记段=1 | `D73-R1-F5-final` | PASS |
 | `docs\evidence\D73\audit\security-audit-cases.md` | 9774 | 101 | BOM=False／CR=0 | 标记段=1 | `D73-R1-F5-final` | PASS |
-| `docs\evidence\D73\verify\test-report.md` | 22390 | 296 | BOM=False／CR=0 | 标记段=1 | `未声明` | PASS |
+| `docs\evidence\D73\verify\test-report.md` | 22542 | 298 | BOM=False／CR=0 | 标记段=1 | `未声明` | PASS |
 | `docs\evidence\D73\observability\runtime-observability-integration.md` | 4664 | 45 | BOM=False／CR=0 | 标记段=0 | `D73-R1-F5-final` | PASS |
 | `docs\evidence\D73\audit\cross-tenant-isolation-report.md` | 3601 | 37 | BOM=False／CR=0 | 标记段=0 | `D73-R1-F5-final` | PASS |
 | `docs\evidence\D73\observability\log-masking-report.md` | 7516 | 79 | BOM=False／CR=0 | 标记段=0 | `D73-R1-F5-final` | PASS |
