@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-catalog/schema/get_spare_part_stock.schema.json",
+  "name": "get_spare_part_stock",
+  "description": "按备件引用查询库存详情：TBL-表行号#序号（档①检索面回读）或 SPARE-UNKNOWN（显式未知占位，禁造备件号）。出参含库存状态（IN_STOCK/OUT_OF_STOCK/UNKNOWN）、数量（未知≠0）、单位原值、观测时点 data_as_of 与新鲜度 FRESH/STALE/UNKNOWN。三要素无源必 UNKNOWN，不得据此判断有货/无货。何时不该用：写操作（被结构性禁止）。",
+  "x-tool-risk": "R2_READONLY_SCOPED",
+  "x-side-effect": "NONE",
+  "x-timeout-millis": 3000,
+  "x-permission-rule": "不加 requireAdmin（D-04）；行归因三态→ATTRIBUTED requireDocumentVisible→AUTH_FORBIDDEN 上抛→TOOL_DENIED_SCOPE；越权与行缺失响应同型（KP4）",
+  "x-data-availability": "TABLE_DERIVED / UNKNOWN（SPARE-UNKNOWN 显式形，TOOL_OK 外显）/ UNAVAILABLE（表格轨缺失）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["partRef"],
+  "properties": {
+    "partRef": {
+      "type": "string",
+      "description": "备件引用（必填）：档①回读形 TBL-表行号#序号，或显式未知 SPARE-UNKNOWN；禁造备件号。",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^(TBL-[0-9]{1,12}#[0-9]{1,6}|SPARE-UNKNOWN)$"
+    }
+  }
+}

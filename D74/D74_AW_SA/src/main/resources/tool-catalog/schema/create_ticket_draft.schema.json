@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tool-catalog/schema/create_ticket_draft.schema.json",
+  "name": "create_ticket_draft",
+  "description": "创建待审批工单草稿（受限写面：仅新增草稿行，不改既有工单或设备数据，不产生正式工单）。同一租户、用户、设备、故障码在同一故障窗口内重复调用返回同一 draftId（DR- 前缀），重复不是失败；正文与来源候选不参与幂等判定。何时用：故障事实已澄清、需留可审批草稿。何时不该用：审批、关闭或查工单进度。",
+  "x-tool-risk": "R4_WRITE_SCOPED",
+  "x-side-effect": "DB_WRITE",
+  "x-timeout-millis": 3000,
+  "x-permission-rule": "AccessGuard.require（缺席→TOOL_DENIED_CONTEXT）；身份轴只取服务端 ToolCallContext，请求体自报 userId/tenantId 属 forbiddenFields；写面三闸缺任一即 TOOL_SIDE_EFFECT_FORBIDDEN 且端口零调用；同键重复=同一 draftId+TOOL_OK（禁表达为失败）；撞 uk 后回读为空=TOOL_DATA_UNAVAILABLE",
+  "x-data-availability": "WRITE_DRAFT_ONLY（写面在场即 LOCKED；表缺失属配置错误→TOOL_DATA_UNAVAILABLE/ERROR，禁伪装 TOOL_EMPTY）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deviceIdentifier", "faultCode", "faultOccurredAt", "symptomSummary"],
+  "properties": {
+    "deviceIdentifier": {
+      "type": "string",
+      "description": "设备标识（必填，参与幂等键）。字符集 [A-Za-z0-9_.:-]，最长 128；无源禁造码。禁含分隔符 | （键轴分隔符，注入即碰撞）。",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "faultCode": {
+      "type": "string",
+      "description": "故障码（必填，参与幂等键）。大写字母数字与 . _ -，最长 64；无源禁造。",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Z0-9_.-]+$"
+    },
+    "faultOccurredAt": {
+      "type": "string",
+      "description": "故障发生的业务时点（必填，是故障窗口桶的唯一入参）。ISO-8601，可选带 Z 或 ±hh:mm 偏移；无偏移按 UTC 解释（禁服务器时区，否则同参在不同部署算出不同键）。缺失时禁取服务器当前时间补位——那会让重复提交落到不同桶而生出第二行草稿。",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})?$",
+      "format": "date-time"
+    },
+    "symptomSummary": {
+      "type": "string",
+      "description": "草稿正文/症状摘要（必填，≤512，与列宽同值）。不参与幂等键——参与即等于「改一个字就多一份草稿」，去重形同虚设。禁凭空补造，须来自会话候选或用户明示。",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "sourceCandidateRef": {
+      "type": "string",
+      "description": "来源候选标识（可选）：query_ticket 返回的 CAND- 派生引用，形如 CAND- 加 12 位小写十六进制。不参与幂等键；无来源即省略本字段，禁填「无」或空串。",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^CAND-[0-9a-f]{12}$"
+    }
+  }
+}

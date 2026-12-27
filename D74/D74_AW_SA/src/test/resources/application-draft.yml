@@ -1,0 +1,25 @@
+# ============================================================================
+# 写面轨 profile（工单草稿与幂等键）——只在 draft 叠加时开写
+#
+# 用法与判定意义（这是本文件存在的唯一理由）：
+#   @ActiveProfiles("tool")            → allow-write=false → 写面三闸缺第①闸 → 必 DENIED（负向臂）
+#   @ActiveProfiles({"tool","draft"})  → 本文件覆盖生效   → 写面可达（正向臂 + 并发臂）
+# 两臂只差一个 profile，即可证「DENIED 是闸造成的，而不是代码写死的」——
+# 若只跑正向臂，把 G2 改成恒放行也会全绿（任务书 §9.2 否决线 4 的防御面）。
+#
+# 纪律：
+#   1. 本文件禁出现任何明文凭据（datasource 一律继承 application-tool.yml，
+#      口令由 MYSQL_PASSWORD 环境变量注入）；
+#   2. 本文件不改 application-tool.yml（P0 §2-R06：它是 tool profile 真身，
+#      动它等于同时改掉既有 26 个用例的装配前提）；
+#   3. 白名单只能列 Java 权威集（ToolCatalog.WRITE_ALLOWED_TOOLS）内的名字，
+#      越界即启动失败——本文件因此不能用来"临时放开"任何其它写工具。
+# ============================================================================
+app:
+  tool:
+    enabled: true
+    allow-write: true
+    write-allowed-tools:
+      - create_ticket_draft
+    # 与 ToolProperties 默认值、catalog policy 声明值三处同值（T6 断言三者不漂移）
+    ticket-draft-window-millis: 3600000
