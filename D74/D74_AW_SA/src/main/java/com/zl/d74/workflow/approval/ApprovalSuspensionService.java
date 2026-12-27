@@ -358,12 +358,81 @@ public class ApprovalSuspensionService {
      */
     private ApprovalResumeOutbox.Outboxed submit(ResumeSpec spec, RowAxis axis) {
         if (outbox != null) {
-            return outbox.submit(spec, result -> decideAfter(spec, axis, result),
-                    (result, decision) -> taskPlan(spec, axis, result, decision));
+            try {
+                return outbox.submit(spec, result -> decideAfter(spec, axis, result),
+                        (result, decision) -> taskPlan(spec, axis, result, decision));
+            } catch (org.springframework.transaction.UnexpectedRollbackException raced) {
+                return submitConflictFallback(spec, axis, raced);
+            }
         }
         TicketApprovalResult result = approvalService.approve(spec.tenantId(), spec.approverUserId(),
                 spec.draftId(), spec.decisionRaw(), spec.comment(), spec.traceId(), spec.requestId());
         return new ApprovalResumeOutbox.Outboxed(result, decideAfter(spec, axis, result), null, false);
+    }
+
+    /**
+     * R1-P1-2｜同键并发撞 uk 的<b>显式收口</b>（败方不得裸抛 {@code UnexpectedRollbackException}，
+     * 也不得被静默吞成成功）。
+     *
+     * <p><b>机制</b>：两线程同幂等键同时过段 1 预判，后提交者在 {@code Writer.persist} 撞审批 uk，
+     * 事务被标 rollback-only，提交点抛本异常——此刻库面<b>零残留</b>（本请求整笔回滚），等价于
+     * 「从未提交」。收口次序（全部为事务外只读重查，复用在册判定，禁第二套码）：</p>
+     * <ol>
+     *   <li>该键重读命中生效裁决 ⇒ 按 {@code DUPLICATE_REPLAYED／REASON_IDEMPOTENT_REPLAY}
+     *       携胜者决策位返回（与段 1 闸 8 同一语义面）；</li>
+     *   <li>否则把重读视图交<b>在册</b> {@code decideAfter} 判定——草稿被任一途径定稿即走
+     *       {@code REASON_IDEMPOTENT_REPLAY}，不可见／未生效各走在册既有码，本请求零写收口；</li>
+     *   <li>仅当重读仍显示「已批准且待审位」的自相矛盾形（在册判定给放行）才抛
+     *       {@code AP_FLOW_RETRYABLE_CONFLICT}——这是防御性下限：库面出现判定依据不了的形时，
+     *       宁可显式声明「可安全重发」，绝不静默放行或裸抛 Spring 异常。</li>
+     * </ol>
+     */
+    private ApprovalResumeOutbox.Outboxed submitConflictFallback(ResumeSpec spec, RowAxis axis,
+            org.springframework.transaction.UnexpectedRollbackException raced) {
+        TicketApprovalResult view = approvalService.view(spec.tenantId(), spec.draftId(),
+                spec.traceId(), spec.requestId());
+        String idempotencyKey = keyOrInvalid(spec);
+        ApprovalPreflightReader.ApprovalAxis prior =
+                (preflightReader == null || idempotencyKey == null) ? null
+                        : preflightReader.findApprovalByKey(spec.tenantId(), idempotencyKey);
+        if (prior != null && prior.decided()) {
+            LOG.info("同键并发撞 uk 收口为幂等重放（本请求零写）：winnerApproval={}，注入异常={}",
+                    prior.approvalId(), raced.getClass().getSimpleName());
+            TicketDraftStatus winnerDecision = TicketDraftStatus.APPROVED.name().equals(prior.decision())
+                    ? TicketDraftStatus.APPROVED : TicketDraftStatus.REJECTED;
+            ApprovalFlowDecision replay = ApprovalFlowDecision.held(ApprovalFlowEvent.DUPLICATE_REPLAYED,
+                    axis.state(), winnerDecision, ApprovalFlowPolicy.REASON_IDEMPOTENT_REPLAY, true);
+            return new ApprovalResumeOutbox.Outboxed(view, replay, null, false);
+        }
+        // 本键无裁决，但重读视图显示草稿已被任一途径定稿（他人他键）——按在册 L251 同形收口：
+        // 「非待审位＝重放」，决策位透传视图态，禁把视图当本次 approve 结果再走放行判定。
+        TicketDraftStatus viewed = view != null && view.viewStatus() != null
+                ? statusOf(view.viewStatus()) : null;
+        TicketDraftStatus stored = view != null && view.storedStatus() != null
+                ? statusOf(view.storedStatus()) : null;
+        if (viewed != null && viewed != TicketDraftStatus.PENDING_APPROVAL) {
+            LOG.info("同键并发撞 uk 收口为定稿位移（本请求零写）：draft 现位={}（他键已定稿）",
+                    viewed.name());
+            ApprovalFlowDecision shifted = ApprovalFlowDecision.held(ApprovalFlowEvent.DUPLICATE_REPLAYED,
+                    axis.state(), viewed, ApprovalFlowPolicy.REASON_IDEMPOTENT_REPLAY, true);
+            return new ApprovalResumeOutbox.Outboxed(view, shifted, null, false);
+        }
+        if (stored != null && stored != TicketDraftStatus.PENDING_APPROVAL) {
+            LOG.info("同键并发撞 uk 收口为库面定稿位移（本请求零写）：stored={}", stored.name());
+            ApprovalFlowDecision shifted = ApprovalFlowDecision.held(ApprovalFlowEvent.DUPLICATE_REPLAYED,
+                    axis.state(), stored, ApprovalFlowPolicy.REASON_IDEMPOTENT_REPLAY, true);
+            return new ApprovalResumeOutbox.Outboxed(view, shifted, null, false);
+        }
+        // 仍待审——交在册判定对重读视图定形（不可见／未生效各走在册既有码；轴重读为当前位）。
+        RowAxis now = readPausedRow(spec.pausedRunId());
+        ApprovalFlowDecision settled = decideAfter(spec, now, view);
+        if (!settled.released()) {
+            LOG.info("同键并发撞 uk 收口为在册位移判定（本请求零写）：code={}", settled.reasonCode());
+            return new ApprovalResumeOutbox.Outboxed(view, settled, null, false);
+        }
+        throw new IllegalStateException("AP_FLOW_RETRYABLE_CONFLICT: 同键并发撞 uk 后重读仍呈"
+                + "「放行且无裁决」矛盾形（防御下限，库面理论上不可达），本请求可安全重发；paused="
+                + spec.pausedRunId());
     }
 
     /**

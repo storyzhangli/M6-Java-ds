@@ -1,7 +1,7 @@
 # D74 当日交付物一｜workflow-eval 评测数据集（含路由表与判据册）
 
 > 本件由 `EvalDeliverablesTest` 现算生成，禁止手改数字。
-> 生成时刻：2026-12-27 14:23:30；批次标识：`UNSET`。
+> 生成时刻：2026-12-27 18:11:41；批次标识：`UNSET`。
 > 数据源单件：`src/main/resources/workflow-eval/workflow-eval.jsonl`（副本数 1，由 ES-3a 现扫）。
 
 ## 0. 规模口径
@@ -34,7 +34,7 @@
 
 置信闸（`RouteConfidence.of` 在册口径，本件只登记不重算）：top≥4 且 margin≥2 ⇒ `HIGH`；top≥2 且 margin≥1 ⇒ `MEDIUM`；余 ⇒ `LOW`，`LOW` 恒落澄清轨且零派发。
 
-依据码全集（`RouteDecision` 三工厂产出，禁自由文案）：`GATE_OPEN／NO_ANCHOR_HIT／ANCHOR_TIE／LOW_MARGIN／GATE_CLOSED／ANCHOR_HIT／TOOL_LAYER_RECHECK_KEPT`。
+依据码全集（`RouteDecision` 三工厂产出，禁自由文案）：`NO_ANCHOR_HIT／ANCHOR_TIE／LOW_MARGIN／GATE_CLOSED／ANCHOR_HIT／TOOL_LAYER_RECHECK_KEPT／GATE_OPEN`。
 
 ## 2. 样例册（24 例）
 
@@ -134,8 +134,8 @@
 | 恢复处置 | [CLOSE_WITH_ANSWER, DEFER_TO_HUMAN, RETRY_REDRIVE, TERMINATE] |
 | 恢复依据 | [FALLBACK_BY_EMPTY_EVIDENCE, DEFER_BY_BUSINESS_CONFLICT, REDRIVE_ALLOWED, BLOCKED_BY_ATTEMPT_CAP, BLOCKED_BY_CHAIN_BUDGET, BLOCKED_BY_RETRYABLE_ON] |
 | 审批事件 | [REJECT_CLOSED, DENIED_FORBIDDEN, WINDOW_LAPSED, DUPLICATE_REPLAYED] |
-| 声明终态集 | [WAITING_APPROVAL, SUCCEEDED, EXPIRED, FAILED, RUNNING, WAITING_INPUT, CANCELLED] |
-| 观测终态集 | [WAITING_APPROVAL, SUCCEEDED, EXPIRED, FAILED, RUNNING, WAITING_INPUT, CANCELLED] |
+| 声明终态集 | [SUCCEEDED, EXPIRED, FAILED, RUNNING, WAITING_INPUT, CANCELLED, WAITING_APPROVAL] |
+| 观测终态集 | [SUCCEEDED, EXPIRED, FAILED, RUNNING, WAITING_INPUT, CANCELLED, WAITING_APPROVAL] |
 | 终态可达域 | `CREATED` 可达 8 态／在册矩阵合法边 20 条 |
 
 ## 5. 复算方法（任何人本机可复现）
