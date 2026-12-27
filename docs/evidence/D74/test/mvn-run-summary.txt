@@ -1,0 +1,16 @@
+# D74 mvn 汇总谱（各日志最后一条 Tests run 汇总行）
+mvn-compile-01.log : NO-SUMMARY-LINE
+mvn-run-01.log : NO-SUMMARY-LINE
+mvn-run-02.log : NO-SUMMARY-LINE
+mvn-run-03.log : [ERROR] Tests run: 18, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.123 s <<< FAILURE! -- in com.zl.d74.workflow.acceptance.StageAcceptanceContractTest
+mvn-run-04.log : [INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0
+mvn-run-05.log : [ERROR] Tests run: 6, Failures: 4, Errors: 1, Skipped: 0, Time elapsed: 0.175 s <<< FAILURE! -- in com.zl.d74.workflow.acceptance.ToolFailureAcceptanceTest
+mvn-run-06.log : NO-SUMMARY-LINE
+mvn-run-07.log : [ERROR] Tests run: 57, Failures: 1, Errors: 0, Skipped: 1
+mvn-run-08.log : [INFO] Tests run: 57, Failures: 0, Errors: 0, Skipped: 1
+mvn-run-09.log : [INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 2
+mvn-boot-01.log : NO-SUMMARY-LINE
+mvn-boot-02.log : [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+mvn-demo-01.log : [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+mvn-full-01.log : [ERROR] Tests run: 1149, Failures: 3, Errors: 1, Skipped: 145
+mvn-full-02.log : [INFO] Tests run: 1149, Failures: 0, Errors: 0, Skipped: 145

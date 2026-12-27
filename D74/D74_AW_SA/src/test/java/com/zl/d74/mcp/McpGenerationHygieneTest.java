@@ -303,8 +303,8 @@ class McpGenerationHygieneTest {
             }
         }
         java.util.Collections.sort(generations);
-        assertEquals(List.of("D64", "D65", "D66", "D67", "D68", "D69", "D70", "D71", "D72", "D74"), generations,
-                "本仓在册代际目录应恰为 [D64, D65, D66, D67, D68, D69, D70, D71, D72, D74]（D64～D72＝已 commit 的前代，"
+        assertEquals(List.of("D64", "D65", "D66", "D67", "D68", "D69", "D70", "D71", "D72", "D73", "D74"), generations,
+                "本仓在册代际目录应恰为 [D64..D73, D74]（D64～D73＝已 commit 的前代，D73 列于 ef735a2；"
                         + "D74＝本代；D60~D63 属跨仓迁移来源，按设计不得出现在 M6-Java-ds 内），实=" + generations);
         assertEquals(List.of(), copies,
                 "代际根 D74 内不得出现非本代模块目录副本（本代迁移的落件面以 docs/temp_docs/D74/"

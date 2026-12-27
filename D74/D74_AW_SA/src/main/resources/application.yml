@@ -518,3 +518,8 @@ app:
     # spring.ai.tools.throw-exception-on-error 与桥接件 B1 承接。
     # 开启前置：app.tool.enabled=true 且 app.ai.mode=deepseek（否则无模型出口）。
     model-facing: ${APP_TOOL_MODEL_FACING:false}
+
+  # ==== D74 新增登记：Workflow 阶段验收门控＝缺键即关（EG 守卫契约，主配置禁预置键段）====
+  # 权威判据在 {@code AcceptanceConfiguration}（@ConditionalOnProperty matchIfMissing=false）
+  # 与 {@code ExecutionStructureTest#mainConfigLeavesSwitchAbsent}（本文件出现 workflow: 键段即红）。
+  # 开闸形态仅两条：测试 profile/TestPropertySource 显式 true，或命令行 --app.workflow.acceptance.enabled=true。

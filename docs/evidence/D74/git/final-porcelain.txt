@@ -1,0 +1,10 @@
+head=ef735a2d4b9a1d097c44fd6245cf554a17d7da9f
+porcelain_lines=7
+committing=NO
+ M D74/D74_AW_SA/pom.xml
+ M D74/D74_AW_SA/src/main/resources/application.yml
+ M D74/D74_AW_SA/src/test/java/com/zl/d74/mcp/McpGenerationHygieneTest.java
+?? D74/D74_AW_SA/src/main/java/com/zl/d74/workflow/acceptance/
+?? D74/D74_AW_SA/src/test/java/com/zl/d74/workflow/acceptance/
+?? docs/evidence/D74/
+?? docs/proj_docs/D74/

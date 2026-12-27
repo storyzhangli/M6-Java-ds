@@ -31,6 +31,13 @@
             （surefire 命令行属性不进 fork JVM，须经 systemPropertyVariables 桥接——仿 d74.e2e.run）。
         -->
         <d74.mcp.subprocess.run>false</d74.mcp.subprocess.run>
+        <!--
+            D74 Workflow 阶段验收 boot 臂门控（交付物①②）：默认 false，常规回归
+            StageAcceptanceBootTest 如实 Skipped；授权运行：
+            mvn test -Dtest=StageAcceptanceBootTest -Dd74.acceptance.boot=true
+            （surefire 命令行属性不进 fork JVM，须经 systemPropertyVariables 桥接——仿 d74.e2e.run）。
+        -->
+        <d74.acceptance.boot>false</d74.acceptance.boot>
     </properties>
 
     <dependencies>
@@ -258,6 +265,7 @@
                         <D74_E2E_RUN>${d74.e2e.run}</D74_E2E_RUN>
                         <D74_E2E_DRILL>${d74.e2e.drill}</D74_E2E_DRILL>
                         <mcp.subprocess.run>${d74.mcp.subprocess.run}</mcp.subprocess.run>
+                        <D74_ACCEPTANCE_BOOT>${d74.acceptance.boot}</D74_ACCEPTANCE_BOOT>
                         <app.ai.mode>mock</app.ai.mode>
                         <!--
                             R01（D-04 甲）：骨架遗留的 D28 路径在 M5 仓不存在（A17 实测缺位），
